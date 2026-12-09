@@ -8,78 +8,85 @@
 @endphp
 
 @section('content')
-<p class="eyebrow">Chat Proyek</p>
-<h1 class="page-title">Ngobrol dengan <span class="mark">{{ $sayaCustomer ? 'desainer.' : 'customer.' }}</span></h1>
+<div class="kepala-halaman">
+    <div>
+        <p class="label-atas">Chat Proyek</p>
+        <h1 class="judul-halaman">Ngobrol dengan <span class="sorot">{{ $sayaCustomer ? 'desainer.' : 'customer.' }}</span></h1>
+    </div>
+</div>
 
-<div class="card mt-5 grid overflow-hidden md:grid-cols-[300px_1fr]">
+<div class="kartu kotak-chat">
     @include('chat.daftar')
 
-    <div class="flex min-w-0 flex-col">
-        <div class="flex flex-wrap items-center gap-3 border-b-2 border-ink px-4 py-3">
-            <div class="min-w-0 flex-1">
-                <div class="font-display text-lg font-extrabold">{{ $proyekChat->order->title }}</div>
-                <div class="font-mono text-xs text-ink/60">{{ $proyekChat->order->order_code }} · Desainer: {{ $proyekChat->designer?->name }}</div>
+    <div class="ruang-chat">
+        {{-- kepala chat --}}
+        <div class="kepala-chat">
+            <div style="flex: 1; min-width: 0;">
+                <div class="tebal" style="font-family: var(--font-judul); font-size: 18px;">{{ $proyekChat->order->title }}</div>
+                <div class="kode teks-redup">{{ $proyekChat->order->order_code }} · Desainer: {{ $proyekChat->designer?->name }}</div>
             </div>
-            <span class="badge badge-blue">{{ $proyekChat->status->label }}</span>
+            <span class="lencana lencana-biru">{{ $proyekChat->status->label }}</span>
             @if ($sayaCustomer)
-                <a href="{{ route('pesanan.tracking', $proyekChat->order) }}" class="btn-outline py-1.5">Tracking</a>
+                <a href="{{ route('pesanan.tracking', $proyekChat->order) }}" class="tombol tombol-kecil">Tracking</a>
             @elseif ($proyekChat->designer_id == auth()->id())
-                <a href="{{ route('proyek-saya.show', $proyekChat) }}" class="btn-outline py-1.5">Detail proyek</a>
+                <a href="{{ route('proyek-saya.show', $proyekChat) }}" class="tombol tombol-kecil">Detail proyek</a>
             @endif
         </div>
 
-        <div class="flex-1 space-y-3 bg-paper p-4">
+        {{-- isi pesan --}}
+        <div class="isi-chat">
             @if ($proyekChat->order->consultation?->revision_terms)
-                <p class="rounded-xl border-2 border-ink bg-warn-tint px-3 py-2 text-sm">
-                    <b>Ketentuan revisi.</b> {{ $proyekChat->order->consultation->revision_terms }}
+                <p class="kotak-pesan latar-kuning-muda teks-kecil" style="color: var(--tinta);">
+                    <span><b>Ketentuan revisi.</b> {{ $proyekChat->order->consultation->revision_terms }}</span>
                 </p>
             @endif
 
             @forelse ($chat->messages->sortBy('created_at') as $pesan)
                 @php $dariSaya = $pesan->sender_id == auth()->id(); @endphp
-                <div class="flex {{ $dariSaya ? 'justify-end' : '' }}">
-                    <div class="max-w-[85%] rounded-xl border-2 border-ink px-3 py-2 text-sm shadow-hard-sm
-                                {{ $pesan->message_type == 'revision_request' ? 'bg-pink-100' : ($dariSaya ? 'bg-lime' : 'bg-white') }}">
-                        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                {{-- pesan dari saya di kanan (hijau), dari lawan bicara di kiri (putih), permintaan revisi merah muda --}}
+                <div class="baris-pesan {{ $dariSaya ? 'dari-saya' : '' }}">
+                    <div class="gelembung {{ $pesan->message_type == 'revision_request' ? 'revisi' : '' }}">
+                        <div class="baris teks-kecil tebal" style="gap: 8px; flex-wrap: wrap;">
                             {{ $dariSaya ? 'Anda' : $pesan->sender->name }}
                             @if ($pesan->message_type == 'revision_request')
-                                <span class="badge badge-gray">Permintaan revisi</span>
+                                <span class="lencana lencana-abu">Permintaan revisi</span>
                             @endif
                         </div>
-                        <p class="mt-1 whitespace-pre-line">{{ $pesan->body }}</p>
+                        <p style="margin-top: 4px; white-space: pre-line;">{{ $pesan->body }}</p>
                         @foreach ($pesan->attachments as $lampiran)
-                            <a href="{{ route('chat.unduh', $lampiran) }}" class="mt-2 inline-block rounded-lg border-2 border-ink bg-white px-2 py-1 text-xs font-bold">{{ $lampiran->original_name }}</a>
+                            <a href="{{ route('chat.unduh', $lampiran) }}" class="lampiran-chat">{{ $lampiran->original_name }}</a>
                         @endforeach
-                        <div class="mt-1 text-[11px] text-ink/60">{{ $pesan->created_at->translatedFormat('d M, H.i') }}</div>
+                        <div class="teks-redup" style="margin-top: 4px; font-size: 11px;">{{ $pesan->created_at->translatedFormat('d M, H.i') }}</div>
                     </div>
                 </div>
             @empty
-                <p class="py-8 text-center text-sm text-ink/60">Belum ada pesan. Mulai obrolan di bawah.</p>
+                <p class="tabel-kosong teks-kecil">Belum ada pesan. Mulai obrolan di bawah.</p>
             @endforelse
         </div>
 
+        {{-- form kirim pesan --}}
         @if ($hanyaBaca)
-            <p class="border-t-2 border-ink px-4 py-3 text-sm text-ink/60">Proyek sudah selesai. Chat ini hanya bisa dibaca.</p>
+            <p class="teks-kecil teks-redup" style="padding: 12px 16px; border-top: 2px solid var(--tinta);">Proyek sudah selesai. Chat ini hanya bisa dibaca.</p>
         @else
-            <form method="POST" action="{{ route('chat.kirim', $chat) }}" enctype="multipart/form-data" class="border-t-2 border-ink p-4">
+            <form method="POST" action="{{ route('chat.kirim', $chat) }}" enctype="multipart/form-data" class="form-chat">
                 @csrf
-                <div class="flex gap-2">
-                    <input type="text" name="body" value="{{ old('body') }}" placeholder="Tulis pesan untuk {{ $sayaCustomer ? 'desainer' : 'customer' }}" class="field flex-1">
-                    <button type="submit" class="btn-primary">Kirim</button>
+                <div class="baris" style="gap: 8px;">
+                    <input type="text" name="body" value="{{ old('body') }}" placeholder="Tulis pesan untuk {{ $sayaCustomer ? 'desainer' : 'customer' }}" class="input">
+                    <button type="submit" class="tombol tombol-utama">Kirim</button>
                 </div>
-                @error('body') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
-                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                @error('body') <p class="pesan-salah">{{ $message }}</p> @enderror
+                <div class="baris-antara teks-kecil" style="flex-wrap: wrap; margin-top: 8px;">
                     @if ($sayaCustomer)
-                        <label class="flex items-center gap-2 text-sm">
+                        <label class="centang" style="font-size: 14px;">
                             <input type="checkbox" name="permintaan_revisi" value="1"> Tandai sebagai permintaan revisi
                         </label>
                     @endif
-                    <label class="flex items-center gap-2">
-                        Lampiran <input type="file" name="lampiran" accept=".jpg,.jpeg,.png" class="text-xs">
+                    <label class="baris" style="gap: 8px;">
+                        Lampiran <input type="file" name="lampiran" accept=".jpg,.jpeg,.png" class="teks-kecil">
                     </label>
-                    <span class="text-ink/60">Lampiran gambar JPG atau PNG, maksimal 2 MB.</span>
+                    <span class="teks-redup">Lampiran gambar JPG atau PNG, maksimal 2 MB.</span>
                 </div>
-                @error('lampiran') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
+                @error('lampiran') <p class="pesan-salah">{{ $message }}</p> @enderror
             </form>
         @endif
     </div>

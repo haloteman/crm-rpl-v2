@@ -3,109 +3,108 @@
 @section('heading', 'Pesanan')
 
 @section('content')
-<h1 class="page-title mt-1">Pesanan masuk.</h1>
-<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-    <p class="page-sub">Pantau pesanan yang masuk dan tindak lanjuti.</p>
+<div class="kepala-halaman">
+    <div>
+        <h1 class="judul-halaman">Pesanan masuk.</h1>
+        <p class="sub-judul">Pantau pesanan yang masuk dan tindak lanjuti.</p>
+    </div>
     @can('order.create-for')
-        <a href="{{ route('pesanan-masuk.create') }}" class="btn-primary">Buat Pesanan atas Nama</a>
+        <a href="{{ route('pesanan-masuk.create') }}" class="tombol tombol-utama">Buat Pesanan atas Nama</a>
     @endcan
 </div>
 
 {{-- kapasitas minggu ini --}}
-<section class="card mt-5 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-    <div class="flex-1">
-        <div class="font-bold">Layanan terisi dan sisa kapasitas minggu ini</div>
-        <div class="text-sm text-ink/60">{{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M Y') }}</div>
+<section class="kartu kartu-angka baris" style="gap: 16px; flex-wrap: wrap;">
+    <div style="flex: 1;">
+        <div class="tebal">Layanan terisi dan sisa kapasitas minggu ini</div>
+        <div class="teks-kecil teks-redup">{{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M Y') }}</div>
     </div>
-    <div class="font-display text-4xl font-extrabold">{{ $kapasitas['terisi'] }}<span class="text-base">/{{ $kapasitas['kapasitas'] }}</span></div>
+    <div class="angka-ringkasan" style="margin-top: 0; font-size: 36px;">{{ $kapasitas['terisi'] }}<span style="font-size: 16px;">/{{ $kapasitas['kapasitas'] }}</span></div>
     <div>
-        <span class="badge {{ ['available' => 'badge-green', 'almost_full' => 'badge-amber', 'full' => 'badge-red'][$kapasitas['status']] }}">
+        <span class="lencana {{ ['available' => 'lencana-hijau', 'almost_full' => 'lencana-kuning', 'full' => 'lencana-merah'][$kapasitas['status']] }}">
             {{ ['available' => 'Tersedia', 'almost_full' => 'Hampir penuh', 'full' => 'Penuh'][$kapasitas['status']] }}, sisa {{ $kapasitas['sisa'] }} slot
         </span>
         @role('Owner')
-            <a href="{{ route('kapasitas.index') }}" class="btn-outline mt-2 py-1.5">Atur kapasitas</a>
+            <div><a href="{{ route('kapasitas.index') }}" class="tombol tombol-kecil" style="margin-top: 8px;">Atur kapasitas</a></div>
         @endrole
     </div>
 </section>
 
-<form method="GET" action="{{ route('pesanan-masuk.index') }}" class="mt-5 flex flex-col gap-3 sm:flex-row">
+<form method="GET" action="{{ route('pesanan-masuk.index') }}" class="baris jarak-atas-besar" style="flex-wrap: wrap;">
     @if (request('status'))
         <input type="hidden" name="status" value="{{ request('status') }}">
     @endif
-    <div class="relative flex-1 sm:max-w-sm">
-        <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
-        <input type="search" name="cari" value="{{ request('cari') }}" placeholder="Cari kode, customer, atau judul" class="field pl-10">
+    <div class="isian-cari" style="flex: 0 1 384px;">
+        <x-icon name="search" class="ikon ikon-sedang" />
+        <input type="search" name="cari" value="{{ request('cari') }}" placeholder="Cari kode, customer, atau judul" class="input">
     </div>
-    <button type="submit" class="btn-outline">Cari</button>
+    <button type="submit" class="tombol">Cari</button>
 </form>
 
-<div class="mt-4 flex flex-wrap gap-2 text-xs">
+{{-- filter status (yang dipilih berwarna gelap) --}}
+<div class="baris-filter jarak-atas">
     <a href="{{ route('pesanan-masuk.index', ['cari' => request('cari')]) }}"
-       class="rounded-full border px-3 py-1.5 {{ request('status') ? 'bg-white' : 'bg-ink text-white' }}">Semua {{ $totalPesanan }}</a>
+       class="pil-filter {{ request('status') ? '' : 'aktif' }}">Semua {{ $totalPesanan }}</a>
     @foreach ($semuaStatus as $status)
         <a href="{{ route('pesanan-masuk.index', ['status' => $status->code, 'cari' => request('cari')]) }}"
-           class="rounded-full border px-3 py-1.5 {{ request('status') === $status->code ? 'bg-ink text-white' : 'bg-white' }}">{{ $status->label }} {{ $status->orders_count }}</a>
+           class="pil-filter {{ request('status') === $status->code ? 'aktif' : '' }}">{{ $status->label }} {{ $status->orders_count }}</a>
     @endforeach
 </div>
 
-<section class="card mt-4">
-    <table class="block w-full text-left text-sm md:table">
-        <thead class="hidden bg-thead text-[11px] font-bold uppercase tracking-[0.1em] md:table-header-group">
-            <tr>
-                <th class="px-5 py-3 font-medium">Kode</th>
-                <th class="px-5 py-3 font-medium">Customer</th>
-                <th class="px-5 py-3 font-medium">Layanan dan Judul</th>
-                <th class="px-5 py-3 font-medium">Tenggat</th>
-                <th class="px-5 py-3 font-medium">Status</th>
-                <th class="px-5 py-3 font-medium">Pembayaran</th>
-                <th class="px-5 py-3 font-medium">Aksi</th>
-            </tr>
-        </thead>
-        <tbody class="block md:table-row-group">
-            @forelse ($orders as $order)
-                <tr class="block border-t px-4 py-3 md:table-row md:p-0">
-                    <td class="block font-mono md:table-cell md:px-5 md:py-3">
-                        {{ $order->order_code }}
-                        @if ($order->created_via == 'admin')
-                            <span class="badge badge-gray mt-1 font-sans">Dibuat Admin</span>
-                        @endif
-                    </td>
-                    <td class="block py-1 md:table-cell md:px-5 md:py-3">
-                        <div class="font-medium">{{ $order->contact_name }}</div>
-                        <div class="text-xs text-slate-500">
-                            {{ $order->customer->customerProfile->institution ?? 'Perorangan' }} · {{ ['lead' => 'Lead', 'new_customer' => 'New Customer', 'returning_customer' => 'Pelanggan Lama'][$order->customer->customerProfile->status] }}
-                        </div>
-                    </td>
-                    <td class="block py-1 md:table-cell md:px-5 md:py-3">
-                        <div class="font-medium">{{ $order->title }}</div>
-                        <div class="text-xs text-slate-500">{{ $order->service->name }}</div>
-                    </td>
-                    <td class="block py-1 text-slate-500 md:table-cell md:px-5 md:py-3">{{ $order->expected_deadline->translatedFormat('d M') }}</td>
-                    <td class="block py-1 md:table-cell md:px-5 md:py-3"><span class="badge badge-blue">{{ $order->status->label }}</span></td>
-                    <td class="block py-1 md:table-cell md:px-5 md:py-3">
-                        <span class="badge badge-gray">{{ ['unpaid' => 'Belum dibayar', 'dp_received' => 'DP diterima', 'paid' => 'Lunas'][$order->payment_status] }}</span>
-                        @can('price.set')
-                            <div class="mt-1 text-xs text-ink/60">
-                                {{ $order->pricing ? 'Sisa Rp'.number_format($order->sisaTagihan(), 0, ',', '.') : 'Belum ditetapkan' }}
+<section class="kartu jarak-atas">
+    <div class="gulir-samping">
+        <table class="tabel">
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Customer</th>
+                    <th>Layanan dan Judul</th>
+                    <th>Tenggat</th>
+                    <th>Status</th>
+                    <th>Pembayaran</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($orders as $order)
+                    <tr>
+                        <td class="kode">
+                            {{ $order->order_code }}
+                            @if ($order->created_via == 'admin')
+                                <div><span class="lencana lencana-abu" style="margin-top: 4px; font-family: var(--font-biasa);">Dibuat Admin</span></div>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="tebal">{{ $order->contact_name }}</div>
+                            <div class="teks-kecil teks-redup">
+                                {{ $order->customer->customerProfile->institution ?? 'Perorangan' }} · {{ ['lead' => 'Lead', 'new_customer' => 'New Customer', 'returning_customer' => 'Pelanggan Lama'][$order->customer->customerProfile->status] }}
                             </div>
-                        @endcan
-                    </td>
-                    <td class="block py-1 md:table-cell md:px-5 md:py-3">
-                        <a href="{{ route('pesanan-masuk.show', $order) }}" class="btn-outline py-1.5">Detail</a>
-                    </td>
-                </tr>
-            @empty
-                <tr class="block border-t md:table-row">
-                    <td colspan="7" class="block px-5 py-8 text-center text-slate-500 md:table-cell">
-                        Tidak ada pesanan yang cocok.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-    <div class="flex flex-col gap-3 border-t px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+                        </td>
+                        <td>
+                            <div class="tebal">{{ $order->title }}</div>
+                            <div class="teks-kecil teks-redup">{{ $order->service->name }}</div>
+                        </td>
+                        <td class="teks-redup">{{ $order->expected_deadline->translatedFormat('d M') }}</td>
+                        <td><span class="lencana lencana-biru">{{ $order->status->label }}</span></td>
+                        <td>
+                            <span class="lencana lencana-abu">{{ ['unpaid' => 'Belum dibayar', 'dp_received' => 'DP diterima', 'paid' => 'Lunas'][$order->payment_status] }}</span>
+                            @can('price.set')
+                                <div class="teks-kecil teks-redup" style="margin-top: 4px;">
+                                    {{ $order->pricing ? 'Sisa Rp'.number_format($order->sisaTagihan(), 0, ',', '.') : 'Belum ditetapkan' }}
+                                </div>
+                            @endcan
+                        </td>
+                        <td><a href="{{ route('pesanan-masuk.show', $order) }}" class="tombol tombol-kecil">Detail</a></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="tabel-kosong">Tidak ada pesanan yang cocok.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    <div class="halaman-nomor">
         <span>Menampilkan {{ $orders->firstItem() ?? 0 }}–{{ $orders->lastItem() ?? 0 }} dari {{ $orders->total() }} pesanan</span>
-        <div>{{ $orders->links() }}</div>
+        {{ $orders->links() }}
     </div>
 </section>
 @endsection

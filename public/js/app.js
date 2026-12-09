@@ -30,6 +30,50 @@ function tampilKalauDipilih(pilihan, nilai, id) {
     }
 }
 
+// Peringatan kapasitas saat memilih tenggat.
+// daftarMinggu berisi minggu-minggu beserta status kapasitasnya (dikirim dari halaman).
+function cekKapasitas(inputTanggal, daftarMinggu) {
+    const peringatan = document.getElementById('peringatan-kapasitas');
+    const tanggal = inputTanggal.value;
+
+    // cari minggu yang berisi tanggal yang dipilih
+    const minggu = daftarMinggu.find(function (m) {
+        return tanggal >= m.awal && tanggal <= m.akhir;
+    });
+
+    if (minggu && minggu.status !== 'available') {
+        document.getElementById('minggu-label').textContent = minggu.label;
+        document.getElementById('minggu-status').textContent = minggu.status === 'full' ? 'sudah penuh' : 'hampir penuh';
+        peringatan.classList.remove('sembunyi');
+    } else {
+        peringatan.classList.add('sembunyi');
+    }
+}
+
+// Pilih tahap pengerjaan: isi kolom "stage" dengan tulisan tombol yang diklik,
+// lalu tandai tombol itu sebagai yang aktif
+function pilihTahap(tombol) {
+    document.getElementById('stage').value = tombol.textContent;
+
+    tombol.parentElement.querySelectorAll('button').forEach(function (lain) {
+        lain.classList.remove('aktif');
+    });
+    tombol.classList.add('aktif');
+}
+
+// Rating bintang: bintang 1 sampai bintang yang diklik diberi warna kuning
+function warnaiBintang(radio) {
+    const semuaBintang = radio.closest('.pilih-bintang').querySelectorAll('label');
+
+    semuaBintang.forEach(function (label, urutan) {
+        if (urutan < radio.value) {
+            label.classList.add('nyala');
+        } else {
+            label.classList.remove('nyala');
+        }
+    });
+}
+
 // Tampilkan / sembunyikan password di satu form.
 // Dipanggil dari checkbox "Tampilkan password" atau tombol mata.
 function lihatPassword(tombol) {
@@ -66,4 +110,10 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('dialog[data-buka-otomatis]').forEach(function (popup) {
         popup.showModal();
     });
+
+    // kalau form dimuat ulang dengan tenggat yang sudah terisi, cek kapasitasnya lagi
+    const inputTenggat = document.getElementById('expected_deadline');
+    if (inputTenggat && inputTenggat.value && typeof daftarMinggu !== 'undefined') {
+        cekKapasitas(inputTenggat, daftarMinggu);
+    }
 });

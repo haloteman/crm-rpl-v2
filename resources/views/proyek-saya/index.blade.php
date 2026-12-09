@@ -3,37 +3,41 @@
 @section('heading', 'Proyek Saya')
 
 @section('content')
-<p class="eyebrow">Proyek Saya</p>
-<h1 class="page-title">Proyek yang kamu kerjakan.</h1>
-<p class="page-sub">Urut dari tenggat terdekat. Perbarui progres supaya customer bisa memantau.</p>
+<div class="kepala-halaman">
+    <div>
+        <p class="label-atas">Proyek Saya</p>
+        <h1 class="judul-halaman">Proyek yang kamu kerjakan.</h1>
+        <p class="sub-judul">Urut dari tenggat terdekat. Perbarui progres supaya customer bisa memantau.</p>
+    </div>
+</div>
 
-<div class="mt-5 grid gap-5 md:grid-cols-2">
+<div class="grid-2" style="gap: 20px; align-items: start;">
     @forelse ($proyek as $item)
         @php $sisa = $item->sisaHari(); $selesai = $item->status->code == 'selesai'; @endphp
-        <section class="card p-5">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-sm">{{ $item->order->order_code }}</span>
-                <span class="badge badge-blue">{{ $item->status->label }}</span>
+        <section class="kartu kartu-angka">
+            <div class="baris" style="gap: 8px; flex-wrap: wrap;">
+                <span class="kode">{{ $item->order->order_code }}</span>
+                <span class="lencana lencana-biru">{{ $item->status->label }}</span>
                 @if (! $selesai && $sisa < 0)
-                    <span class="badge badge-red">Terlambat {{ abs($sisa) }} hari</span>
+                    <span class="lencana lencana-merah">Terlambat {{ abs($sisa) }} hari</span>
                 @elseif (! $selesai && $sisa <= 3)
-                    <span class="badge badge-amber">Mendekati tenggat</span>
+                    <span class="lencana lencana-kuning">Mendekati tenggat</span>
                 @endif
             </div>
-            <h2 class="mt-1 font-display text-xl font-extrabold">{{ $item->order->title }}</h2>
-            <p class="text-sm text-ink/60">{{ $item->order->service->name }} · Tenggat {{ $item->deadline->translatedFormat('d M Y') }}</p>
+            <h2 style="margin-top: 4px; font-size: 20px;">{{ $item->order->title }}</h2>
+            <p class="teks-kecil teks-redup">{{ $item->order->service->name }} · Tenggat {{ $item->deadline->translatedFormat('d M Y') }}</p>
 
-            <div class="mt-3 flex items-center gap-2 text-sm">
-                <div class="h-2.5 flex-1 rounded-full border-2 border-ink bg-white">
-                    <div class="h-full rounded-full bg-violet" style="width: {{ $item->progress_percentage }}%"></div>
+            <div class="baris teks-kecil" style="gap: 8px; margin-top: 12px;">
+                <div class="bar-progres" style="flex: 1; height: 10px; margin-top: 0;">
+                    <div style="width: {{ $item->progress_percentage }}%"></div>
                 </div>
-                <span class="font-bold">{{ $item->progress_percentage }}%</span>
+                <span class="tebal">{{ $item->progress_percentage }}%</span>
             </div>
 
-            <a href="{{ route('proyek-saya.show', $item) }}" class="btn-outline mt-4">Buka proyek</a>
+            <a href="{{ route('proyek-saya.show', $item) }}" class="tombol jarak-atas">Buka proyek</a>
         </section>
     @empty
-        <p class="card p-8 text-center text-ink/60 md:col-span-2">Belum ada proyek yang ditugaskan ke kamu.</p>
+        <p class="kartu kartu-isi teks-tengah teks-redup">Belum ada proyek yang ditugaskan ke kamu.</p>
     @endforelse
 </div>
 @endsection
