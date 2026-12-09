@@ -38,98 +38,95 @@
 @section('body')
 @if ($me->hasRole('Customer'))
     {{-- portal customer: navbar di atas --}}
-    <div x-data="{ menu: false }" class="min-h-screen">
-        <header class="sticky top-0 z-20 border-b-2 border-ink bg-paper">
-            <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-                <a href="{{ route('website.beranda') }}"><x-logo /></a>
+    <header class="navbar">
+        <div class="wadah navbar-isi">
+            <a href="{{ route('website.beranda') }}"><x-logo /></a>
 
-                <nav class="hidden items-center gap-1 text-sm md:flex">
-                    @foreach ($menu as $item)
-                        @php $active = request()->routeIs($item['match'] ?? $item['route']); @endphp
-                        <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
-                           class="rounded-lg border-2 px-3 py-1.5 font-semibold {{ $active ? 'border-ink bg-lime shadow-hard-sm' : 'border-transparent hover:border-ink' }}">{{ $item['label'] }}</a>
-                    @endforeach
-                </nav>
-
-                <div class="ml-auto hidden items-center gap-3 md:flex">
-                    <span class="text-sm font-semibold">{{ $me->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn-outline py-1.5">Keluar</button>
-                    </form>
-                </div>
-
-                <button type="button" class="ml-auto md:hidden" @click="menu = ! menu" aria-label="Buka menu"><x-icon name="menu" class="size-6" /></button>
-            </div>
-
-            <nav x-show="menu" x-cloak class="flex flex-col gap-1 border-t-2 border-ink px-4 py-3 text-sm md:hidden">
+            <nav class="navbar-menu">
                 @foreach ($menu as $item)
-                    <a href="{{ route($item['route']) }}" class="rounded-lg px-3 py-2 font-semibold">{{ $item['label'] }}</a>
+                    <a href="{{ route($item['route']) }}"
+                       class="navbar-link {{ request()->routeIs($item['match'] ?? $item['route']) ? 'aktif' : '' }}">{{ $item['label'] }}</a>
                 @endforeach
+            </nav>
+
+            <div class="navbar-kanan">
+                <span>{{ $me->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn-outline mt-2 w-full">Keluar</button>
+                    <button type="submit" class="tombol tombol-kecil">Keluar</button>
                 </form>
-            </nav>
-        </header>
+            </div>
 
-        <main class="mx-auto max-w-6xl px-4 py-8">
-            @include('layouts.status')
-            @yield('content')
-        </main>
-    </div>
+            <button type="button" class="tombol-menu-hp" onclick="tukarTampil('menu-hp')" aria-label="Buka menu"><x-icon name="menu" /></button>
+        </div>
+
+        {{-- menu versi HP --}}
+        <nav id="menu-hp" class="navbar-hp">
+            @foreach ($menu as $item)
+                <a href="{{ route($item['route']) }}" class="navbar-link">{{ $item['label'] }}</a>
+            @endforeach
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="tombol tombol-penuh jarak-atas">Keluar</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="wadah isi-customer">
+        @include('layouts.status')
+        @yield('content')
+    </main>
 @else
     {{-- CRM internal: sidebar di kiri --}}
-    <div x-data="{ sidebar: false }" class="min-h-screen">
-        <div x-show="sidebar" x-cloak @click="sidebar = false" class="fixed inset-0 z-30 bg-ink/50 lg:hidden"></div>
 
-        <aside :class="sidebar ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-               class="fixed inset-y-0 left-0 z-40 flex w-[256px] flex-col border-r-2 border-ink bg-paper transition-transform">
-            <div class="px-6 pt-6">
-                <a href="{{ route('beranda') }}"><x-logo /></a>
-            </div>
-
-            <nav class="mt-6 flex-1 overflow-y-auto px-4 pb-6">
-                <div class="mb-2 px-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600">Menu</div>
-                @foreach ($menu as $item)
-                    @php $active = request()->routeIs($item['match'] ?? $item['route']); @endphp
-                    <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
-                       class="mb-1 flex h-11 items-center gap-3 rounded-xl border-2 px-3 text-sm {{ $active ? 'border-ink bg-lime font-bold shadow-hard-sm' : 'border-transparent font-medium hover:border-ink' }}">
-                        <x-icon :name="$item['icon']" class="size-5 shrink-0" />
-                        <span class="flex-1">{{ $item['label'] }}</span>
-                    </a>
-                @endforeach
-            </nav>
-
-            {{-- kartu pengguna --}}
-            <div class="m-4 rounded-2xl border-2 border-ink bg-white p-4">
-                <div class="flex items-center gap-3">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-xs font-bold">{{ $inisial }}</span>
-                    <div class="min-w-0">
-                        <div class="truncate text-sm font-bold">{{ $me->name }}</div>
-                        <div class="font-mono text-xs text-slate-600">{{ $me->internalProfile?->nip }}</div>
-                    </div>
-                </div>
-                <span class="badge badge-green mt-3">{{ $me->getRoleNames()->first() }}</span>
-                <a href="{{ route('password.edit') }}" class="btn-outline mt-3 w-full py-2 text-[13px]">
-                    <x-icon name="key" class="size-4" /> Ganti password
-                </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-outline mt-2 w-full py-2 text-[13px]">
-                        <x-icon name="logout" class="size-4" /> Keluar
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        <div class="lg:pl-[256px]">
-
-            <main class="p-4 sm:p-8">
-                @include('layouts.status')
-                @yield('content')
-            </main>
-        </div>
+    {{-- bar atas khusus HP, berisi tombol buka sidebar --}}
+    <div class="bar-hp">
+        <button type="button" onclick="tukarTampil('sidebar')" aria-label="Buka menu"><x-icon name="menu" /></button>
+        <x-logo />
     </div>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-logo baris-antara">
+            <a href="{{ route('beranda') }}"><x-logo /></a>
+            <button type="button" class="tutup-sidebar" onclick="tukarTampil('sidebar')" aria-label="Tutup menu"><x-icon name="x-mark" /></button>
+        </div>
+
+        <nav class="sidebar-menu">
+            <div class="sidebar-judul">Menu</div>
+            @foreach ($menu as $item)
+                <a href="{{ route($item['route']) }}"
+                   class="menu-link {{ request()->routeIs($item['match'] ?? $item['route']) ? 'aktif' : '' }}">
+                    <x-icon :name="$item['icon']" class="ikon ikon-sedang" />
+                    <span>{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        {{-- kartu pengguna --}}
+        <div class="kartu-pengguna">
+            <div class="baris">
+                <span class="bulatan bulatan-lime">{{ $inisial }}</span>
+                <div>
+                    <div class="tebal teks-kecil">{{ $me->name }}</div>
+                    <div class="kode teks-redup">{{ $me->internalProfile?->nip }}</div>
+                </div>
+            </div>
+            <span class="lencana lencana-hijau jarak-atas">{{ $me->getRoleNames()->first() }}</span>
+            <a href="{{ route('password.edit') }}" class="tombol">
+                <x-icon name="key" class="ikon ikon-kecil" /> Ganti password
+            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="tombol">
+                    <x-icon name="logout" class="ikon ikon-kecil" /> Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="isi-halaman">
+        @include('layouts.status')
+        @yield('content')
+    </main>
 @endif
 @endsection

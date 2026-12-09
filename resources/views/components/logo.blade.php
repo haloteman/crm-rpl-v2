@@ -1,7 +1,7 @@
-<div {{ $attributes->merge(['class' => 'flex items-center gap-2.5']) }}>
-    <span class="relative size-8 shrink-0" aria-hidden="true">
-        <span class="absolute inset-0 rounded-full border-2 border-ink bg-lime"></span>
-        <span class="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-[4px] border-2 border-ink bg-violet"></span>
+<div {{ $attributes->merge(['class' => 'logo']) }}>
+    <span class="logo-gambar" aria-hidden="true">
+        <span class="logo-bulat"></span>
+        <span class="logo-kotak"></span>
     </span>
-    <span class="font-display text-xl font-extrabold tracking-tight">Media Creative</span>
+    <span class="logo-teks">Media Creative</span>
 </div>
