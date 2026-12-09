@@ -24,7 +24,6 @@ Sistem Customer Relationship Management (CRM) untuk PT Media Creative, dikembang
 ### 1. Install aplikasi yang dibutuhkan
 
 - **Laragon** (sudah termasuk PHP, MySQL, Composer). Kalau pakai XAMPP juga bisa, asal PHP-nya 8.2 ke atas dan Composer di-install terpisah dari https://getcomposer.org
-- **Node.js** versi LTS dari https://nodejs.org
 - **GitHub Desktop** dari https://desktop.github.com
 - **VS Code** dari https://code.visualstudio.com
 
@@ -42,7 +41,6 @@ Buka folder project di VS Code, lalu buka terminal (**Terminal > New Terminal**)
 
 ```
 composer install
-npm install
 copy .env.example .env
 php artisan key:generate
 php artisan migrate --seed
@@ -52,11 +50,7 @@ Kalau password MySQL kamu tidak kosong, isi dulu `DB_PASSWORD` di file `.env` se
 
 ### 4. Menjalankan project
 
-Buka dua terminal di VS Code:
-
-```
-npm run dev
-```
+Buka terminal di VS Code:
 
 ```
 php artisan serve
@@ -70,7 +64,6 @@ Setiap mau mulai kerja, klik **Fetch origin** lalu **Pull** di GitHub Desktop, k
 
 ```
 composer install
-npm install
 php artisan migrate
 ```
 
