@@ -11,81 +11,79 @@
 @endphp
 
 @section('body')
-<div x-data="{ menu: false }" class="flex min-h-screen flex-col">
-    <header class="sticky top-0 z-20 border-b-2 border-ink bg-paper">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-            <a href="{{ route('website.beranda') }}"><x-logo /></a>
+<header class="navbar">
+    <div class="wadah navbar-isi">
+        <a href="{{ route('website.beranda') }}"><x-logo /></a>
 
-            <nav class="hidden items-center gap-1 text-sm md:flex">
-                @foreach ($menu as $item)
-                    @php $active = request()->routeIs($item['match'] ?? $item['route']); @endphp
-                    <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
-                       class="rounded-lg border-2 px-3 py-1.5 font-semibold {{ $active ? 'border-ink bg-lime shadow-hard-sm' : 'border-transparent hover:border-ink' }}">{{ $item['label'] }}</a>
-                @endforeach
-            </nav>
-
-            <div class="hidden items-center gap-2 md:flex">
-                @auth
-                    <a href="{{ route('beranda') }}" class="btn-dark py-1.5">Panel Saya</a>
-                @else
-                    <a href="{{ route('customer.login') }}" class="btn-outline py-1.5">Masuk</a>
-                    <a href="{{ route('customer.register') }}" class="btn-dark py-1.5">Daftar</a>
-                @endauth
-            </div>
-
-            <button type="button" @click="menu = ! menu" class="md:hidden" aria-label="Buka menu"><x-icon name="menu" class="size-6" /></button>
-        </div>
-
-        <nav x-show="menu" x-cloak class="flex flex-col gap-1 border-t-2 border-ink px-4 py-3 text-sm md:hidden">
+        <nav class="navbar-menu" style="margin-left: auto;">
             @foreach ($menu as $item)
-                <a href="{{ route($item['route']) }}" class="rounded-lg px-3 py-2 font-semibold">{{ $item['label'] }}</a>
+                <a href="{{ route($item['route']) }}"
+                   class="navbar-link {{ request()->routeIs($item['match'] ?? $item['route']) ? 'aktif' : '' }}">{{ $item['label'] }}</a>
             @endforeach
-            @auth
-                <a href="{{ route('beranda') }}" class="btn-dark mt-2">Panel Saya</a>
-            @else
-                <a href="{{ route('customer.login') }}" class="btn-outline mt-2">Masuk</a>
-                <a href="{{ route('customer.register') }}" class="btn-dark mt-2">Daftar</a>
-            @endauth
         </nav>
-    </header>
 
-    <main class="flex-1">
-        @yield('content')
-    </main>
-
-    <footer class="border-t-2 border-ink bg-ink text-white">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 md:grid-cols-4">
-            <div>
-                <x-logo />
-                <p class="mt-2 text-white/70">PT Media Creative, jasa desain logo, kaos, editing video, foto, poster, flyer, dan banner.</p>
-            </div>
-            <div>
-                <div class="text-xs font-bold uppercase tracking-[0.12em] text-lime">Layanan</div>
-                <ul class="mt-2 space-y-1 text-white/70">
-                    @foreach ($layananFooter as $nama)
-                        <li>{{ $nama }}</li>
-                    @endforeach
-                </ul>
-            </div>
-            <div>
-                <div class="text-xs font-bold uppercase tracking-[0.12em] text-lime">Perusahaan</div>
-                <ul class="mt-2 space-y-1 text-white/70">
-                    <li><a href="{{ route('website.tentang-kami') }}" class="hover:underline">Tentang Kami</a></li>
-                    <li><a href="{{ route('website.kontak') }}" class="hover:underline">Kontak</a></li>
-                    <li><a href="{{ route('customer.login') }}" class="hover:underline">Masuk</a></li>
-                    <li><a href="{{ route('customer.register') }}" class="hover:underline">Daftar</a></li>
-                </ul>
-            </div>
-            <div>
-                <div class="text-xs font-bold uppercase tracking-[0.12em] text-lime">Kontak</div>
-                <ul class="mt-2 space-y-1 text-white/70">
-                    <li>WhatsApp: +{{ \App\Models\SystemSetting::get('wa_admin') }}</li>
-                    <li>Email: Mediacreative@gmail.com</li>
-                    <li>PT Media Creative</li>
-                </ul>
-            </div>
+        <div class="navbar-kanan">
+            @auth
+                <a href="{{ route('beranda') }}" class="tombol tombol-gelap tombol-kecil">Panel Saya</a>
+            @else
+                <a href="{{ route('customer.login') }}" class="tombol tombol-kecil">Masuk</a>
+                <a href="{{ route('customer.register') }}" class="tombol tombol-gelap tombol-kecil">Daftar</a>
+            @endauth
         </div>
-        <div class="mx-auto max-w-6xl border-t border-white/10 px-4 py-4 text-xs text-white/60">&copy; PT Media Creative</div>
-    </footer>
-</div>
+
+        <button type="button" class="tombol-menu-hp" onclick="tukarTampil('menu-hp')" aria-label="Buka menu"><x-icon name="menu" /></button>
+    </div>
+
+    {{-- menu versi HP --}}
+    <nav id="menu-hp" class="navbar-hp">
+        @foreach ($menu as $item)
+            <a href="{{ route($item['route']) }}" class="navbar-link">{{ $item['label'] }}</a>
+        @endforeach
+        @auth
+            <a href="{{ route('beranda') }}" class="tombol tombol-gelap jarak-atas">Panel Saya</a>
+        @else
+            <a href="{{ route('customer.login') }}" class="tombol jarak-atas">Masuk</a>
+            <a href="{{ route('customer.register') }}" class="tombol tombol-gelap jarak-atas">Daftar</a>
+        @endauth
+    </nav>
+</header>
+
+<main>
+    @yield('content')
+</main>
+
+<footer class="footer">
+    <div class="wadah grid-4">
+        <div>
+            <x-logo />
+            <p class="footer-redup jarak-atas">PT Media Creative, jasa desain logo, kaos, editing video, foto, poster, flyer, dan banner.</p>
+        </div>
+        <div>
+            <div class="footer-judul">Layanan</div>
+            <ul class="footer-redup">
+                @foreach ($layananFooter as $nama)
+                    <li>{{ $nama }}</li>
+                @endforeach
+            </ul>
+        </div>
+        <div>
+            <div class="footer-judul">Perusahaan</div>
+            <ul class="footer-redup">
+                <li><a href="{{ route('website.tentang-kami') }}">Tentang Kami</a></li>
+                <li><a href="{{ route('website.kontak') }}">Kontak</a></li>
+                <li><a href="{{ route('customer.login') }}">Masuk</a></li>
+                <li><a href="{{ route('customer.register') }}">Daftar</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-judul">Kontak</div>
+            <ul class="footer-redup">
+                <li>WhatsApp: +{{ \App\Models\SystemSetting::get('wa_admin') }}</li>
+                <li>Email: Mediacreative@gmail.com</li>
+                <li>PT Media Creative</li>
+            </ul>
+        </div>
+    </div>
+    <div class="wadah footer-bawah">&copy; PT Media Creative</div>
+</footer>
 @endsection

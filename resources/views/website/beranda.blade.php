@@ -17,55 +17,56 @@
 @endphp
 
 @section('content')
-<section class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-[1.3fr_1fr]">
+<section class="wadah bagian hero">
     <div>
-        <span class="inline-block rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-bold">PT Media Creative · Jasa Desain dan Media Kreatif</span>
-        <h1 class="mt-6 text-5xl font-extrabold leading-[1.02] sm:text-6xl">Mitra desain dan media kreatif untuk <span class="mark">usaha, komunitas</span>, dan instansi.</h1>
-        <p class="mt-6 max-w-xl text-slate-700">Kami mengerjakan desain logo, kaos, editing video, foto, poster, flyer, dan banner oleh desainer sesuai keahliannya. Harga disepakati setelah konsultasi lewat WhatsApp.</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-            <a href="{{ route('website.layanan') }}" class="btn-dark">Lihat Layanan →</a>
-            <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="btn-outline">Tanya via WhatsApp</a>
+        <span class="pil">PT Media Creative · Jasa Desain dan Media Kreatif</span>
+        <h1 class="hero-judul">Mitra desain dan media kreatif untuk <span class="sorot">usaha, komunitas</span>, dan instansi.</h1>
+        <p class="hero-teks">Kami mengerjakan desain logo, kaos, editing video, foto, poster, flyer, dan banner oleh desainer sesuai keahliannya. Harga disepakati setelah konsultasi lewat WhatsApp.</p>
+        <div class="baris jarak-atas-besar" style="flex-wrap: wrap;">
+            <a href="{{ route('website.layanan') }}" class="tombol tombol-gelap">Lihat Layanan →</a>
+            <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="tombol">Tanya via WhatsApp</a>
         </div>
-        <div class="mt-6 flex flex-wrap gap-3 text-sm">
+        <div class="baris jarak-atas-besar" style="flex-wrap: wrap;">
             @if ($jumlahUlasan > 0)
-                <span class="rounded-full border-2 border-ink bg-white px-3 py-1.5 font-bold"><span class="text-sun">★</span> {{ number_format($ratingRataRata, 1, ',', '.') }} dari {{ $jumlahUlasan }} ulasan</span>
+                <span class="pil pil-besar"><span style="color: var(--kuning);">★</span> {{ number_format($ratingRataRata, 1, ',', '.') }} dari {{ $jumlahUlasan }} ulasan</span>
             @endif
-            <span class="rounded-full border-2 border-ink px-3 py-1.5 font-bold {{ $kapasitas['status'] == 'full' ? 'bg-coral' : ($kapasitas['status'] == 'almost_full' ? 'bg-sun' : 'bg-lime') }}">
-                @if ($kapasitas['status'] == 'full')
-                    Slot minggu ini penuh, pilih tenggat minggu depan
-                @else
-                    Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini
-                @endif
-            </span>
+
+            @if ($kapasitas['status'] == 'full')
+                <span class="pil pil-besar" style="background: var(--merah);">Slot minggu ini penuh, pilih tenggat minggu depan</span>
+            @elseif ($kapasitas['status'] == 'almost_full')
+                <span class="pil pil-besar" style="background: var(--kuning);">Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini</span>
+            @else
+                <span class="pil pil-besar" style="background: var(--lime);">Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini</span>
+            @endif
         </div>
     </div>
 
-    {{-- dekorasi --}}
-    <div aria-hidden="true" class="relative hidden h-80 lg:block">
-        <div class="absolute right-0 top-0 size-60 rounded-full border-2 border-ink bg-lime"></div>
-        <div class="absolute right-28 top-4 flex size-20 -rotate-6 items-center justify-center rounded-xl border-2 border-ink bg-sand shadow-hard"><x-icon name="camera" class="size-9" /></div>
-        <div class="absolute right-14 top-24 flex size-24 rotate-3 items-center justify-center rounded-xl border-2 border-ink bg-ink text-lime shadow-[4px_4px_0_0_var(--color-sun)]"><x-icon name="shapes" class="size-10" /></div>
-        <div class="absolute bottom-6 left-6 flex size-28 -rotate-6 items-center justify-center rounded-xl border-2 border-ink bg-violet text-lime shadow-hard"><x-icon name="store" class="size-12" /></div>
-        <div class="absolute bottom-0 right-0 flex size-20 rotate-6 items-center justify-center rounded-xl border-2 border-ink bg-sun shadow-hard"><x-icon name="shirt" class="size-9" /></div>
-        <div class="absolute left-0 top-36 -rotate-3 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold shadow-hard-sm">Logo · Kaos · Video</div>
+    {{-- hiasan kotak-kotak di kanan --}}
+    <div class="hero-hiasan" aria-hidden="true">
+        <div class="hiasan hiasan-1"></div>
+        <div class="hiasan hiasan-2"><x-icon name="camera" class="ikon ikon-besar" /></div>
+        <div class="hiasan hiasan-3"><x-icon name="shapes" class="ikon ikon-besar" /></div>
+        <div class="hiasan hiasan-4"><x-icon name="store" class="ikon ikon-besar" /></div>
+        <div class="hiasan hiasan-5"><x-icon name="shirt" class="ikon ikon-besar" /></div>
+        <div class="hiasan hiasan-6">Logo · Kaos · Video</div>
     </div>
 </section>
 
-<section class="border-y-2 border-ink bg-sand">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
+<section class="bagian-pasir">
+    <div class="wadah bagian grid-2">
         <div>
-            <p class="eyebrow">Tentang Kami</p>
-            <h2 class="mt-2 text-4xl font-extrabold">Dari ide sederhana menjadi karya yang rapi.</h2>
-            <p class="mt-3 text-slate-700">PROFIL SINGKAT PT MEDIA CREATIVE</p>
-            <a href="{{ route('website.tentang-kami') }}" class="btn-outline mt-6">Selengkapnya →</a>
+            <p class="label-atas">Tentang Kami</p>
+            <h2 class="judul-bagian">Dari ide sederhana menjadi karya yang rapi.</h2>
+            <p class="jarak-atas">PROFIL SINGKAT PT MEDIA CREATIVE</p>
+            <a href="{{ route('website.tentang-kami') }}" class="tombol jarak-atas-besar">Selengkapnya →</a>
         </div>
-        <ol class="space-y-4">
+        <ol>
             @foreach ($keunggulan as $nomor => [$judul, $isi])
-                <li class="card flex items-center gap-4 p-4 {{ $nomor === 1 ? 'lg:ml-6' : '' }}">
-                    <span class="font-display text-3xl font-extrabold text-violet">{{ str_pad($nomor + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                <li class="kartu kartu-keunggulan">
+                    <span class="angka-besar">{{ str_pad($nomor + 1, 2, '0', STR_PAD_LEFT) }}</span>
                     <div>
-                        <div class="font-bold">{{ $judul }}</div>
-                        <p class="text-sm text-slate-600">{{ $isi }}</p>
+                        <div class="tebal">{{ $judul }}</div>
+                        <p class="teks-kecil teks-redup">{{ $isi }}</p>
                     </div>
                 </li>
             @endforeach
@@ -73,27 +74,27 @@
     </div>
 </section>
 
-<section class="mx-auto max-w-6xl px-4 py-16">
-    <p class="eyebrow">Layanan</p>
-    <h2 class="mt-2 text-4xl font-extrabold">Pilih layanan yang Anda butuhkan.</h2>
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+<section class="wadah bagian">
+    <p class="label-atas">Layanan</p>
+    <h2 class="judul-bagian">Pilih layanan yang Anda butuhkan.</h2>
+    <div class="grid-4 jarak-atas-besar">
         @foreach ($layanans as $layanan)
             @include('website.kartu-layanan')
         @endforeach
     </div>
-    <a href="{{ route('website.layanan') }}" class="mt-6 inline-block gap-1.5 text-xs font-bold text-brand-dark underline underline-offset-4 hover:text-ink">Lihat semua layanan →</a>
+    <a href="{{ route('website.layanan') }}" class="tautan teks-kecil" style="display: inline-block; margin-top: 24px;">Lihat semua layanan →</a>
 </section>
 
-<section class="border-y-2 border-ink bg-ink text-white">
-    <div class="mx-auto max-w-6xl px-4 py-16">
-        <p class="eyebrow text-lime">Cara Kerja</p>
-        <h2 class="mt-2 max-w-xl text-4xl font-extrabold">Empat langkah dari ide sampai hasil akhir.</h2>
-        <ol class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+<section class="bagian-gelap">
+    <div class="wadah bagian">
+        <p class="label-atas" style="color: var(--lime);">Cara Kerja</p>
+        <h2 class="judul-bagian" style="max-width: 576px;">Empat langkah dari ide sampai hasil akhir.</h2>
+        <ol class="grid-4 jarak-atas-besar">
             @foreach ($langkah as $nomor => [$judul, $isi])
                 <li>
-                    <span class="flex size-9 items-center justify-center rounded-full border-2 border-ink bg-lime font-bold text-ink">{{ $nomor + 1 }}</span>
-                    <div class="mt-4 font-bold">{{ $judul }}</div>
-                    <p class="mt-1 text-sm text-white/70">{{ $isi }}</p>
+                    <span class="bulatan bulatan-lime" style="width: 36px; height: 36px; color: var(--tinta);">{{ $nomor + 1 }}</span>
+                    <div class="tebal jarak-atas">{{ $judul }}</div>
+                    <p class="teks-kecil" style="opacity: 0.7;">{{ $isi }}</p>
                 </li>
             @endforeach
         </ol>

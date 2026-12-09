@@ -3,34 +3,42 @@
 @section('heading', 'Profil')
 
 @section('content')
-<a href="{{ route('profil.show') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-dark underline underline-offset-4 hover:text-ink">
-    <x-icon name="arrow-left" class="size-3.5" /> Kembali ke profil
+<a href="{{ route('profil.show') }}" class="tautan-balik">
+    <x-icon name="arrow-left" class="ikon ikon-kecil" /> Kembali ke profil
 </a>
 
-<h1 class="page-title mt-1">Ubah Profil</h1>
-<p class="page-sub">{{ $user->email }}</p>
+<div class="kepala-halaman">
+    <div>
+        <h1 class="judul-halaman">Ubah Profil</h1>
+        <p class="sub-judul">{{ $user->email }}</p>
+    </div>
+</div>
 
-<form method="POST" action="{{ route('profil.update') }}" class="card mt-5 max-w-2xl p-5 sm:p-6">
+<form method="POST" action="{{ route('profil.update') }}" class="kartu kartu-isi kartu-sempit">
     @csrf
 
-    <label for="name" class="block text-sm font-medium">Nama Lengkap</label>
-    <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}"
-           class="field mt-1.5 @error('name') border-lost @enderror">
-    @error('name') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
+    <div class="kelompok-isian">
+        <label for="name" class="label">Nama Lengkap</label>
+        <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}"
+               class="input @error('name') salah @enderror">
+        @error('name') <p class="pesan-salah">{{ $message }}</p> @enderror
+    </div>
+    <div class="kelompok-isian">
+        <label for="phone" class="label">Nomor HP</label>
+        <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->customerProfile->phone) }}"
+               class="input @error('phone') salah @enderror">
+        @error('phone') <p class="pesan-salah">{{ $message }}</p> @enderror
+    </div>
+    <div class="kelompok-isian">
+        <label for="institution" class="label">Instansi <span class="teks-opsional">(opsional)</span></label>
+        <input id="institution" name="institution" type="text" value="{{ old('institution', $user->customerProfile->institution) }}"
+               class="input @error('institution') salah @enderror">
+        @error('institution') <p class="pesan-salah">{{ $message }}</p> @enderror
+    </div>
 
-    <label for="phone" class="mt-4 block text-sm font-medium">Nomor HP</label>
-    <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->customerProfile->phone) }}"
-           class="field mt-1.5 @error('phone') border-lost @enderror">
-    @error('phone') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
-
-    <label for="institution" class="mt-4 block text-sm font-medium">Instansi <span class="font-normal text-slate-500">(opsional)</span></label>
-    <input id="institution" name="institution" type="text" value="{{ old('institution', $user->customerProfile->institution) }}"
-           class="field mt-1.5 @error('institution') border-lost @enderror">
-    @error('institution') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
-
-    <div class="mt-6 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
-        <a href="{{ route('profil.show') }}" class="btn-outline">Batal</a>
-        <button type="submit" class="btn-primary">Simpan</button>
+    <div class="aksi-form">
+        <a href="{{ route('profil.show') }}" class="tombol">Batal</a>
+        <button type="submit" class="tombol tombol-utama">Simpan</button>
     </div>
 </form>
 @endsection

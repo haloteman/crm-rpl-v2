@@ -18,6 +18,18 @@ function tukarTampil(id) {
     document.getElementById(id).classList.toggle('terbuka');
 }
 
+// Tampilkan elemen (id) hanya kalau isi pilihan sama dengan nilai tertentu.
+// Contoh: pilihan keahlian hanya muncul kalau role Desainer dipilih.
+function tampilKalauDipilih(pilihan, nilai, id) {
+    const elemen = document.getElementById(id);
+
+    if (pilihan.value == nilai) {
+        elemen.classList.remove('sembunyi');
+    } else {
+        elemen.classList.add('sembunyi');
+    }
+}
+
 // Tampilkan / sembunyikan password di satu form.
 // Dipanggil dari checkbox "Tampilkan password" atau tombol mata.
 function lihatPassword(tombol) {

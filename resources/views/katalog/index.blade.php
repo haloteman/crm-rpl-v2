@@ -3,50 +3,48 @@
 @section('heading', 'Katalog Layanan')
 
 @section('content')
-<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+<div class="kepala-halaman">
     <div>
-        <h1 class="page-title mt-1">Katalog layanan.</h1>
-        <p class="page-sub">Layanan yang tampil di website. Urutan di sini sama dengan urutan di website.</p>
+        <h1 class="judul-halaman">Katalog layanan.</h1>
+        <p class="sub-judul">Layanan yang tampil di website. Urutan di sini sama dengan urutan di website.</p>
     </div>
-    <a href="{{ route('katalog.create') }}" class="btn-primary w-full sm:w-auto">
-        <x-icon name="plus" class="size-5" /> Tambah Layanan
+    <a href="{{ route('katalog.create') }}" class="tombol tombol-utama">
+        <x-icon name="plus" class="ikon ikon-sedang" /> Tambah Layanan
     </a>
 </div>
 
-<section class="card mt-5 overflow-hidden">
-    <table class="block w-full text-left text-sm md:table">
-        <thead class="hidden bg-thead text-[11px] font-bold uppercase tracking-[0.1em] md:table-header-group">
+<section class="kartu gulir-samping">
+    <table class="tabel">
+        <thead>
             <tr>
-                <th class="px-5 py-3 font-medium">Nama Layanan</th>
-                <th class="px-5 py-3 font-medium">Deskripsi Singkat</th>
-                <th class="px-5 py-3 font-medium">Tampil di Website</th>
-                <th class="px-5 py-3 font-medium">Aksi</th>
+                <th>Nama Layanan</th>
+                <th>Deskripsi Singkat</th>
+                <th>Tampil di Website</th>
+                <th>Aksi</th>
             </tr>
         </thead>
-        <tbody class="block md:table-row-group">
+        <tbody>
             @forelse ($layanans as $layanan)
-                <tr class="block border-t px-4 py-3 hover:bg-thead md:table-row md:p-0">
-                    <td class="block pb-1 md:table-cell md:px-5 md:py-3">
-                        <div class="flex items-center gap-3">
-                            <x-ikon-layanan :layanan="$layanan" class="size-10! [&>svg]:size-5!" />
+                <tr>
+                    <td>
+                        <div class="baris">
+                            <x-ikon-layanan :layanan="$layanan" class="kotak-ikon-kecil" />
                             <div>
-                                <div class="font-bold">{{ $layanan->name }}</div>
-                                <div class="text-xs text-slate-500">Urutan {{ $layanan->sort_order }}</div>
+                                <div class="tebal">{{ $layanan->name }}</div>
+                                <div class="teks-kecil teks-redup">Urutan {{ $layanan->sort_order }}</div>
                             </div>
                         </div>
                     </td>
-                    <td class="block py-1 text-slate-600 md:table-cell md:px-5 md:py-3">{{ $layanan->short_description }}</td>
-                    <td class="block py-1 md:table-cell md:px-5 md:py-3">
-                        <span class="badge {{ $layanan->is_active ? 'badge-green' : 'badge-gray' }}">{{ $layanan->is_active ? 'Tampil' : 'Disembunyikan' }}</span>
+                    <td class="teks-redup">{{ $layanan->short_description }}</td>
+                    <td>
+                        <span class="lencana {{ $layanan->is_active ? 'lencana-hijau' : 'lencana-abu' }}">{{ $layanan->is_active ? 'Tampil' : 'Disembunyikan' }}</span>
                     </td>
-                    <td class="block py-1 md:table-cell md:px-5 md:py-3">
-                        <a href="{{ route('katalog.edit', $layanan) }}" class="btn-outline px-3 py-1.5 text-xs">Ubah</a>
+                    <td>
+                        <a href="{{ route('katalog.edit', $layanan) }}" class="tombol tombol-kecil">Ubah</a>
                     </td>
                 </tr>
             @empty
-                <tr class="block border-t md:table-row">
-                    <td colspan="4" class="block px-5 py-8 text-center text-slate-500 md:table-cell">Belum ada layanan</td>
-                </tr>
+                <tr><td colspan="4" class="tabel-kosong">Belum ada layanan</td></tr>
             @endforelse
         </tbody>
     </table>

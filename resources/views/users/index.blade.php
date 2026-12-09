@@ -3,352 +3,297 @@
 @section('heading', 'Manajemen Akun')
 
 @section('content')
-<div x-data="{ modal: '{{ $errors->any() ? 'tambah' : (session('kredensial') ? 'kredensial' : '') }}' }"
-     @keydown.escape.window="if (modal !== 'kredensial') modal = ''">
+{{-- judul + tombol tambah --}}
+<div class="kepala-halaman">
+    <div>
+        <h1 class="judul-halaman">Manajemen akun.</h1>
+        <p class="sub-judul">Kelola akun dan akses pengguna internal PT Media Creative.</p>
+    </div>
+    <button type="button" onclick="bukaPopup('popup-tambah')" class="tombol tombol-utama">
+        <x-icon name="user-plus" class="ikon ikon-sedang" /> Tambah Akun
+    </button>
+</div>
 
-    {{-- judul + tombol tambah --}}
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+{{-- total akun + info --}}
+<div class="baris" style="align-items: stretch; flex-wrap: wrap; gap: 16px;">
+    <div class="kartu baris" style="padding: 16px 20px; gap: 16px; min-width: 240px;">
+        <div class="ikon-popup latar-lime-muda"><x-icon name="users" /></div>
         <div>
-            <h1 class="page-title mt-1">Manajemen akun.</h1>
-            <p class="page-sub">Kelola akun dan akses pengguna internal PT Media Creative.</p>
-        </div>
-        <button type="button" @click="modal = 'tambah'" class="btn-primary w-full sm:w-auto">
-            <x-icon name="user-plus" class="size-5" /> Tambah Akun
-        </button>
-    </div>
-
-    {{-- total akun + info --}}
-    <div class="mt-5 flex flex-col gap-4 md:flex-row">
-        <div class="card flex items-center gap-4 px-5 py-4 md:w-64 md:shrink-0">
-            <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-tint text-brand-dark">
-                <x-icon name="users" class="size-6" />
-            </div>
-            <div>
-                <div class="text-sm text-slate-500">Total Akun</div>
-                <div class="text-3xl font-semibold leading-tight">
-                    {{ $totalAkun }} <span class="text-sm font-normal text-slate-500">akun</span>
-                </div>
-            </div>
-        </div>
-        <div class="flex flex-1 items-start gap-3 rounded-xl bg-tint px-5 py-4 text-brand-dark">
-            <x-icon name="shield-check" class="mt-0.5 size-5 shrink-0" />
-            <div>
-                <div class="text-sm font-semibold">Hanya untuk Owner dan Super Admin</div>
-                <p class="text-sm text-slate-600">Gunakan NIP untuk mengenali akun. Jaga kerahasiaan kredensial pengguna.</p>
-            </div>
+            <div class="teks-kecil teks-redup">Total Akun</div>
+            <div class="angka-ringkasan" style="margin-top: 0;">{{ $totalAkun }} <span class="teks-kecil teks-redup" style="font-family: var(--font-biasa); font-weight: 400;">akun</span></div>
         </div>
     </div>
-
-    {{-- daftar pengguna --}}
-    <section class="card mt-5">
-        <div class="flex items-center justify-between gap-3 px-4 pt-5 sm:px-5">
-            <h2 class="text-lg font-semibold">Daftar Pengguna</h2>
-            <span class="text-xs text-slate-500">{{ $users->count() }} pengguna ditampilkan</span>
+    <div class="kotak-pesan latar-lime-muda" style="flex: 1; margin-bottom: 0;">
+        <x-icon name="shield-check" />
+        <div>
+            <div class="tebal">Hanya untuk Owner dan Super Admin</div>
+            <p class="teks-redup" style="font-weight: 400;">Gunakan NIP untuk mengenali akun. Jaga kerahasiaan kredensial pengguna.</p>
         </div>
+    </div>
+</div>
 
-        <form method="GET" action="{{ route('users.index') }}" class="flex flex-col gap-3 px-4 pt-4 sm:flex-row sm:px-5">
-            <div class="relative flex-1">
-                <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
-                <input type="search" name="cari" value="{{ request('cari') }}" placeholder="Cari nama atau NIP" class="field pl-10">
-            </div>
-            <select name="role" class="field sm:w-48">
-                <option value="">Semua Role</option>
-                @foreach ($semuaRole as $role)
-                    <option value="{{ $role->id }}" @selected(request('role') == $role->id)>{{ $role->name }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="btn-outline">Cari</button>
-        </form>
+{{-- daftar pengguna --}}
+<section class="kartu jarak-atas-besar">
+    <div class="baris-antara" style="padding: 20px 20px 0;">
+        <h2 style="font-size: 18px;">Daftar Pengguna</h2>
+        <span class="teks-kecil teks-redup">{{ $users->count() }} pengguna ditampilkan</span>
+    </div>
 
-        {{-- tabel di layar >= md, tumpuk jadi kartu di HP --}}
-        <table class="mt-4 block w-full text-left text-sm md:table">
-            <thead class="hidden bg-thead text-[11px] font-bold uppercase tracking-[0.1em] md:table-header-group">
+    <form method="GET" action="{{ route('users.index') }}" class="bar-cari">
+        <div class="isian-cari">
+            <x-icon name="search" class="ikon ikon-sedang" />
+            <input type="search" name="cari" value="{{ request('cari') }}" placeholder="Cari nama atau NIP" class="input">
+        </div>
+        <select name="role" class="input" style="width: 200px;">
+            <option value="">Semua Role</option>
+            @foreach ($semuaRole as $role)
+                <option value="{{ $role->id }}" @selected(request('role') == $role->id)>{{ $role->name }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="tombol">Cari</button>
+    </form>
+
+    <div class="gulir-samping">
+        <table class="tabel">
+            <thead>
                 <tr>
-                    <th class="px-5 py-3 font-medium">Nama Lengkap</th>
-                    <th class="px-5 py-3 font-medium">NIP</th>
-                    <th class="px-5 py-3 font-medium">Role</th>
-                    <th class="px-5 py-3 font-medium">Login Terakhir</th>
-                    <th class="px-5 py-3 font-medium">Aksi</th>
+                    <th>Nama Lengkap</th>
+                    <th>NIP</th>
+                    <th>Role</th>
+                    <th>Login Terakhir</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
-            <tbody class="block md:table-row-group">
+            <tbody>
                 @forelse ($users as $user)
-                    <tr class="block border-t px-4 py-3 hover:bg-thead md:table-row md:p-0">
-                        <td class="block pb-1 font-medium md:table-cell md:px-5 md:py-3 md:pb-3">{{ $user->name }}</td>
-                        <td class="flex items-center justify-between gap-3 py-1 md:table-cell md:px-5 md:py-3">
-                            <span class="text-xs text-slate-500 md:hidden">NIP</span>
-                            <span class="flex items-center gap-3">
-                                <span class="font-mono text-[13px]">{{ $user->internalProfile->nip }}</span>
-                                <button type="button"
-                                        x-data="{ ok: false }"
-                                        @click="copyText('{{ $user->internalProfile->nip }}'); ok = true; setTimeout(() => ok = false, 1500)"
-                                        class="copy-chip">
-                                    <x-icon name="copy" class="size-4" />
-                                    <span x-text="ok ? 'Tersalin' : 'Copy NIP'">Copy NIP</span>
-                                </button>
-                            </span>
+                    <tr>
+                        <td class="tebal">{{ $user->name }}</td>
+                        <td>
+                            <span class="kode">{{ $user->internalProfile->nip }}</span>
+                            <button type="button" onclick="salinTeks(@js($user->internalProfile->nip), this)" class="tombol-salin">
+                                <x-icon name="copy" class="ikon ikon-kecil" />
+                                <span class="tulisan-salin">Copy NIP</span>
+                            </button>
                         </td>
-                        <td class="flex items-center justify-between gap-3 py-1 md:table-cell md:px-5 md:py-3">
-                            <span class="text-xs text-slate-500 md:hidden">Role</span>
-                            <span class="rounded-md px-2 py-0.5 text-xs {{ in_array($user->getRoleNames()->first(), ['Owner', 'Super Admin']) ? 'bg-tint font-medium text-brand-dark' : 'bg-thead text-slate-500' }}">
-                                {{ $user->getRoleNames()->first() }}
-                            </span>
+                        <td>
+                            <span class="lencana {{ in_array($user->getRoleNames()->first(), ['Owner', 'Super Admin']) ? 'lencana-biru' : 'lencana-abu' }}">{{ $user->getRoleNames()->first() }}</span>
                             @if ($user->designerSkills->isNotEmpty())
-                                <span class="mt-1 block text-xs text-slate-500">{{ $user->designerSkills->pluck('service.name')->implode(', ') }}</span>
+                                <div class="teks-kecil teks-redup" style="margin-top: 4px;">{{ $user->designerSkills->pluck('service.name')->implode(', ') }}</div>
                             @endif
                         </td>
-                        <td class="flex items-center justify-between gap-3 py-1 text-slate-500 md:table-cell md:px-5 md:py-3">
-                            <span class="text-xs md:hidden">Login Terakhir</span>
-                            <span>{{ $user->last_login_at ? $user->last_login_at->format('d/m/Y H:i') : 'Belum pernah login' }}</span>
-                        </td>
-                        <td class="flex items-center justify-between gap-3 py-1 md:table-cell md:px-5 md:py-3">
-                            <span class="text-xs text-slate-500 md:hidden">Aksi</span>
-                            <span class="flex items-center gap-4 text-xs">
+                        <td class="teks-redup">{{ $user->last_login_at ? $user->last_login_at->format('d/m/Y H:i') : 'Belum pernah login' }}</td>
+                        <td>
+                            <div class="baris teks-kecil" style="gap: 16px;">
                                 @if (auth()->user()->canResetPassword($user))
-                                    <button type="button" @click="modal = 'reset-{{ $user->id }}'" class="font-medium text-brand-dark hover:underline">Reset Password</button>
+                                    <button type="button" onclick="bukaPopup('popup-reset-{{ $user->id }}')" class="tautan">Reset Password</button>
                                 @endif
                                 @if (auth()->user()->canDelete($user))
-                                    <button type="button" @click="modal = 'hapus-{{ $user->id }}'" class="font-medium text-lost hover:underline">Hapus Akun</button>
+                                    <button type="button" onclick="bukaPopup('popup-hapus-{{ $user->id }}')" class="tautan teks-merah">Hapus Akun</button>
                                 @endif
                                 @if (! auth()->user()->canResetPassword($user) && ! auth()->user()->canDelete($user))
-                                    <span class="text-slate-400">—</span>
+                                    <span class="teks-redup">—</span>
                                 @endif
-                            </span>
+                            </div>
                         </td>
                     </tr>
                 @empty
-                    <tr class="block border-t md:table-row">
-                        <td colspan="5" class="block px-5 py-8 text-center text-slate-500 md:table-cell">Akun tidak ditemukan</td>
-                    </tr>
+                    <tr><td colspan="5" class="tabel-kosong">Akun tidak ditemukan</td></tr>
                 @endforelse
             </tbody>
         </table>
-
-        <div class="flex flex-col gap-3 border-t px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <span>Menampilkan {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} akun</span>
-            <div>{{ $users->links() }}</div>
-        </div>
-    </section>
-
-    <p class="mt-4 text-xs text-slate-500">Akun yang sudah dihapus tidak ditampilkan. Password tidak ditampilkan dalam daftar pengguna.</p>
-
-    @foreach ($users as $user)
-        {{-- popup konfirmasi reset password --}}
-        <div x-show="modal === 'reset-{{ $user->id }}'" x-cloak x-transition.opacity
-             class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 p-4" role="dialog" aria-modal="true">
-            <div class="flex min-h-full items-center justify-center">
-                <div class="card w-full max-w-md p-5 sm:p-6" @click.outside="modal = ''">
-                    <div class="flex items-start justify-between">
-                        <div class="flex size-12 items-center justify-center rounded-lg bg-tint text-brand-dark">
-                            <x-icon name="key" class="size-6" />
-                        </div>
-                        <button type="button" @click="modal = ''" aria-label="Tutup"
-                                class="-mr-2 -mt-2 flex size-9 items-center justify-center rounded-full text-slate-400 hover:bg-thead">
-                            <x-icon name="x-mark" class="size-5" />
-                        </button>
-                    </div>
-
-                    <h2 class="mt-4 text-xl font-semibold">Reset password akun ini?</h2>
-                    <p class="mt-1 text-sm text-slate-500">Pastikan akun yang dipilih sudah benar sebelum melanjutkan.</p>
-
-                    <div class="mt-4 flex items-start justify-between gap-3 rounded-lg border bg-thead px-4 py-3">
-                        <div class="min-w-0">
-                            <div class="font-semibold">{{ $user->name }}</div>
-                            <div class="font-mono text-sm text-slate-500">{{ $user->internalProfile->nip }}</div>
-                        </div>
-                        <span class="shrink-0 text-xs text-slate-500">{{ $user->getRoleNames()->first() }}</span>
-                    </div>
-
-                    <div class="mt-4 rounded-lg bg-tint px-4 py-3 text-sm text-brand-dark">
-                        Password baru dibuat otomatis dan wajib diganti saat login berikutnya.
-                    </div>
-
-                    <form method="POST" action="{{ route('users.reset', $user) }}" class="mt-6 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
-                        @csrf
-                        <button type="button" @click="modal = ''" class="btn-outline">Batal</button>
-                        <button type="submit" class="btn-primary">Reset Password</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        {{-- popup konfirmasi hapus akun --}}
-        <div x-show="modal === 'hapus-{{ $user->id }}'" x-cloak x-transition.opacity
-             class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 p-4" role="dialog" aria-modal="true">
-            <div class="flex min-h-full items-center justify-center">
-                <div class="card w-full max-w-md p-5 sm:p-6" @click.outside="modal = ''">
-                    <div class="flex items-start justify-between">
-                        <div class="flex size-12 items-center justify-center rounded-lg bg-lost-tint text-lost">
-                            <x-icon name="trash" class="size-6" />
-                        </div>
-                        <button type="button" @click="modal = ''" aria-label="Tutup"
-                                class="-mr-2 -mt-2 flex size-9 items-center justify-center rounded-full text-slate-400 hover:bg-thead">
-                            <x-icon name="x-mark" class="size-5" />
-                        </button>
-                    </div>
-
-                    <h2 class="mt-4 text-xl font-semibold">Hapus akun pengguna?</h2>
-                    <p class="mt-1 text-sm text-slate-500">Pastikan akun yang dipilih sudah benar sebelum melanjutkan.</p>
-
-                    <div class="mt-4 flex items-start justify-between gap-3 rounded-lg border bg-thead px-4 py-3">
-                        <div class="min-w-0">
-                            <div class="font-semibold">{{ $user->name }}</div>
-                            <div class="font-mono text-sm text-slate-500">{{ $user->internalProfile->nip }}</div>
-                        </div>
-                        <span class="shrink-0 text-xs text-slate-500">{{ $user->getRoleNames()->first() }}</span>
-                    </div>
-
-                    <div class="mt-4 flex items-start gap-3 rounded-lg bg-lost-tint px-4 py-3 text-sm text-lost">
-                        <x-icon name="exclamation-circle" class="mt-0.5 size-5 shrink-0" />
-                        <div>
-                            <div class="font-semibold">Pengguna akan kehilangan akses</div>
-                            <p>Setelah dihapus, pengguna tidak dapat login dan akun tidak lagi muncul di Daftar Pengguna.</p>
-                        </div>
-                    </div>
-                    <p class="mt-4 text-xs text-slate-500">Pilih Batal jika Anda masih ragu atau ingin memeriksa akun kembali.</p>
-
-                    <form method="POST" action="{{ route('users.destroy', $user) }}" class="mt-6 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
-                        @csrf
-                        <button type="button" @click="modal = ''" class="btn-outline">Batal</button>
-                        <button type="submit" class="btn-danger">
-                            <x-icon name="trash" class="size-4" /> Hapus Akun
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    @endforeach
-
-    {{-- popup tambah akun --}}
-    <div x-show="modal === 'tambah'" x-cloak x-transition.opacity
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 p-4" role="dialog" aria-modal="true">
-        <div class="flex min-h-full items-center justify-center">
-            <div class="card w-full max-w-lg p-5 sm:p-6" @click.outside="modal = ''">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <h2 class="text-xl font-semibold">Tambah Akun</h2>
-                        <p class="mt-1 text-sm text-slate-500">Isi nama dan pilih role (beserta keahlian jika Desainer). NIP serta password sementara akan dibuat otomatis.</p>
-                    </div>
-                    <button type="button" @click="modal = ''" aria-label="Tutup"
-                            class="-mr-2 -mt-2 flex size-9 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-thead">
-                        <x-icon name="x-mark" class="size-5" />
-                    </button>
-                </div>
-
-                <form method="POST" action="{{ route('users.store') }}" class="mt-5" x-data="{ role: '{{ old('role_id') }}' }">
-                    @csrf
-                    <label for="name" class="block text-sm font-medium">Nama Lengkap</label>
-                    <input id="name" name="name" type="text" value="{{ old('name') }}" placeholder="Contoh: Dinda Maharani"
-                           class="field mt-1.5 @error('name') border-lost @enderror">
-                    @error('name')
-                        <p class="mt-1 text-sm text-lost">{{ $message }}</p>
-                    @else
-                        <p class="mt-1 text-xs text-slate-500">Gunakan nama lengkap agar akun mudah dikenali.</p>
-                    @enderror
-
-                    <label for="role_id" class="mt-4 block text-sm font-medium">Role</label>
-                    <select id="role_id" name="role_id" x-model="role" class="field mt-1.5 @error('role_id') border-lost @enderror">
-                        <option value="">Pilih role</option>
-                        @foreach ($pilihanRole as $role)
-                            <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ $role->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('role_id') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
-
-                    <div x-show="role == '{{ $idDesainer }}'" x-cloak class="mt-4">
-                        <div class="text-sm font-medium">Keahlian <span class="font-normal text-slate-500">(opsional)</span></div>
-                        <div class="mt-1.5 grid grid-cols-2 gap-2">
-                            @foreach ($semuaKeahlian as $kategori)
-                                <label class="flex items-center gap-2 text-sm">
-                                    <input type="checkbox" name="keahlian[]" value="{{ $kategori->id }}" @checked(in_array($kategori->id, old('keahlian', [])))
-                                           class="size-4 rounded border-slate-300 accent-brand-dark">
-                                    {{ $kategori->name }}
-                                </label>
-                            @endforeach
-                        </div>
-                        @error('keahlian') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="mt-5 flex items-start gap-3 rounded-lg bg-tint px-4 py-3 text-brand-dark">
-                        <x-icon name="shield-check" class="mt-0.5 size-5 shrink-0" />
-                        <div class="text-sm">
-                            <div class="font-semibold">NIP dan password dibuat oleh sistem</div>
-                            <p class="text-slate-600">NIP dan password sementara akan muncul setelah akun berhasil dibuat. Anda tidak perlu mengisinya.</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-6 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
-                        <button type="button" @click="modal = ''" class="btn-outline">Batal</button>
-                        <button type="submit" class="btn-primary">
-                            <x-icon name="user-plus" class="size-5" /> Tambah Akun
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
     </div>
 
-    {{-- popup NIP + password sementara (tampil sekali) --}}
-    @if (session('kredensial'))
-        <div x-show="modal === 'kredensial'" x-cloak x-transition.opacity
-             class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 p-4" role="dialog" aria-modal="true">
-            <div class="flex min-h-full items-center justify-center">
-                <div class="card w-full max-w-lg p-5 sm:p-6">
-                    <div class="flex items-center gap-4">
-                        <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-won-tint text-won">
-                            <x-icon name="check" class="size-6" />
-                        </div>
-                        <div>
-                            <h2 class="text-xl font-semibold">{{ session('kredensial')['judul'] }}</h2>
-                            <p class="text-sm text-slate-500">Serahkan kredensial dengan aman.</p>
-                        </div>
-                    </div>
+    <div class="halaman-nomor">
+        <span>Menampilkan {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} akun</span>
+        {{ $users->links() }}
+    </div>
+</section>
 
-                    <div class="mt-5 flex items-start gap-3 rounded-lg bg-warn-tint px-4 py-3 text-warn">
-                        <x-icon name="exclamation-triangle" class="mt-0.5 size-5 shrink-0" />
-                        <div class="text-sm">
-                            <div class="font-semibold">Password sementara hanya tampil satu kali</div>
-                            <p>Salin sekarang. Setelah halaman ini ditinggalkan atau dimuat ulang, password sementara tidak dapat ditampilkan lagi.</p>
-                        </div>
-                    </div>
+<p class="teks-kecil teks-redup jarak-atas">Akun yang sudah dihapus tidak ditampilkan. Password tidak ditampilkan dalam daftar pengguna.</p>
 
-                    <div class="mt-5 space-y-4">
-                        <div>
-                            <div class="text-xs text-slate-500">NIP</div>
-                            <div class="mt-1 flex items-center justify-between gap-3 rounded-lg border bg-thead px-4 py-3">
-                                <span class="min-w-0 break-all font-mono text-lg">{{ session('kredensial')['nip'] }}</span>
-                                <button type="button"
-                                        x-data="{ ok: false }"
-                                        @click="copyText(@js(session('kredensial')['nip'])); ok = true; setTimeout(() => ok = false, 1500)"
-                                        class="copy-chip shrink-0 border bg-white">
-                                    <x-icon name="copy" class="size-4" />
-                                    <span x-text="ok ? 'Tersalin' : 'Copy NIP'">Copy NIP</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="text-xs text-slate-500">Password Sementara</div>
-                            <div class="mt-1 flex items-center justify-between gap-3 rounded-lg border bg-thead px-4 py-3">
-                                <span class="min-w-0 break-all font-mono text-lg">{{ session('kredensial')['password'] }}</span>
-                                <button type="button"
-                                        x-data="{ ok: false }"
-                                        @click="copyText(@js(session('kredensial')['password'])); ok = true; setTimeout(() => ok = false, 1500)"
-                                        class="copy-chip shrink-0 border bg-white">
-                                    <x-icon name="copy" class="size-4" />
-                                    <span x-text="ok ? 'Tersalin' : 'Copy Password'">Copy Password</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+@foreach ($users as $user)
+    {{-- popup konfirmasi reset password --}}
+    <dialog id="popup-reset-{{ $user->id }}" class="popup">
+        <div class="popup-isi">
+            <div class="popup-kepala">
+                <div class="ikon-popup latar-lime-muda"><x-icon name="key" /></div>
+                <button type="button" onclick="tutupPopup('popup-reset-{{ $user->id }}')" aria-label="Tutup" class="tombol-tutup"><x-icon name="x-mark" class="ikon ikon-sedang" /></button>
+            </div>
 
-                    <div class="mt-6 flex justify-end border-t pt-5">
-                        <button type="button" @click="modal = ''" class="btn-primary w-full sm:w-auto">
-                            <x-icon name="check" class="size-5" /> Selesai
-                        </button>
+            <h2 style="font-size: 20px;">Reset password akun ini?</h2>
+            <p class="teks-kecil teks-redup">Pastikan akun yang dipilih sudah benar sebelum melanjutkan.</p>
+
+                <div class="kotak-abu baris-antara jarak-atas">
+                    <div>
+                        <div class="tebal">{{ $user->name }}</div>
+                        <div class="kode teks-redup">{{ $user->internalProfile->nip }}</div>
                     </div>
+                    <span class="teks-kecil teks-redup">{{ $user->getRoleNames()->first() }}</span>
+                </div>
+
+            <div class="kotak-pesan latar-lime-muda jarak-atas">
+                Password baru dibuat otomatis dan wajib diganti saat login berikutnya.
+            </div>
+
+            <form method="POST" action="{{ route('users.reset', $user) }}" class="aksi-form">
+                @csrf
+                <button type="button" onclick="tutupPopup('popup-reset-{{ $user->id }}')" class="tombol">Batal</button>
+                <button type="submit" class="tombol tombol-utama">Reset Password</button>
+            </form>
+        </div>
+    </dialog>
+
+    {{-- popup konfirmasi hapus akun --}}
+    <dialog id="popup-hapus-{{ $user->id }}" class="popup">
+        <div class="popup-isi">
+            <div class="popup-kepala">
+                <div class="ikon-popup latar-merah-muda"><x-icon name="trash" /></div>
+                <button type="button" onclick="tutupPopup('popup-hapus-{{ $user->id }}')" aria-label="Tutup" class="tombol-tutup"><x-icon name="x-mark" class="ikon ikon-sedang" /></button>
+            </div>
+
+            <h2 style="font-size: 20px;">Hapus akun pengguna?</h2>
+            <p class="teks-kecil teks-redup">Pastikan akun yang dipilih sudah benar sebelum melanjutkan.</p>
+
+                <div class="kotak-abu baris-antara jarak-atas">
+                    <div>
+                        <div class="tebal">{{ $user->name }}</div>
+                        <div class="kode teks-redup">{{ $user->internalProfile->nip }}</div>
+                    </div>
+                    <span class="teks-kecil teks-redup">{{ $user->getRoleNames()->first() }}</span>
+                </div>
+
+            <div class="kotak-pesan pesan-gagal jarak-atas">
+                <x-icon name="exclamation-circle" />
+                <div>
+                    <div class="tebal">Pengguna akan kehilangan akses</div>
+                    <p>Setelah dihapus, pengguna tidak dapat login dan akun tidak lagi muncul di Daftar Pengguna.</p>
                 </div>
             </div>
+            <p class="teks-kecil teks-redup">Pilih Batal jika Anda masih ragu atau ingin memeriksa akun kembali.</p>
+
+            <form method="POST" action="{{ route('users.destroy', $user) }}" class="aksi-form">
+                @csrf
+                <button type="button" onclick="tutupPopup('popup-hapus-{{ $user->id }}')" class="tombol">Batal</button>
+                <button type="submit" class="tombol tombol-bahaya">
+                    <x-icon name="trash" class="ikon ikon-kecil" /> Hapus Akun
+                </button>
+            </form>
         </div>
-    @endif
-</div>
+    </dialog>
+@endforeach
+
+{{-- popup tambah akun (dibuka lagi otomatis kalau form gagal disimpan) --}}
+<dialog id="popup-tambah" class="popup" @if ($errors->any()) data-buka-otomatis @endif>
+    <div class="popup-isi">
+        <div class="popup-kepala">
+            <div>
+                <h2>Tambah Akun</h2>
+                <p class="teks-kecil teks-redup">Isi nama dan pilih role (beserta keahlian jika Desainer). NIP serta password sementara akan dibuat otomatis.</p>
+            </div>
+            <button type="button" onclick="tutupPopup('popup-tambah')" aria-label="Tutup" class="tombol-tutup"><x-icon name="x-mark" class="ikon ikon-sedang" /></button>
+        </div>
+
+        <form method="POST" action="{{ route('users.store') }}">
+            @csrf
+            <div class="kelompok-isian">
+                <label for="name" class="label">Nama Lengkap</label>
+                <input id="name" name="name" type="text" value="{{ old('name') }}" placeholder="Contoh: Dinda Maharani"
+                       class="input @error('name') salah @enderror">
+                @error('name')
+                    <p class="pesan-salah">{{ $message }}</p>
+                @else
+                    <p class="teks-kecil teks-redup" style="margin-top: 4px;">Gunakan nama lengkap agar akun mudah dikenali.</p>
+                @enderror
+            </div>
+
+            <div class="kelompok-isian">
+                <label for="role_id" class="label">Role</label>
+                {{-- kalau role Desainer dipilih, pilihan keahlian ditampilkan --}}
+                <select id="role_id" name="role_id" class="input @error('role_id') salah @enderror"
+                        onchange="tampilKalauDipilih(this, '{{ $idDesainer }}', 'pilihan-keahlian')">
+                    <option value="">Pilih role</option>
+                    @foreach ($pilihanRole as $role)
+                        <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ $role->name }}</option>
+                    @endforeach
+                </select>
+                @error('role_id') <p class="pesan-salah">{{ $message }}</p> @enderror
+            </div>
+
+            <div id="pilihan-keahlian" class="kelompok-isian {{ old('role_id') == $idDesainer ? '' : 'sembunyi' }}">
+                <div class="label">Keahlian <span class="teks-opsional">(opsional)</span></div>
+                <div class="grid-2" style="gap: 8px;">
+                    @foreach ($semuaKeahlian as $kategori)
+                        <label class="centang" style="font-size: 14px;">
+                            <input type="checkbox" name="keahlian[]" value="{{ $kategori->id }}" @checked(in_array($kategori->id, old('keahlian', [])))>
+                            {{ $kategori->name }}
+                        </label>
+                    @endforeach
+                </div>
+                @error('keahlian') <p class="pesan-salah">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="kotak-pesan latar-lime-muda">
+                <x-icon name="shield-check" />
+                <div>
+                    <div class="tebal">NIP dan password dibuat oleh sistem</div>
+                    <p class="teks-redup" style="font-weight: 400;">NIP dan password sementara akan muncul setelah akun berhasil dibuat. Anda tidak perlu mengisinya.</p>
+                </div>
+            </div>
+
+            <div class="aksi-form">
+                <button type="button" onclick="tutupPopup('popup-tambah')" class="tombol">Batal</button>
+                <button type="submit" class="tombol tombol-utama">
+                    <x-icon name="user-plus" class="ikon ikon-sedang" /> Tambah Akun
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+{{-- popup NIP + password sementara (tampil sekali, tidak bisa ditutup dengan tombol Esc) --}}
+@if (session('kredensial'))
+    <dialog id="popup-kredensial" class="popup" data-buka-otomatis oncancel="event.preventDefault()">
+        <div class="popup-isi">
+            <div class="baris" style="gap: 16px;">
+                <div class="ikon-popup latar-hijau-muda"><x-icon name="check" /></div>
+                <div>
+                    <h2 style="font-size: 20px;">{{ session('kredensial')['judul'] }}</h2>
+                    <p class="teks-kecil teks-redup">Serahkan kredensial dengan aman.</p>
+                </div>
+            </div>
+
+            <div class="kotak-pesan latar-kuning-muda jarak-atas-besar">
+                <x-icon name="exclamation-triangle" />
+                <div>
+                    <div class="tebal">Password sementara hanya tampil satu kali</div>
+                    <p style="font-weight: 400;">Salin sekarang. Setelah halaman ini ditinggalkan atau dimuat ulang, password sementara tidak dapat ditampilkan lagi.</p>
+                </div>
+            </div>
+
+            <div class="teks-kecil teks-redup">NIP</div>
+            <div class="kotak-abu baris-antara" style="margin: 4px 0 16px;">
+                <span class="kode" style="font-size: 18px;">{{ session('kredensial')['nip'] }}</span>
+                <button type="button" onclick="salinTeks(@js(session('kredensial')['nip']), this)" class="tombol-salin">
+                                <x-icon name="copy" class="ikon ikon-kecil" />
+                                <span class="tulisan-salin">Copy NIP</span>
+                            </button>
+            </div>
+
+            <div class="teks-kecil teks-redup">Password Sementara</div>
+            <div class="kotak-abu baris-antara" style="margin-top: 4px;">
+                <span class="kode" style="font-size: 18px;">{{ session('kredensial')['password'] }}</span>
+                <button type="button" onclick="salinTeks(@js(session('kredensial')['password']), this)" class="tombol-salin">
+                                <x-icon name="copy" class="ikon ikon-kecil" />
+                                <span class="tulisan-salin">Copy Password</span>
+                            </button>
+            </div>
+
+            <div class="aksi-form">
+                <button type="button" onclick="tutupPopup('popup-kredensial')" class="tombol tombol-utama">
+                    <x-icon name="check" class="ikon ikon-sedang" /> Selesai
+                </button>
+            </div>
+        </div>
+    </dialog>
+@endif
 @endsection
