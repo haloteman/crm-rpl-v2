@@ -50,6 +50,25 @@ function cekKapasitas(inputTanggal, daftarMinggu) {
     }
 }
 
+// Skema bagi hasil: jumlahkan semua persen, tampilkan totalnya.
+// Kalau totalnya bukan 100, tulisan total jadi merah.
+function hitungTotalPersen() {
+    let total = 0;
+
+    document.querySelectorAll('.input-persen').forEach(function (input) {
+        total = total + Number(input.value);
+    });
+
+    const tulisanTotal = document.getElementById('total-persen');
+    tulisanTotal.querySelector('span').textContent = total;
+
+    if (total == 100) {
+        tulisanTotal.classList.remove('teks-merah');
+    } else {
+        tulisanTotal.classList.add('teks-merah');
+    }
+}
+
 // Pilih tahap pengerjaan: isi kolom "stage" dengan tulisan tombol yang diklik,
 // lalu tandai tombol itu sebagai yang aktif
 function pilihTahap(tombol) {

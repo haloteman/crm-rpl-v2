@@ -5,143 +5,146 @@
 @php $order = $project->order; @endphp
 
 @section('content')
-<div x-data="{ modal: '' }">
-
-<p class="text-sm">
-    <a href="{{ route('pendapatan.index') }}" class="font-bold text-violet underline underline-offset-4">Riwayat Pendapatan</a>
-    / <span class="font-mono">{{ $order->order_code }}</span>
+<p class="teks-kecil">
+    <a href="{{ route('pendapatan.index') }}" class="tautan">Riwayat Pendapatan</a>
+    / <span class="kode">{{ $order->order_code }}</span>
 </p>
 
-<p class="eyebrow mt-4">Pendapatan per proyek</p>
-<h1 class="page-title">{{ $order->title }}</h1>
-<p class="page-sub">{{ $order->service->name }} · {{ $order->contact_name }} · Desainer {{ $project->designer?->name ?? '—' }}</p>
-
-<div class="mt-5 grid gap-4 sm:grid-cols-4">
-    <div class="card p-4">
-        <div class="text-xs font-bold">Harga akhir</div>
-        <div class="mt-1 font-display text-xl font-extrabold">Rp{{ number_format($order->pricing?->final_price ?? 0, 0, ',', '.') }}</div>
-    </div>
-    <div class="card p-4">
-        <div class="text-xs font-bold">Pendapatan kotor</div>
-        <div class="mt-1 font-display text-xl font-extrabold">Rp{{ number_format($pendapatanKotor, 0, ',', '.') }}</div>
-    </div>
-    <div class="card p-4">
-        <div class="text-xs font-bold">Biaya langsung</div>
-        <div class="mt-1 font-display text-xl font-extrabold">Rp{{ number_format($totalBiaya, 0, ',', '.') }}</div>
-    </div>
-    <div class="card bg-lime p-4">
-        <div class="text-xs font-bold">Pendapatan bersih</div>
-        <div class="mt-1 font-display text-xl font-extrabold">Rp{{ number_format($pendapatanBersih, 0, ',', '.') }}</div>
+<div class="kepala-halaman jarak-atas">
+    <div>
+        <p class="label-atas">Pendapatan per proyek</p>
+        <h1 class="judul-halaman">{{ $order->title }}</h1>
+        <p class="sub-judul">{{ $order->service->name }} · {{ $order->contact_name }} · Desainer {{ $project->designer?->name ?? '—' }}</p>
     </div>
 </div>
 
-<div class="mt-5 grid items-start gap-5 lg:grid-cols-2">
-    <section class="card p-5">
-        <h2 class="font-display text-lg font-extrabold">Pembayaran</h2>
-        <ul class="mt-3 space-y-2 text-sm">
+<div class="grid-4">
+    <div class="kartu kartu-angka">
+        <div class="tebal" style="font-size: 12px;">Harga akhir</div>
+        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($order->pricing?->final_price ?? 0, 0, ',', '.') }}</div>
+    </div>
+    <div class="kartu kartu-angka">
+        <div class="tebal" style="font-size: 12px;">Pendapatan kotor</div>
+        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($pendapatanKotor, 0, ',', '.') }}</div>
+    </div>
+    <div class="kartu kartu-angka">
+        <div class="tebal" style="font-size: 12px;">Biaya langsung</div>
+        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($totalBiaya, 0, ',', '.') }}</div>
+    </div>
+    <div class="kartu kartu-angka kartu-lime">
+        <div class="tebal" style="font-size: 12px;">Pendapatan bersih</div>
+        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($pendapatanBersih, 0, ',', '.') }}</div>
+    </div>
+</div>
+
+<div class="grid-2 jarak-atas-besar" style="gap: 20px; align-items: start;">
+    <section class="kartu kartu-angka">
+        <h2 style="font-size: 18px;">Pembayaran</h2>
+        <ul class="teks-kecil jarak-atas">
             @forelse ($order->payments->sortBy('paid_at') as $transaksi)
-                <li class="flex justify-between gap-2 rounded-xl border-2 border-ink px-3 py-2 {{ $transaksi->status == 'cancelled' ? 'bg-paper text-ink/50 line-through' : '' }}">
+                <li class="kotak-transaksi baris-antara {{ $transaksi->status == 'cancelled' ? 'dibatalkan nominal' : '' }}">
                     <span>{{ $transaksi->payment_type == 'dp' ? 'DP' : 'Pelunasan' }} · {{ $transaksi->paid_at->translatedFormat('d M Y') }}</span>
-                    <span class="font-bold">Rp{{ number_format($transaksi->amount, 0, ',', '.') }}</span>
+                    <span class="tebal">Rp{{ number_format($transaksi->amount, 0, ',', '.') }}</span>
                 </li>
             @empty
-                <li class="text-ink/60">Belum ada pembayaran.</li>
+                <li class="teks-redup">Belum ada pembayaran.</li>
             @endforelse
         </ul>
-        <a href="{{ route('pesanan-masuk.show', $order) }}" class="btn-outline mt-3">Buka pesanan</a>
+        <a href="{{ route('pesanan-masuk.show', $order) }}" class="tombol" style="margin-top: 4px;">Buka pesanan</a>
     </section>
 
-    <section class="card p-5">
-        <h2 class="font-display text-lg font-extrabold">Biaya langsung</h2>
-        <ul class="mt-3 space-y-2 text-sm">
+    <section class="kartu kartu-angka">
+        <h2 style="font-size: 18px;">Biaya langsung</h2>
+        <ul class="teks-kecil jarak-atas">
             @forelse ($project->costs as $biaya)
-                <li class="rounded-xl border-2 border-ink px-3 py-2">
-                    <div class="flex justify-between gap-2">
-                        <span class="font-bold">{{ $biaya->costType->label }}</span>
-                        <span class="font-bold">Rp{{ number_format($biaya->amount, 0, ',', '.') }}</span>
+                <li class="kotak-transaksi">
+                    <div class="baris-antara tebal">
+                        <span>{{ $biaya->costType->label }}</span>
+                        <span>Rp{{ number_format($biaya->amount, 0, ',', '.') }}</span>
                     </div>
-                    <div class="text-xs text-ink/60">{{ $biaya->incurred_at->translatedFormat('d M Y') }}{{ $biaya->note ? ' · '.$biaya->note : '' }}</div>
+                    <div class="teks-redup" style="font-size: 12px;">{{ $biaya->incurred_at->translatedFormat('d M Y') }}{{ $biaya->note ? ' · '.$biaya->note : '' }}</div>
                     @can('revenue.manage')
-                        <div class="mt-1 flex gap-3 text-xs font-bold">
-                            <button type="button" @click="modal = 'biaya-{{ $biaya->id }}'" class="text-violet underline">Ubah</button>
+                        <div class="baris" style="gap: 12px; margin-top: 4px; font-size: 12px;">
+                            <button type="button" onclick="bukaPopup('popup-biaya-{{ $biaya->id }}')" class="tautan">Ubah</button>
                             <form method="POST" action="{{ route('biaya.hapus', $biaya) }}" onsubmit="return confirm('Hapus biaya ini?')">
                                 @csrf
-                                <button type="submit" class="text-lost underline">Hapus</button>
+                                <button type="submit" class="tautan teks-merah">Hapus</button>
                             </form>
                         </div>
                     @endcan
                 </li>
             @empty
-                <li class="text-ink/60">Belum ada biaya langsung.</li>
+                <li class="teks-redup">Belum ada biaya langsung.</li>
             @endforelse
         </ul>
         @can('revenue.manage')
-            <button type="button" @click="modal = 'biaya-baru'" class="btn-primary mt-3">Tambah biaya</button>
+            <button type="button" onclick="bukaPopup('popup-biaya-baru')" class="tombol tombol-utama" style="margin-top: 4px;">Tambah biaya</button>
         @endcan
         @if ($errors->any())
-            <p class="mt-2 text-sm text-lost">{{ $errors->first() }}</p>
+            <p class="pesan-salah" style="margin-top: 8px;">{{ $errors->first() }}</p>
         @endif
     </section>
 </div>
 
-<section class="card mt-5 p-5">
-    <h2 class="font-display text-lg font-extrabold">Pembagian hasil</h2>
+<section class="kartu kartu-angka jarak-atas-besar">
+    <h2 style="font-size: 18px;">Pembagian hasil</h2>
     @if ($project->settlement)
-        <p class="text-xs text-ink/60">Dihitung {{ $project->settlement->calculated_at->translatedFormat('d M Y') }} dari pendapatan bersih Rp{{ number_format($project->settlement->net_revenue, 0, ',', '.') }}</p>
-        <table class="mt-3 w-full text-left text-sm">
+        <p class="teks-redup" style="font-size: 12px;">Dihitung {{ $project->settlement->calculated_at->translatedFormat('d M Y') }} dari pendapatan bersih Rp{{ number_format($project->settlement->net_revenue, 0, ',', '.') }}</p>
+        <table class="tabel tabel-rapat jarak-atas">
             <tbody>
                 @foreach ($project->settlement->shares as $bagian)
-                    <tr class="border-t">
-                        <td class="py-2">{{ $bagian->party->label }}{{ $bagian->recipient ? ' ('.$bagian->recipient->name.')' : '' }}</td>
-                        <td class="py-2">{{ $bagian->percent }}%</td>
-                        <td class="py-2 text-right font-bold">Rp{{ number_format($bagian->amount, 0, ',', '.') }}</td>
+                    <tr>
+                        <td style="padding-left: 0;">{{ $bagian->party->label }}{{ $bagian->recipient ? ' ('.$bagian->recipient->name.')' : '' }}</td>
+                        <td>{{ $bagian->percent }}%</td>
+                        <td class="kanan tebal" style="padding-right: 0;">Rp{{ number_format($bagian->amount, 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     @else
-        <p class="mt-2 text-sm text-ink/60">Dihitung otomatis setelah pesanan lunas dan proyek selesai.</p>
+        <p class="teks-kecil teks-redup" style="margin-top: 8px;">Dihitung otomatis setelah pesanan lunas dan proyek selesai.</p>
     @endif
 </section>
 
 @can('revenue.manage')
-    {{-- popup tambah dan ubah biaya --}}
+    {{-- popup tambah biaya (biaya-baru) dan ubah biaya (biaya-ID) --}}
     @foreach (collect([null])->merge($project->costs) as $biaya)
-        <div x-show="modal === '{{ $biaya ? 'biaya-'.$biaya->id : 'biaya-baru' }}'" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-ink/50 p-4" role="dialog" aria-modal="true">
-            <div class="flex min-h-full items-center justify-center">
-                <form method="POST" action="{{ $biaya ? route('biaya.ubah', $biaya) : route('biaya.simpan', $project) }}" class="card w-full max-w-md p-5 sm:p-6" @click.outside="modal = ''">
-                    @csrf
-                    <h2 class="font-display text-xl font-extrabold">{{ $biaya ? 'Ubah' : 'Tambah' }} biaya langsung</h2>
+        @php $idPopup = $biaya ? 'popup-biaya-'.$biaya->id : 'popup-biaya-baru'; @endphp
+        <dialog id="{{ $idPopup }}" class="popup">
+            <form method="POST" action="{{ $biaya ? route('biaya.ubah', $biaya) : route('biaya.simpan', $project) }}" class="popup-isi">
+                @csrf
+                <h2 style="font-size: 20px; margin-bottom: 16px;">{{ $biaya ? 'Ubah' : 'Tambah' }} biaya langsung</h2>
 
-                    <label class="mt-4 block text-sm font-medium">Jenis biaya
-                        <select name="cost_type_id" class="field mt-1.5">
-                            @foreach ($jenisBiaya as $jenis)
-                                <option value="{{ $jenis->id }}" @selected($biaya?->cost_type_id == $jenis->id)>{{ $jenis->label }}</option>
-                            @endforeach
-                        </select>
-                    </label>
+                <div class="kelompok-isian">
+                    <label class="label">Jenis biaya</label>
+                    <select name="cost_type_id" class="input">
+                        @foreach ($jenisBiaya as $jenis)
+                            <option value="{{ $jenis->id }}" @selected($biaya?->cost_type_id == $jenis->id)>{{ $jenis->label }}</option>
+                        @endforeach
+                    </select>
+                </div>
 
-                    <label class="mt-4 block text-sm font-medium">Nominal (Rp)
-                        <input type="number" name="amount" min="1" value="{{ $biaya?->amount }}" class="field mt-1.5">
-                    </label>
+                <div class="kelompok-isian">
+                    <label class="label">Nominal (Rp)</label>
+                    <input type="number" name="amount" min="1" value="{{ $biaya?->amount }}" class="input">
+                </div>
 
-                    <label class="mt-4 block text-sm font-medium">Tanggal
-                        <input type="date" name="incurred_at" value="{{ $biaya?->incurred_at->toDateString() ?? now()->toDateString() }}" class="field mt-1.5">
-                    </label>
+                <div class="kelompok-isian">
+                    <label class="label">Tanggal</label>
+                    <input type="date" name="incurred_at" value="{{ $biaya?->incurred_at->toDateString() ?? now()->toDateString() }}" class="input">
+                </div>
 
-                    <label class="mt-4 block text-sm font-medium">Catatan <span class="font-normal text-ink/60">(opsional)</span>
-                        <input type="text" name="note" value="{{ $biaya?->note }}" class="field mt-1.5">
-                    </label>
+                <div class="kelompok-isian">
+                    <label class="label">Catatan <span class="teks-opsional">(opsional)</span></label>
+                    <input type="text" name="note" value="{{ $biaya?->note }}" class="input">
+                </div>
 
-                    <div class="mt-6 flex justify-end gap-3 border-t-2 border-line pt-4">
-                        <button type="button" @click="modal = ''" class="btn-outline">Batal</button>
-                        <button type="submit" class="btn-dark">Simpan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div class="aksi-form">
+                    <button type="button" onclick="tutupPopup('{{ $idPopup }}')" class="tombol">Batal</button>
+                    <button type="submit" class="tombol tombol-gelap">Simpan</button>
+                </div>
+            </form>
+        </dialog>
     @endforeach
 @endcan
-
-</div>
 @endsection

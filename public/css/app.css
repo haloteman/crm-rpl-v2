@@ -381,6 +381,9 @@ textarea.input { resize: vertical; }
 .tabel td { padding: 14px 20px; border-bottom: 1px solid var(--garis); vertical-align: middle; }
 .tabel tr:last-child td { border-bottom: 0; }
 .tabel td .baris { white-space: nowrap; }
+.tabel .kanan { text-align: right; }
+.tabel td.kode { white-space: nowrap; }
+.tabel-rapat td { padding-top: 8px; padding-bottom: 8px; }
 .tabel-kosong { padding: 40px 20px !important; text-align: center; color: var(--abu); }
 .gulir-samping { overflow-x: auto; }
 
@@ -436,6 +439,16 @@ a.nomor:hover { background: var(--lime); }
 .isian-cari { position: relative; flex: 1; min-width: 220px; }
 .isian-cari .ikon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
 .isian-cari .input { padding-left: 40px; }
+
+/* filter berbentuk grid (6 kolom di layar lebar) */
+.grid-filter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 12px; }
+.grid-filter > div { grid-column: 1 / -1; }
+@media (max-width: 1023px) {
+    .grid-filter { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 639px) {
+    .grid-filter { grid-template-columns: 1fr; }
+}
 
 /* daftar detail: label di kiri, isi di kanan */
 .daftar-detail { display: grid; grid-template-columns: 140px 1fr; row-gap: 12px; margin: 20px 0 0; padding-top: 20px; font-size: 13px; border-top: 1px solid var(--garis); }
