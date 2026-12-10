@@ -31,6 +31,9 @@
         ['route' => 'skema.index', 'label' => 'Skema Bagi Hasil', 'icon' => 'chart-pie', 'match' => 'skema.*', 'permission' => 'revenue.manage', 'group' => 'Keuangan'],
         ['route' => 'rekap.index', 'label' => 'Rekap Bagi Hasil', 'icon' => 'chart-bar', 'match' => 'rekap.*', 'permission' => 'revenue.view', 'group' => 'Keuangan'],
 
+        // marketing
+        ['route' => 'segmentasi.index', 'label' => 'Segmentasi RFM', 'icon' => 'chart-bar', 'match' => 'segmentasi.*', 'permission' => 'marketing.view', 'group' => 'Marketing'],
+
         // pelanggan dan akses
         ['route' => 'pelanggan.index', 'label' => 'Data Pelanggan', 'icon' => 'customer', 'match' => 'pelanggan.*', 'permission' => 'customer.view', 'group' => 'Pelanggan dan Akses'],
         ['route' => 'users.index', 'label' => 'User Management', 'icon' => 'user-cog', 'match' => 'users.*', 'permission' => 'user.view', 'group' => 'Pelanggan dan Akses'],

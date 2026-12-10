@@ -26,6 +26,7 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProyekSayaController;
 use App\Http\Controllers\ReferensiController;
 use App\Http\Controllers\RekapBagiHasilController;
+use App\Http\Controllers\SegmentasiController;
 use App\Http\Controllers\SkemaBagiHasilController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebsiteController;
@@ -106,6 +107,10 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::get('/rekap-bagi-hasil', [RekapBagiHasilController::class, 'index'])->name('rekap.index');
         Route::post('/rekap-bagi-hasil/kas', [RekapBagiHasilController::class, 'simpanKas'])->middleware('permission:revenue.manage')->name('rekap.kas');
         Route::post('/biaya-proyek/{biaya}/hapus', [BiayaController::class, 'hapus'])->middleware('permission:revenue.manage')->name('biaya.hapus');
+    });
+
+    Route::middleware('permission:marketing.view')->group(function () {
+        Route::get('/marketing/segmentasi', [SegmentasiController::class, 'index'])->name('segmentasi.index');
     });
 
     Route::middleware('role:Owner')->group(function () {
