@@ -8,6 +8,7 @@ use App\Models\PaymentProof;
 use App\Models\PaymentTransaction;
 use App\Models\StatusDefinition;
 use App\Services\PembagianHasil;
+use App\Services\SegmentasiRfm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -72,6 +73,8 @@ class PembayaranController extends Controller
             $profil->update(['status' => CustomerProfile::RETURNING_CUSTOMER, 'returning_at' => now()]);
         }
 
+        SegmentasiRfm::hitungPelanggan($order->customer_id);
+
         return redirect()->route('pesanan-masuk.show', $order)->with('status', 'DP berhasil dicatat, proyek sudah dibuat');
     }
 
@@ -117,6 +120,8 @@ class PembayaranController extends Controller
 
             PembagianHasil::hitung($order->project);
         }
+
+        SegmentasiRfm::hitungPelanggan($order->customer_id);
 
         return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Pelunasan berhasil dicatat');
     }
@@ -199,6 +204,8 @@ class PembayaranController extends Controller
         } else {
             $order->update(['payment_status' => Order::DP_DITERIMA]);
         }
+
+        SegmentasiRfm::hitungPelanggan($order->customer_id);
 
         return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Pencatatan pembayaran berhasil diperbaiki');
     }
