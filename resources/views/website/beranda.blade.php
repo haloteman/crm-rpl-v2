@@ -26,18 +26,6 @@
             <a href="{{ route('website.layanan') }}" class="btn-dark">Lihat Layanan →</a>
             <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="btn-outline">Tanya via WhatsApp</a>
         </div>
-        <div class="mt-6 flex flex-wrap gap-3 text-sm">
-            @if ($jumlahUlasan > 0)
-                <span class="rounded-full border-2 border-ink bg-white px-3 py-1.5 font-bold"><span class="text-sun">★</span> {{ number_format($ratingRataRata, 1, ',', '.') }} dari {{ $jumlahUlasan }} ulasan</span>
-            @endif
-            <span class="rounded-full border-2 border-ink px-3 py-1.5 font-bold {{ $kapasitas['status'] == 'full' ? 'bg-coral' : ($kapasitas['status'] == 'almost_full' ? 'bg-sun' : 'bg-lime') }}">
-                @if ($kapasitas['status'] == 'full')
-                    Slot minggu ini penuh, pilih tenggat minggu depan
-                @else
-                    Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini
-                @endif
-            </span>
-        </div>
     </div>
 
     {{-- dekorasi --}}
@@ -51,12 +39,35 @@
     </div>
 </section>
 
+@php $statusKap = ['available' => ['Slot tersedia', 'badge-green'], 'almost_full' => ['Slot hampir penuh', 'badge-sun'], 'full' => ['Slot minggu ini penuh', 'badge-coral']][$kapasitas['status']]; @endphp
+<section class="border-y-2 border-ink bg-canvas">
+    <div class="mx-auto grid max-w-6xl gap-5 px-4 py-12 md:grid-cols-2">
+        <div class="card p-6">
+            <p class="eyebrow">Kapasitas minggu ini</p>
+            <h2 class="mt-2 font-display text-3xl font-extrabold">{{ $kapasitas['sisa'] }} dari {{ $kapasitas['kapasitas'] }} slot tersisa</h2>
+            <p class="mt-1 text-sm text-slate-600">{{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M Y') }}. Pilih tenggat yang realistis agar pesanan Anda bisa dikerjakan tepat waktu.</p>
+            <span class="badge {{ $statusKap[1] }} mt-4 px-3 py-1 text-xs">{{ $statusKap[0] }}</span>
+        </div>
+        <div class="card bg-lime p-6">
+            <p class="eyebrow text-ink">Kata pelanggan</p>
+            @if ($jumlahUlasan > 0)
+                <div class="mt-2 flex items-end gap-3"><span class="font-display text-6xl font-extrabold leading-none">{{ number_format($ratingRataRata, 1, ',', '.') }}</span><span class="pb-1 text-sm font-semibold">dari 5</span></div>
+                <div class="mt-2 flex gap-1">@for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-6 {{ $i <= round($ratingRataRata) ? 'fill-ink' : 'text-ink/30' }}" /> @endfor</div>
+                <p class="mt-2 text-sm">Berdasarkan {{ $jumlahUlasan }} ulasan pelanggan setelah proyek selesai.</p>
+            @else
+                <h2 class="mt-2 font-display text-3xl font-extrabold">Belum ada ulasan.</h2>
+                <p class="mt-2 text-sm">Ulasan muncul setelah pelanggan memberi rating pada proyek yang selesai.</p>
+            @endif
+        </div>
+    </div>
+</section>
+
 <section class="border-y-2 border-ink bg-sand">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
         <div>
             <p class="eyebrow">Tentang Kami</p>
             <h2 class="mt-2 text-4xl font-extrabold">Dari ide sederhana menjadi karya yang rapi.</h2>
-            <p class="mt-3 text-slate-700">PROFIL SINGKAT PT MEDIA CREATIVE</p>
+            <p class="mt-3 text-slate-700">Berdiri sejak tahun 2000, kami menyediakan layanan desain dan media kreatif untuk usaha, komunitas, dan instansi.</p>
             <a href="{{ route('website.tentang-kami') }}" class="btn-outline mt-6">Selengkapnya →</a>
         </div>
         <ol class="space-y-4">
@@ -81,7 +92,7 @@
             @include('website.kartu-layanan')
         @endforeach
     </div>
-    <a href="{{ route('website.layanan') }}" class="mt-6 inline-block gap-1.5 text-xs font-bold text-brand-dark underline underline-offset-4 hover:text-ink">Lihat semua layanan →</a>
+    <a href="{{ route('website.layanan') }}" class="mt-6 inline-block text-sm font-bold underline underline-offset-4">Lihat semua layanan →</a>
 </section>
 
 <section class="border-y-2 border-ink bg-ink text-white">

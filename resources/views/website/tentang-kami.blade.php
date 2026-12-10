@@ -7,6 +7,13 @@
         ['Transparan', 'Progres pesanan dapat dipantau kapan saja.'],
         ['Disepakati bersama', 'Kebutuhan, harga, dan ketentuan revisi dibahas lebih dulu.'],
     ];
+
+    $tim = [
+        ['nama' => 'Afif', 'peran' => 'Frontend Developer', 'warna' => 'bg-ink', 'foto' => 'afif.jpg'],
+        ['nama' => 'Ibrahim', 'peran' => 'Team Leader', 'warna' => 'bg-lime', 'foto' => 'ibrahim.jpg'],
+        ['nama' => 'Rendi', 'peran' => 'System Analyst', 'warna' => 'bg-violet', 'foto' => 'rendi.jpg'],
+        ['nama' => 'Kiki', 'peran' => 'Backend Developer', 'warna' => 'bg-sun', 'foto' => 'kiki.jpg'],
+    ];
 @endphp
 
 @section('content')
@@ -15,7 +22,7 @@
         <div>
             <p class="eyebrow">Tentang Kami</p>
             <h1 class="mt-2 text-5xl font-extrabold sm:text-6xl">PT Media Creative</h1>
-            <p class="mt-4 max-w-xl text-slate-700">KAMI SIAP MELAYANI, BERDIRI SEJAK TAHUN 2000, BEBERAPA LAYANAN TELAH KAMI SEDIAKAN UNTUK ANDA</p>
+            <p class="mt-4 max-w-xl text-slate-700">Kami siap melayani. Berdiri sejak tahun 2000, beberapa layanan telah kami sediakan untuk Anda.</p>
         </div>
         <div aria-hidden="true" class="hidden grid-cols-2 gap-4 lg:grid">
             <div class="aspect-square rounded-2xl border-2 border-ink bg-ink shadow-[4px_4px_0_0_var(--color-violet)]"></div>
@@ -28,8 +35,8 @@
 
 <section class="mx-auto max-w-6xl px-4 py-16">
     <div class="grid gap-5 sm:grid-cols-2">
-        <div class="card p-5"><p class="eyebrow">Visi</p><p class="mt-2 font-semibold"></p>Maju lebih baik dan melangkah lebih depan</div>
-        <div class="card bg-lime p-5"><p class="eyebrow text-ink">Misi</p><p class="mt-2 font-semibold"></p>Kuat dan bersinergi</div>
+        <div class="card p-5"><p class="eyebrow">Visi</p><p class="mt-2 font-semibold">Maju lebih baik dan melangkah lebih depan.</p></div>
+        <div class="card bg-lime p-5"><p class="eyebrow text-ink">Misi</p><p class="mt-2 font-semibold">Kuat dan bersinergi.</p></div>
     </div>
 
     <p class="eyebrow mt-16">Cara Kami Bekerja</p>
@@ -50,17 +57,11 @@
         <p class="eyebrow">Tim Kami</p>
         <h2 class="mt-2 text-4xl font-extrabold">Orang di balik karya.</h2>
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ([
-                ['nama' => 'Afif',    'peran' => 'Frontend Developer', 'warna' => 'bg-ink',    'foto' => 'afif.jpg'],
-                ['nama' => 'Ibrahim', 'peran' => 'Team Leader',        'warna' => 'bg-lime',   'foto' => 'ibrahim.jpg'],
-                ['nama' => 'Rendi',   'peran' => 'System Analyst',     'warna' => 'bg-violet', 'foto' => 'rendi.jpg'],
-                ['nama' => 'Kiki',    'peran' => 'Backend Developer',  'warna' => 'bg-sun',    'foto' => 'kiki.jpg'],
-            ] as $anggota)
+            @foreach ($tim as $anggota)
                 <div class="card p-3">
-                    {{-- foto anggota, kalau file belum ada tampil kotak warna --}}
+                    {{-- foto di public/images/tim/; kalau belum ada tampil kotak warna --}}
                     @if (file_exists(public_path('images/tim/'.$anggota['foto'])))
-                        <img src="{{ asset('images/tim/'.$anggota['foto']) }}" alt="{{ $anggota['nama'] }}"
-                             class="aspect-[4/3] w-full rounded-xl border-2 border-ink object-cover {{ $anggota['warna'] }}">
+                        <img src="{{ asset('images/tim/'.$anggota['foto']) }}" alt="{{ $anggota['nama'] }}" class="aspect-[4/3] w-full rounded-xl border-2 border-ink object-cover {{ $anggota['warna'] }}">
                     @else
                         <div class="aspect-[4/3] rounded-xl border-2 border-ink {{ $anggota['warna'] }}"></div>
                     @endif
@@ -69,8 +70,8 @@
                 </div>
             @endforeach
         </div>
-        </div>
-        </div>
     </div>
 </section>
+
+@include('website.cta')
 @endsection

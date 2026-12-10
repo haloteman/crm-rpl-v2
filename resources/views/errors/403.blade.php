@@ -1,21 +1,14 @@
-@extends('layouts.app')
-@section('title', 'Tidak Ada Akses')
-@section('heading', 'Tidak Ada Akses')
-
-@section('content')
-<div class="mx-auto mt-6 max-w-md sm:mt-12">
-    <div class="card p-6 text-center sm:p-8">
-        <div class="mx-auto flex size-16 items-center justify-center rounded-2xl bg-lost-tint text-lost">
-            <x-icon name="shield-check" class="size-8" />
-        </div>
-        <p class="eyebrow mt-6">Akses Ditolak</p>
-        <h1 class="mt-1 text-xl font-semibold sm:text-2xl">Kamu tidak punya akses ke halaman ini</h1>
-        <p class="mt-3 text-[13px] text-slate-500">Halaman ini bukan untuk role kamu. Kembali ke beranda untuk melanjutkan aktivitas di CRM.</p>
-
-        <div class="mt-6 border-t pt-6">
-            <a href="{{ route('beranda') }}" class="btn-primary w-full">Kembali ke beranda</a>
-        </div>
+@extends(auth()->check() ? 'layouts.app' : 'layouts.base')
+@section('title', 'Akses Ditolak')
+@section(auth()->check() ? 'content' : 'body')
+<div class="mx-auto mt-6 max-w-2xl sm:mt-16">
+    <div class="card relative overflow-hidden p-8 text-center sm:p-12">
+        <div aria-hidden="true" class="absolute -left-8 -top-8 size-32 rounded-full border-2 border-ink bg-sun"></div>
+        <div aria-hidden="true" class="absolute -bottom-6 -right-6 size-24 rotate-12 rounded-2xl border-2 border-ink bg-lime"></div>
+        <p class="relative font-display text-8xl font-extrabold leading-none sm:text-9xl">403</p>
+        <h1 class="relative mt-4 font-display text-3xl font-extrabold">Akses ditolak.</h1>
+        <p class="relative mx-auto mt-3 max-w-md text-slate-600">{{ $exception->getMessage() ?: 'Halaman ini bukan untuk role Anda. Kembali ke dashboard untuk melanjutkan pekerjaan.' }}</p>
+        <a href="{{ auth()->check() ? route('beranda') : route('website.beranda') }}" class="btn-primary relative mt-6">{{ auth()->check() ? 'Kembali ke dashboard' : 'Kembali ke beranda' }}</a>
     </div>
-    <p class="mt-4 text-center text-xs text-slate-500">Butuh bantuan? Hubungi administrator perusahaan.</p>
 </div>
 @endsection

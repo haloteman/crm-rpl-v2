@@ -1,36 +1,26 @@
 @extends('layouts.guest')
 @section('title', 'Reset Password')
+@section('kiri-judul')Buat password <span class="mark text-ink">baru.</span>@endsection
+@section('kiri-teks')Pilih password yang hanya Anda yang tahu. Setelah disimpan, masuk lagi dengan password ini.@endsection
 
 @section('content')
-<p class="text-xs font-semibold uppercase tracking-wide text-brand-dark">Panel pelanggan</p>
-<h1 class="mt-1 text-[28px] font-semibold leading-tight">Buat password baru</h1>
+<p class="eyebrow">Atur ulang password</p>
+<h1 class="mt-1 font-display text-3xl font-extrabold leading-tight">Password baru</h1>
+<p class="mt-1 text-sm text-slate-600">Tautan dari email Anda masih berlaku.</p>
 
-<form method="POST" action="{{ route('password.store') }}" novalidate class="mt-7" x-data="{ lihat: false }">
+<form method="POST" action="{{ route('password.store') }}" novalidate class="mt-4" x-data="passwordForm()">
     @csrf
     <input type="hidden" name="token" value="{{ $token }}">
     <input type="hidden" name="email" value="{{ old('email', $email) }}">
 
     @error('email')
-        <div class="mb-5 flex items-start gap-2 rounded-lg bg-lost-tint px-4 py-3 text-sm text-lost" role="alert">
-            <x-icon name="exclamation-circle" class="mt-0.5 size-5 shrink-0" />
-            <p>{{ $message }}</p>
-        </div>
+        <div class="mb-3 flex items-start gap-2 rounded-xl border-2 border-ink bg-lost-tint px-4 py-3 text-sm font-semibold text-lost" role="alert"><x-icon name="exclamation-circle" class="mt-0.5 size-5 shrink-0" /><p>{{ $message }}</p></div>
     @enderror
 
-    <label for="password" class="block text-sm font-semibold">Password Baru</label>
-    <input id="password" name="password" :type="lihat ? 'text' : 'password'" type="password" autocomplete="new-password"
-           class="field mt-2 @error('password') border-lost @enderror">
-    @error('password') <p class="mt-1 text-sm text-lost">{{ $message }}</p> @enderror
+    <x-input-password name="password" label="Password baru" model="baru" placeholder="Minimal 8 karakter" />
+    <x-input-password name="password_confirmation" label="Ulangi password baru" model="ulang" placeholder="Ketik ulang password" />
+    <x-syarat-password />
 
-    <label for="password_confirmation" class="mt-4 block text-sm font-semibold">Konfirmasi Password Baru</label>
-    <input id="password_confirmation" name="password_confirmation" :type="lihat ? 'text' : 'password'" type="password" autocomplete="new-password"
-           class="field mt-2">
-
-    <label class="mt-4 flex cursor-pointer items-center gap-2 text-sm text-slate-500">
-        <input type="checkbox" x-model="lihat" class="size-4 rounded border-slate-300 accent-brand-dark">
-        Tampilkan password
-    </label>
-
-    <button type="submit" class="btn-primary mt-6 w-full py-3.5">Simpan Password</button>
+    <button type="submit" :disabled="! siap" class="btn-dark mt-6 w-full py-3.5">Simpan password baru</button>
 </form>
 @endsection

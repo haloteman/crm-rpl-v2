@@ -1,3 +1,4 @@
+{{-- kartu satu layanan; butuh variabel $layanan --}}
 <div class="card flex flex-col p-5">
     <x-ikon-layanan :layanan="$layanan" />
     <h3 class="mt-4 text-xl font-extrabold">{{ $layanan->name }}</h3>

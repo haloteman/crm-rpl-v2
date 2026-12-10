@@ -2,7 +2,10 @@
 @section('title', 'Kontak')
 
 @section('content')
+{{-- ganti $lokasiPeta dengan alamat seperti diketik di Google Maps --}}
+@php $lokasiPeta = 'Nama tempat atau alamat lengkap, Kota'; @endphp
 <section class="mx-auto max-w-6xl px-4 pt-16">
+    <p class="eyebrow">Kontak</p>
     <h1 class="mt-2 text-5xl font-extrabold">Ada yang ingin <span class="mark">ditanyakan?</span></h1>
     <p class="mt-3 text-slate-600">Hubungi kami lewat WhatsApp tanpa perlu membuat akun.</p>
 
@@ -15,14 +18,12 @@
                 <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="btn-dark mt-4">Chat via WhatsApp</a>
             </div>
             <dl class="card divide-y-2 divide-line px-5 text-sm">
-                <div class="py-4"><dt class="eyebrow">Email</dt><dd class="mt-1 font-semibold">Mediacreative@gmail.com</dd></div>
-                <div class="py-4"><dt class="eyebrow">Alamat</dt><dd class="mt-1 font-semibold">JL. Raya Bogor, No. 123, Jakarta</dd></div>
+                <div class="py-4"><dt class="eyebrow">Email</dt><dd class="mt-1 font-semibold">[EMAIL PERUSAHAAN]</dd></div>
+                <div class="py-4"><dt class="eyebrow">Alamat</dt><dd class="mt-1 font-semibold">[ALAMAT PERUSAHAAN]</dd></div>
                 <div class="py-4"><dt class="eyebrow">Jam Layanan</dt><dd class="mt-1 font-semibold">09.00 - 20.00 WIB</dd></div>
             </dl>
         </div>
 
-        {{-- peta lokasi, isi $lokasiPeta dengan alamat seperti yang diketik di Google Maps --}}
-        @php $lokasiPeta = 'Nama tempat atau alamat lengkap, Kota'; @endphp
         <div class="card relative min-h-72 overflow-hidden">
             <iframe title="Peta lokasi perusahaan"
                     src="https://www.google.com/maps?q={{ urlencode($lokasiPeta) }}&output=embed"

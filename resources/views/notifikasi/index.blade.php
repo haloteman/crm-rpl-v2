@@ -3,38 +3,46 @@
 @section('heading', 'Notifikasi')
 
 @section('content')
-<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+@php $belumDibaca = auth()->user()->unreadNotifications->count(); @endphp
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         <p class="eyebrow">Portal Customer</p>
-        <h1 class="page-title">Notifikasi.</h1>
-        <p class="page-sub">Pemberitahuan setiap status pesanan Anda berubah.</p>
+        <h1 class="page-title mt-1">Notifikasi.</h1>
+        <p class="page-sub">Pemberitahuan setiap kali status pesanan Anda berubah.</p>
     </div>
-    @if (auth()->user()->unreadNotifications->isNotEmpty())
+    @if ($belumDibaca > 0)
         <form method="POST" action="{{ route('notifikasi.baca-semua') }}">
             @csrf
-            <button type="submit" class="btn-outline">Tandai semua sudah dibaca</button>
+            <button type="submit" class="btn-outline"><x-icon name="check" class="size-4" /> Tandai semua dibaca ({{ $belumDibaca }})</button>
         </form>
     @endif
 </div>
 
-<div class="card mt-5">
-    @forelse ($notifikasi as $item)
-        <form method="POST" action="{{ route('notifikasi.baca', $item->id) }}" class="border-b border-line last:border-b-0">
+<div class="mt-5 space-y-3">
+    @forelse ($notifikasi as $n)
+        <form method="POST" action="{{ route('notifikasi.baca', $n->id) }}">
             @csrf
-            <button type="submit" class="flex w-full items-start gap-3 px-5 py-4 text-left text-sm {{ $item->read_at ? '' : 'bg-lime-tint' }} hover:bg-paper">
-                <span class="mt-1.5 size-2.5 shrink-0 rounded-full {{ $item->read_at ? 'bg-transparent' : 'bg-coral' }}"></span>
-                <span class="flex-1">
-                    <span class="font-mono text-xs">{{ $item->data['order_code'] }}</span>
-                    <span class="block font-bold">{{ $item->data['judul'] }}: {{ $item->data['status'] }}</span>
-                    <span class="text-xs text-ink/60">{{ $item->created_at->diffForHumans() }}</span>
+            <button type="submit" class="card flex w-full items-start gap-4 p-4 text-left transition hover:-translate-x-px hover:-translate-y-px {{ $n->read_at ? 'bg-white' : 'bg-lime-tint' }}">
+                <span class="mt-1.5 size-3 shrink-0 rounded-full border-2 border-ink {{ $n->read_at ? 'bg-white' : 'bg-coral' }}" title="{{ $n->read_at ? 'Sudah dibaca' : 'Belum dibaca' }}"></span>
+                <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-xs font-semibold">{{ $n->data['order_code'] ?? '' }}</span>
+                        <span class="badge badge-blue">{{ $n->data['status'] ?? '' }}</span>
+                    </span>
+                    <span class="mt-1 block font-bold {{ $n->read_at ? '' : 'text-ink' }}">{{ $n->data['judul'] ?? '' }}</span>
+                    <span class="mt-0.5 block text-xs text-slate-500">{{ $n->created_at->diffForHumans() }}</span>
                 </span>
+                <x-icon name="chevron-right" class="mt-1 size-5 shrink-0" />
             </button>
         </form>
     @empty
-        <p class="px-5 py-8 text-center text-sm text-ink/60">Belum ada notifikasi.</p>
+        <div class="card p-10 text-center">
+            <x-icon name="bell" class="mx-auto size-10" />
+            <p class="mt-3 font-display text-xl font-extrabold">Belum ada notifikasi.</p>
+            <p class="mt-1 text-sm text-slate-600">Kami akan memberi tahu Anda saat status pesanan berubah.</p>
+        </div>
     @endforelse
 </div>
-@if ($notifikasi->hasPages())
-    <div class="mt-4">{{ $notifikasi->links() }}</div>
-@endif
+
+@if ($notifikasi->hasPages()) <div class="mt-5">{{ $notifikasi->links() }}</div> @endif
 @endsection

@@ -12,15 +12,15 @@
 
 @section('body')
 <div x-data="{ menu: false }" class="flex min-h-screen flex-col">
-    <header class="sticky top-0 z-20 border-b-2 border-ink bg-paper">
+    <header class="sticky top-0 z-20 border-b-2 border-ink bg-white">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
             <a href="{{ route('website.beranda') }}"><x-logo /></a>
 
             <nav class="hidden items-center gap-1 text-sm md:flex">
                 @foreach ($menu as $item)
-                    @php $active = request()->routeIs($item['match'] ?? $item['route']); @endphp
-                    <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
-                       class="rounded-lg border-2 px-3 py-1.5 font-semibold {{ $active ? 'border-ink bg-lime shadow-hard-sm' : 'border-transparent hover:border-ink' }}">{{ $item['label'] }}</a>
+                    @php $aktif = request()->routeIs($item['match'] ?? $item['route']); @endphp
+                    <a href="{{ route($item['route']) }}" @if ($aktif) aria-current="page" @endif
+                       class="rounded-lg border-2 px-3 py-1.5 font-semibold {{ $aktif ? 'border-ink bg-lime shadow-hard-sm' : 'border-transparent hover:border-ink' }}">{{ $item['label'] }}</a>
                 @endforeach
             </nav>
 
@@ -56,15 +56,13 @@
     <footer class="border-t-2 border-ink bg-ink text-white">
         <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 md:grid-cols-4">
             <div>
-                <x-logo />
-                <p class="mt-2 text-white/70">PT Media Creative, jasa desain logo, kaos, editing video, foto, poster, flyer, dan banner.</p>
+                <x-logo class="[&>span:last-child]:text-white" />
+                <p class="mt-3 text-white/70">PT Media Creative, jasa desain logo, kaos, editing video, foto, poster, flyer, dan banner.</p>
             </div>
             <div>
                 <div class="text-xs font-bold uppercase tracking-[0.12em] text-lime">Layanan</div>
                 <ul class="mt-2 space-y-1 text-white/70">
-                    @foreach ($layananFooter as $nama)
-                        <li>{{ $nama }}</li>
-                    @endforeach
+                    @foreach ($layananFooter as $nama) <li>{{ $nama }}</li> @endforeach
                 </ul>
             </div>
             <div>
@@ -72,16 +70,18 @@
                 <ul class="mt-2 space-y-1 text-white/70">
                     <li><a href="{{ route('website.tentang-kami') }}" class="hover:underline">Tentang Kami</a></li>
                     <li><a href="{{ route('website.kontak') }}" class="hover:underline">Kontak</a></li>
-                    <li><a href="{{ route('customer.login') }}" class="hover:underline">Masuk</a></li>
-                    <li><a href="{{ route('customer.register') }}" class="hover:underline">Daftar</a></li>
+                    @guest
+                        <li><a href="{{ route('customer.login') }}" class="hover:underline">Masuk</a></li>
+                        <li><a href="{{ route('customer.register') }}" class="hover:underline">Daftar</a></li>
+                    @endguest
                 </ul>
             </div>
             <div>
                 <div class="text-xs font-bold uppercase tracking-[0.12em] text-lime">Kontak</div>
                 <ul class="mt-2 space-y-1 text-white/70">
                     <li>WhatsApp: +{{ \App\Models\SystemSetting::get('wa_admin') }}</li>
-                    <li>Email: Mediacreative@gmail.com</li>
-                    <li>PT Media Creative</li>
+                    <li>Email: [EMAIL PERUSAHAAN]</li>
+                    <li>[ALAMAT PERUSAHAAN]</li>
                 </ul>
             </div>
         </div>

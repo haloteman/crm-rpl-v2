@@ -1,5 +1,6 @@
 @props(['layanan'])
 @php
+    // ikon dan warna kotak mengikuti slug dan urutan layanan di katalog
     $ikon = [
         'desain-logo' => 'shapes',
         'desain-kaos' => 'shirt',
@@ -10,7 +11,8 @@
         'banner' => 'banner',
     ];
     $warna = ['bg-ink text-lime', 'bg-lime text-ink', 'bg-violet text-white', 'bg-sand text-ink'];
+    $urutan = max(1, (int) ($layanan->sort_order ?? 1));
 @endphp
-<span {{ $attributes->merge(['class' => 'flex size-14 shrink-0 items-center justify-center rounded-xl border-2 border-ink shadow-hard-sm ' . $warna[($layanan->sort_order - 1) % 4]]) }}>
+<span {{ $attributes->merge(['class' => 'flex size-14 shrink-0 items-center justify-center rounded-xl border-2 border-ink shadow-hard-sm '.$warna[($urutan - 1) % 4]]) }}>
     <x-icon :name="$ikon[$layanan->slug] ?? 'folder'" class="size-7" />
 </span>
