@@ -11,15 +11,15 @@
     <div>
         <p class="label-atas">Transaksi dan Pendapatan</p>
         <h1 class="judul-halaman">Riwayat pendapatan.</h1>
-        <p class="sub-judul" style="max-width: 672px;">Kotor = pembayaran yang masuk. Bersih = kotor dikurangi biaya langsung proyek. Pesanan dibatalkan atau ditolak tidak dihitung.</p>
+        <p class="sub-judul maks-672">Kotor = pembayaran yang masuk. Bersih = kotor dikurangi biaya langsung proyek. Pesanan dibatalkan atau ditolak tidak dihitung.</p>
     </div>
 </div>
 
 {{-- ringkasan periode --}}
-<form method="GET" action="{{ route('pendapatan.index') }}" class="baris" style="align-items: flex-end; flex-wrap: wrap;">
+<form method="GET" action="{{ route('pendapatan.index') }}" class="baris rata-bawah boleh-turun">
     <div>
         <label for="tahun" class="label">Tahun</label>
-        <input type="number" id="tahun" name="tahun" value="{{ $tahun }}" class="input" style="width: 112px;">
+        <input type="number" id="tahun" name="tahun" value="{{ $tahun }}" class="input lebar-112">
     </div>
     <div>
         <label for="bulan" class="label">Bulan</label>
@@ -37,8 +37,8 @@
     @foreach (['kotor' => 'Pendapatan kotor', 'biaya' => 'Biaya langsung', 'bersih' => 'Pendapatan bersih'] as $kunci => $judul)
         <div class="kartu kartu-angka {{ $kunci == 'bersih' ? 'kartu-lime' : '' }}">
             <div class="tebal teks-kecil">{{ $judul }}</div>
-            <div class="teks-redup" style="font-size: 12px;">{{ $bulan ? $namaBulan[$bulan].' ' : '' }}{{ $tahun }}</div>
-            <div class="angka-ringkasan" style="font-size: 24px;">Rp{{ number_format($ringkasan[$kunci], 0, ',', '.') }}</div>
+            <div class="teks-redup ukuran-12">{{ $bulan ? $namaBulan[$bulan].' ' : '' }}{{ $tahun }}</div>
+            <div class="angka-ringkasan ukuran-24">Rp{{ number_format($ringkasan[$kunci], 0, ',', '.') }}</div>
         </div>
     @endforeach
 </div>
@@ -70,7 +70,7 @@
 </section>
 
 {{-- daftar transaksi --}}
-<h2 style="margin-top: 32px; font-size: 20px;">Transaksi pembayaran</h2>
+<h2 class="atas-32 ukuran-20">Transaksi pembayaran</h2>
 <form method="GET" action="{{ route('pendapatan.index') }}" class="grid-filter">
     <input type="hidden" name="tahun" value="{{ $tahun }}">
     <input type="hidden" name="bulan" value="{{ $bulan }}">
@@ -134,7 +134,7 @@
         </table>
     </div>
     <div class="halaman-nomor">
-        <span>Total sesuai filter: <b style="color: var(--tinta);">Rp{{ number_format($totalFilter, 0, ',', '.') }}</b></span>
+        <span>Total sesuai filter: <b class="warna-tinta">Rp{{ number_format($totalFilter, 0, ',', '.') }}</b></span>
         {{ $transaksi->links() }}
     </div>
 </section>

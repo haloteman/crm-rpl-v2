@@ -24,7 +24,7 @@
 
     <div class="baris-antara">
         <label for="password" class="label">Password</label>
-        <a href="{{ route('password.request') }}" class="tautan teks-kecil" style="margin-bottom: 8px;">Lupa password?</a>
+        <a href="{{ route('password.request') }}" class="tautan teks-kecil bawah-8">Lupa password?</a>
     </div>
     <div class="isian-password">
         <input id="password" name="password" type="password" autocomplete="current-password"

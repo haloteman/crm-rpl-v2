@@ -21,8 +21,8 @@
     <div class="grid-4">
         <div class="kartu kartu-angka kartu-gelap">
             <div class="tebal teks-kecil">Total nilai pesanan</div>
-            <div class="angka-ringkasan" style="color: var(--lime); font-size: 24px;">Rp{{ number_format($totalNilai, 0, ',', '.') }}</div>
-            <div class="teks-kecil" style="opacity: 0.7;">dari pembayaran yang sudah diterima</div>
+            <div class="angka-ringkasan warna-lime ukuran-24">Rp{{ number_format($totalNilai, 0, ',', '.') }}</div>
+            <div class="teks-kecil pudar">dari pembayaran yang sudah diterima</div>
         </div>
         <div class="kartu kartu-angka">
             <div class="tebal teks-kecil">Jumlah pesanan</div>
@@ -74,13 +74,13 @@
         <div class="kartu kartu-isi kartu-sambutan">
             <div class="kartu-sambutan-hiasan" aria-hidden="true"></div>
             <span class="lencana lencana-gelap">Dashboard</span>
-            <h2 class="jarak-atas" style="font-size: 30px;">Dashboard sedang disiapkan.</h2>
-            <p class="teks-redup" style="margin-top: 8px;">Ringkasan sesuai role Anda akan tampil di sini.</p>
+            <h2 class="jarak-atas ukuran-30">Dashboard sedang disiapkan.</h2>
+            <p class="teks-redup atas-8">Ringkasan sesuai role Anda akan tampil di sini.</p>
         </div>
 
         <div class="kartu kartu-isi">
-            <h2 class="baris" style="gap: 8px; font-size: 20px;"><x-icon name="shield-check" /> Akses Anda</h2>
-            <p class="teks-kecil teks-redup" style="margin-top: 8px;">Role {{ $me->getRoleNames()->first() }} memiliki {{ $izin->count() }} permission aktif.</p>
+            <h2 class="baris celah-8 ukuran-20"><x-icon name="shield-check" /> Akses Anda</h2>
+            <p class="teks-kecil teks-redup atas-8">Role {{ $me->getRoleNames()->first() }} memiliki {{ $izin->count() }} permission aktif.</p>
             <div class="daftar-izin">
                 @foreach ($izin as $nama)
                     <span class="kode">{{ $nama }}</span>

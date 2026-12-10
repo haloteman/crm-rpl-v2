@@ -21,8 +21,8 @@
     <div class="ruang-chat">
         {{-- kepala chat --}}
         <div class="kepala-chat">
-            <div style="flex: 1; min-width: 0;">
-                <div class="tebal" style="font-family: var(--font-judul); font-size: 18px;">{{ $proyekChat->order->title }}</div>
+            <div class="isi-sisa boleh-sempit">
+                <div class="tebal huruf-judul ukuran-18">{{ $proyekChat->order->title }}</div>
                 <div class="kode teks-redup">{{ $proyekChat->order->order_code }} · Desainer: {{ $proyekChat->designer?->name }}</div>
             </div>
             <span class="lencana lencana-biru">{{ $proyekChat->status->label }}</span>
@@ -36,7 +36,7 @@
         {{-- isi pesan --}}
         <div class="isi-chat">
             @if ($proyekChat->order->consultation?->revision_terms)
-                <p class="kotak-pesan latar-kuning-muda teks-kecil" style="color: var(--tinta);">
+                <p class="kotak-pesan latar-kuning-muda teks-kecil warna-tinta">
                     <span><b>Ketentuan revisi.</b> {{ $proyekChat->order->consultation->revision_terms }}</span>
                 </p>
             @endif
@@ -46,17 +46,17 @@
                 {{-- pesan dari saya di kanan (hijau), dari lawan bicara di kiri (putih), permintaan revisi merah muda --}}
                 <div class="baris-pesan {{ $dariSaya ? 'dari-saya' : '' }}">
                     <div class="gelembung {{ $pesan->message_type == 'revision_request' ? 'revisi' : '' }}">
-                        <div class="baris teks-kecil tebal" style="gap: 8px; flex-wrap: wrap;">
+                        <div class="baris teks-kecil tebal celah-8 boleh-turun">
                             {{ $dariSaya ? 'Anda' : $pesan->sender->name }}
                             @if ($pesan->message_type == 'revision_request')
                                 <span class="lencana lencana-abu">Permintaan revisi</span>
                             @endif
                         </div>
-                        <p style="margin-top: 4px; white-space: pre-line;">{{ $pesan->body }}</p>
+                        <p class="atas-4 jaga-baris">{{ $pesan->body }}</p>
                         @foreach ($pesan->attachments as $lampiran)
                             <a href="{{ route('chat.unduh', $lampiran) }}" class="lampiran-chat">{{ $lampiran->original_name }}</a>
                         @endforeach
-                        <div class="teks-redup" style="margin-top: 4px; font-size: 11px;">{{ $pesan->created_at->translatedFormat('d M, H.i') }}</div>
+                        <div class="teks-redup atas-4 ukuran-11">{{ $pesan->created_at->translatedFormat('d M, H.i') }}</div>
                     </div>
                 </div>
             @empty
@@ -66,22 +66,22 @@
 
         {{-- form kirim pesan --}}
         @if ($hanyaBaca)
-            <p class="teks-kecil teks-redup" style="padding: 12px 16px; border-top: 2px solid var(--tinta);">Proyek sudah selesai. Chat ini hanya bisa dibaca.</p>
+            <p class="teks-kecil teks-redup garis-atas-tebal catatan-chat-selesai">Proyek sudah selesai. Chat ini hanya bisa dibaca.</p>
         @else
             <form method="POST" action="{{ route('chat.kirim', $chat) }}" enctype="multipart/form-data" class="form-chat">
                 @csrf
-                <div class="baris" style="gap: 8px;">
+                <div class="baris celah-8">
                     <input type="text" name="body" value="{{ old('body') }}" placeholder="Tulis pesan untuk {{ $sayaCustomer ? 'desainer' : 'customer' }}" class="input">
                     <button type="submit" class="tombol tombol-utama">Kirim</button>
                 </div>
                 @error('body') <p class="pesan-salah">{{ $message }}</p> @enderror
-                <div class="baris-antara teks-kecil" style="flex-wrap: wrap; margin-top: 8px;">
+                <div class="baris-antara teks-kecil boleh-turun atas-8">
                     @if ($sayaCustomer)
-                        <label class="centang" style="font-size: 14px;">
+                        <label class="centang ukuran-14">
                             <input type="checkbox" name="permintaan_revisi" value="1"> Tandai sebagai permintaan revisi
                         </label>
                     @endif
-                    <label class="baris" style="gap: 8px;">
+                    <label class="baris celah-8">
                         Lampiran <input type="file" name="lampiran" accept=".jpg,.jpeg,.png" class="teks-kecil">
                     </label>
                     <span class="teks-redup">Lampiran gambar JPG atau PNG, maksimal 2 MB.</span>

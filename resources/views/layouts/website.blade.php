@@ -15,7 +15,7 @@
     <div class="wadah navbar-isi">
         <a href="{{ route('website.beranda') }}"><x-logo /></a>
 
-        <nav class="navbar-menu" style="margin-left: auto;">
+        <nav class="navbar-menu dorong-kanan">
             @foreach ($menu as $item)
                 <a href="{{ route($item['route']) }}"
                    class="navbar-link {{ request()->routeIs($item['match'] ?? $item['route']) ? 'aktif' : '' }}">{{ $item['label'] }}</a>

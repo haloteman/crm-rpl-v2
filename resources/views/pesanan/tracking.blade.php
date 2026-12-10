@@ -21,10 +21,10 @@
     @php $proyek = $order->project; $terbaru = $proyek->progressUpdates->first(); @endphp
 
     <section class="kartu kartu-angka">
-        <div class="baris-antara" style="align-items: flex-start; flex-wrap: wrap;">
+        <div class="baris-antara rata-atas boleh-turun">
             <div>
                 <div class="kode">{{ $order->order_code }}</div>
-                <h2 style="font-size: 24px;">{{ $order->title }}</h2>
+                <h2 class="ukuran-24">{{ $order->title }}</h2>
                 <div class="teks-kecil teks-redup">{{ $order->service->name }}</div>
             </div>
             <span class="lencana lencana-biru">{{ $order->status->customer_label }}</span>
@@ -35,7 +35,7 @@
         <div class="bar-progres">
             <div style="width: {{ $proyek->progress_percentage }}%"></div>
         </div>
-        <p class="teks-kecil" style="margin-top: 12px;">
+        <p class="teks-kecil atas-12">
             Tenggat <b>{{ $proyek->deadline->translatedFormat('d M Y') }}</b>
             @if ($terbaru)
                 · Pembaruan terbaru <b>{{ $terbaru->created_at->translatedFormat('d M Y') }}, {{ $terbaru->stage }}</b>
@@ -48,8 +48,8 @@
 
     @if ($hasilAkhir->isNotEmpty())
         <section class="kartu kartu-angka latar-lime-muda jarak-atas-besar">
-            <h2 style="font-size: 18px;">Hasil akhir</h2>
-            <div class="baris jarak-atas" style="flex-wrap: wrap; gap: 8px;">
+            <h2 class="ukuran-18">Hasil akhir</h2>
+            <div class="baris jarak-atas boleh-turun celah-8">
                 @foreach ($hasilAkhir as $lampiran)
                     @if ($lampiran->attachment_type == 'file')
                         <a href="{{ route('lampiran.unduh', $lampiran) }}" class="tombol tombol-utama">Unduh {{ $lampiran->original_name }}</a>
@@ -63,7 +63,7 @@
 
     <div class="grid-tracking jarak-atas-besar">
         <section class="kartu kartu-angka">
-            <h2 style="font-size: 18px;">Tahap proyek</h2>
+            <h2 class="ukuran-18">Tahap proyek</h2>
             <ol class="garis-waktu">
                 @foreach ($timeline as $kejadian)
                     {{-- tenggat yang belum lewat ditandai bulatan putih --}}
@@ -77,11 +77,11 @@
         </section>
 
         <section class="kartu kartu-angka">
-            <h2 style="font-size: 18px;">Riwayat pembaruan</h2>
+            <h2 class="ukuran-18">Riwayat pembaruan</h2>
             @forelse ($proyek->progressUpdates as $pembaruan)
                 <div class="kotak-pembaruan">
-                    <div style="width: 64px; flex-shrink: 0;">
-                        <div class="angka-ringkasan" style="margin-top: 0; font-size: 24px;">{{ $pembaruan->percentage }}%</div>
+                    <div class="lebar-64 tidak-menyusut">
+                        <div class="angka-ringkasan atas-0 ukuran-24">{{ $pembaruan->percentage }}%</div>
                         <div class="teks-kecil teks-redup">{{ $pembaruan->created_at->translatedFormat('d M') }}</div>
                     </div>
                     <div class="teks-kecil">
@@ -89,7 +89,7 @@
                         @if ($pembaruan->note)
                             <p class="teks-redup">{{ $pembaruan->note }}</p>
                         @endif
-                        <div class="baris" style="flex-wrap: wrap; gap: 8px; margin-top: 4px;">
+                        <div class="baris boleh-turun celah-8 atas-4">
                             @foreach ($pembaruan->attachments as $lampiran)
                                 @if ($lampiran->attachment_type == 'file')
                                     <a href="{{ route('lampiran.unduh', $lampiran) }}" class="lencana lencana-abu">{{ $lampiran->original_name }}</a>

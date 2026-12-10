@@ -1,4 +1,4 @@
-<h3 class="jarak-atas-besar" style="font-size: 14px; font-family: var(--font-biasa);">Referensi dari customer</h3>
+<h3 class="jarak-atas-besar ukuran-14 huruf-biasa">Referensi dari customer</h3>
 <ul class="daftar-referensi">
     @forelse ($order->references as $referensi)
         <li>

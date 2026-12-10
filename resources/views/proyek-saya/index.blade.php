@@ -11,11 +11,11 @@
     </div>
 </div>
 
-<div class="grid-2" style="gap: 20px; align-items: start;">
+<div class="grid-2 celah-20 rata-atas">
     @forelse ($proyek as $item)
         @php $sisa = $item->sisaHari(); $selesai = $item->status->code == 'selesai'; @endphp
         <section class="kartu kartu-angka">
-            <div class="baris" style="gap: 8px; flex-wrap: wrap;">
+            <div class="baris celah-8 boleh-turun">
                 <span class="kode">{{ $item->order->order_code }}</span>
                 <span class="lencana lencana-biru">{{ $item->status->label }}</span>
                 @if (! $selesai && $sisa < 0)
@@ -24,11 +24,11 @@
                     <span class="lencana lencana-kuning">Mendekati tenggat</span>
                 @endif
             </div>
-            <h2 style="margin-top: 4px; font-size: 20px;">{{ $item->order->title }}</h2>
+            <h2 class="atas-4 ukuran-20">{{ $item->order->title }}</h2>
             <p class="teks-kecil teks-redup">{{ $item->order->service->name }} · Tenggat {{ $item->deadline->translatedFormat('d M Y') }}</p>
 
-            <div class="baris teks-kecil" style="gap: 8px; margin-top: 12px;">
-                <div class="bar-progres" style="flex: 1; height: 10px; margin-top: 0;">
+            <div class="baris teks-kecil celah-8 atas-12">
+                <div class="bar-progres isi-sisa atas-0 bar-progres-tipis">
                     <div style="width: {{ $item->progress_percentage }}%"></div>
                 </div>
                 <span class="tebal">{{ $item->progress_percentage }}%</span>

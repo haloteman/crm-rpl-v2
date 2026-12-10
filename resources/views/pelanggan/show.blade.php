@@ -21,7 +21,7 @@
 </div>
 
 <section class="kartu kartu-isi kartu-sempit">
-    <h2 style="font-size: 18px;">{{ $pelanggan->name }}</h2>
+    <h2 class="ukuran-18">{{ $pelanggan->name }}</h2>
     <dl class="daftar-detail">
         <dt>Email</dt><dd>{{ $pelanggan->email }}</dd>
         <dt>Nomor HP</dt><dd>{{ $pelanggan->customerProfile->phone }}</dd>

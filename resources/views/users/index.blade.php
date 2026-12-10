@@ -15,27 +15,27 @@
 </div>
 
 {{-- total akun + info --}}
-<div class="baris" style="align-items: stretch; flex-wrap: wrap; gap: 16px;">
-    <div class="kartu baris" style="padding: 16px 20px; gap: 16px; min-width: 240px;">
+<div class="baris rata-penuh boleh-turun celah-16">
+    <div class="kartu baris celah-16 kartu-jumlah-akun">
         <div class="ikon-popup latar-lime-muda"><x-icon name="users" /></div>
         <div>
             <div class="teks-kecil teks-redup">Total Akun</div>
-            <div class="angka-ringkasan" style="margin-top: 0;">{{ $totalAkun }} <span class="teks-kecil teks-redup" style="font-family: var(--font-biasa); font-weight: 400;">akun</span></div>
+            <div class="angka-ringkasan atas-0">{{ $totalAkun }} <span class="teks-kecil teks-redup huruf-biasa tipis">akun</span></div>
         </div>
     </div>
-    <div class="kotak-pesan latar-lime-muda" style="flex: 1; margin-bottom: 0;">
+    <div class="kotak-pesan latar-lime-muda isi-sisa bawah-0">
         <x-icon name="shield-check" />
         <div>
             <div class="tebal">Hanya untuk Owner dan Super Admin</div>
-            <p class="teks-redup" style="font-weight: 400;">Gunakan NIP untuk mengenali akun. Jaga kerahasiaan kredensial pengguna.</p>
+            <p class="teks-redup tipis">Gunakan NIP untuk mengenali akun. Jaga kerahasiaan kredensial pengguna.</p>
         </div>
     </div>
 </div>
 
 {{-- daftar pengguna --}}
 <section class="kartu jarak-atas-besar">
-    <div class="baris-antara" style="padding: 20px 20px 0;">
-        <h2 style="font-size: 18px;">Daftar Pengguna</h2>
+    <div class="baris-antara kepala-kartu-tabel">
+        <h2 class="ukuran-18">Daftar Pengguna</h2>
         <span class="teks-kecil teks-redup">{{ $users->count() }} pengguna ditampilkan</span>
     </div>
 
@@ -44,7 +44,7 @@
             <x-icon name="search" class="ikon ikon-sedang" />
             <input type="search" name="cari" value="{{ request('cari') }}" placeholder="Cari nama atau NIP" class="input">
         </div>
-        <select name="role" class="input" style="width: 200px;">
+        <select name="role" class="input lebar-200">
             <option value="">Semua Role</option>
             @foreach ($semuaRole as $role)
                 <option value="{{ $role->id }}" @selected(request('role') == $role->id)>{{ $role->name }}</option>
@@ -78,12 +78,12 @@
                         <td>
                             <span class="lencana {{ in_array($user->getRoleNames()->first(), ['Owner', 'Super Admin']) ? 'lencana-biru' : 'lencana-abu' }}">{{ $user->getRoleNames()->first() }}</span>
                             @if ($user->designerSkills->isNotEmpty())
-                                <div class="teks-kecil teks-redup" style="margin-top: 4px;">{{ $user->designerSkills->pluck('service.name')->implode(', ') }}</div>
+                                <div class="teks-kecil teks-redup atas-4">{{ $user->designerSkills->pluck('service.name')->implode(', ') }}</div>
                             @endif
                         </td>
                         <td class="teks-redup">{{ $user->last_login_at ? $user->last_login_at->format('d/m/Y H:i') : 'Belum pernah login' }}</td>
                         <td>
-                            <div class="baris teks-kecil" style="gap: 16px;">
+                            <div class="baris teks-kecil celah-16">
                                 @if (auth()->user()->canResetPassword($user))
                                     <button type="button" onclick="bukaPopup('popup-reset-{{ $user->id }}')" class="tautan">Reset Password</button>
                                 @endif
@@ -120,7 +120,7 @@
                 <button type="button" onclick="tutupPopup('popup-reset-{{ $user->id }}')" aria-label="Tutup" class="tombol-tutup"><x-icon name="x-mark" class="ikon ikon-sedang" /></button>
             </div>
 
-            <h2 style="font-size: 20px;">Reset password akun ini?</h2>
+            <h2 class="ukuran-20">Reset password akun ini?</h2>
             <p class="teks-kecil teks-redup">Pastikan akun yang dipilih sudah benar sebelum melanjutkan.</p>
 
                 <div class="kotak-abu baris-antara jarak-atas">
@@ -151,7 +151,7 @@
                 <button type="button" onclick="tutupPopup('popup-hapus-{{ $user->id }}')" aria-label="Tutup" class="tombol-tutup"><x-icon name="x-mark" class="ikon ikon-sedang" /></button>
             </div>
 
-            <h2 style="font-size: 20px;">Hapus akun pengguna?</h2>
+            <h2 class="ukuran-20">Hapus akun pengguna?</h2>
             <p class="teks-kecil teks-redup">Pastikan akun yang dipilih sudah benar sebelum melanjutkan.</p>
 
                 <div class="kotak-abu baris-antara jarak-atas">
@@ -202,7 +202,7 @@
                 @error('name')
                     <p class="pesan-salah">{{ $message }}</p>
                 @else
-                    <p class="teks-kecil teks-redup" style="margin-top: 4px;">Gunakan nama lengkap agar akun mudah dikenali.</p>
+                    <p class="teks-kecil teks-redup atas-4">Gunakan nama lengkap agar akun mudah dikenali.</p>
                 @enderror
             </div>
 
@@ -221,9 +221,9 @@
 
             <div id="pilihan-keahlian" class="kelompok-isian {{ old('role_id') == $idDesainer ? '' : 'sembunyi' }}">
                 <div class="label">Keahlian <span class="teks-opsional">(opsional)</span></div>
-                <div class="grid-2" style="gap: 8px;">
+                <div class="grid-2 celah-8">
                     @foreach ($semuaKeahlian as $kategori)
-                        <label class="centang" style="font-size: 14px;">
+                        <label class="centang ukuran-14">
                             <input type="checkbox" name="keahlian[]" value="{{ $kategori->id }}" @checked(in_array($kategori->id, old('keahlian', [])))>
                             {{ $kategori->name }}
                         </label>
@@ -236,7 +236,7 @@
                 <x-icon name="shield-check" />
                 <div>
                     <div class="tebal">NIP dan password dibuat oleh sistem</div>
-                    <p class="teks-redup" style="font-weight: 400;">NIP dan password sementara akan muncul setelah akun berhasil dibuat. Anda tidak perlu mengisinya.</p>
+                    <p class="teks-redup tipis">NIP dan password sementara akan muncul setelah akun berhasil dibuat. Anda tidak perlu mengisinya.</p>
                 </div>
             </div>
 
@@ -254,10 +254,10 @@
 @if (session('kredensial'))
     <dialog id="popup-kredensial" class="popup" data-buka-otomatis oncancel="event.preventDefault()">
         <div class="popup-isi">
-            <div class="baris" style="gap: 16px;">
+            <div class="baris celah-16">
                 <div class="ikon-popup latar-hijau-muda"><x-icon name="check" /></div>
                 <div>
-                    <h2 style="font-size: 20px;">{{ session('kredensial')['judul'] }}</h2>
+                    <h2 class="ukuran-20">{{ session('kredensial')['judul'] }}</h2>
                     <p class="teks-kecil teks-redup">Serahkan kredensial dengan aman.</p>
                 </div>
             </div>
@@ -266,13 +266,13 @@
                 <x-icon name="exclamation-triangle" />
                 <div>
                     <div class="tebal">Password sementara hanya tampil satu kali</div>
-                    <p style="font-weight: 400;">Salin sekarang. Setelah halaman ini ditinggalkan atau dimuat ulang, password sementara tidak dapat ditampilkan lagi.</p>
+                    <p class="tipis">Salin sekarang. Setelah halaman ini ditinggalkan atau dimuat ulang, password sementara tidak dapat ditampilkan lagi.</p>
                 </div>
             </div>
 
             <div class="teks-kecil teks-redup">NIP</div>
-            <div class="kotak-abu baris-antara" style="margin: 4px 0 16px;">
-                <span class="kode" style="font-size: 18px;">{{ session('kredensial')['nip'] }}</span>
+            <div class="kotak-abu baris-antara atas-4 bawah-16">
+                <span class="kode ukuran-18">{{ session('kredensial')['nip'] }}</span>
                 <button type="button" onclick="salinTeks(@js(session('kredensial')['nip']), this)" class="tombol-salin">
                                 <x-icon name="copy" class="ikon ikon-kecil" />
                                 <span class="tulisan-salin">Copy NIP</span>
@@ -280,8 +280,8 @@
             </div>
 
             <div class="teks-kecil teks-redup">Password Sementara</div>
-            <div class="kotak-abu baris-antara" style="margin-top: 4px;">
-                <span class="kode" style="font-size: 18px;">{{ session('kredensial')['password'] }}</span>
+            <div class="kotak-abu baris-antara atas-4">
+                <span class="kode ukuran-18">{{ session('kredensial')['password'] }}</span>
                 <button type="button" onclick="salinTeks(@js(session('kredensial')['password']), this)" class="tombol-salin">
                                 <x-icon name="copy" class="ikon ikon-kecil" />
                                 <span class="tulisan-salin">Copy Password</span>

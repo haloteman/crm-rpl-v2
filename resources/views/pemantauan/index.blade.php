@@ -7,7 +7,7 @@
     <div>
         <p class="label-atas">Semua Proyek</p>
         <h1 class="judul-halaman">Progres seluruh proyek.</h1>
-        <p class="sub-judul" style="max-width: 672px;">Pantau status, progres, dan tenggat seluruh proyek. Penanda kuning berarti mendekati tenggat, koral berarti terlambat.</p>
+        <p class="sub-judul maks-672">Pantau status, progres, dan tenggat seluruh proyek. Penanda kuning berarti mendekati tenggat, koral berarti terlambat.</p>
     </div>
 </div>
 
@@ -63,8 +63,8 @@
                         </td>
                         <td><span class="lencana lencana-biru">{{ $item->status->label }}</span></td>
                         <td>
-                            <div class="baris" style="gap: 8px;">
-                                <div class="bar-progres {{ $sisa < 0 && ! $selesai ? 'terlambat' : '' }}" style="width: 96px; height: 10px; margin-top: 0;">
+                            <div class="baris celah-8">
+                                <div class="bar-progres {{ $sisa < 0 && ! $selesai ? 'terlambat' : '' }} lebar-96 atas-0 bar-progres-tipis">
                                     <div style="width: {{ $item->progress_percentage }}%"></div>
                                 </div>
                                 <span class="tebal">{{ $item->progress_percentage }}%</span>

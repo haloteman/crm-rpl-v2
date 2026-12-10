@@ -20,26 +20,26 @@
 
 <div class="grid-4">
     <div class="kartu kartu-angka">
-        <div class="tebal" style="font-size: 12px;">Harga akhir</div>
-        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($order->pricing?->final_price ?? 0, 0, ',', '.') }}</div>
+        <div class="tebal ukuran-12">Harga akhir</div>
+        <div class="angka-ringkasan atas-4 ukuran-20">Rp{{ number_format($order->pricing?->final_price ?? 0, 0, ',', '.') }}</div>
     </div>
     <div class="kartu kartu-angka">
-        <div class="tebal" style="font-size: 12px;">Pendapatan kotor</div>
-        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($pendapatanKotor, 0, ',', '.') }}</div>
+        <div class="tebal ukuran-12">Pendapatan kotor</div>
+        <div class="angka-ringkasan atas-4 ukuran-20">Rp{{ number_format($pendapatanKotor, 0, ',', '.') }}</div>
     </div>
     <div class="kartu kartu-angka">
-        <div class="tebal" style="font-size: 12px;">Biaya langsung</div>
-        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($totalBiaya, 0, ',', '.') }}</div>
+        <div class="tebal ukuran-12">Biaya langsung</div>
+        <div class="angka-ringkasan atas-4 ukuran-20">Rp{{ number_format($totalBiaya, 0, ',', '.') }}</div>
     </div>
     <div class="kartu kartu-angka kartu-lime">
-        <div class="tebal" style="font-size: 12px;">Pendapatan bersih</div>
-        <div class="angka-ringkasan" style="margin-top: 4px; font-size: 20px;">Rp{{ number_format($pendapatanBersih, 0, ',', '.') }}</div>
+        <div class="tebal ukuran-12">Pendapatan bersih</div>
+        <div class="angka-ringkasan atas-4 ukuran-20">Rp{{ number_format($pendapatanBersih, 0, ',', '.') }}</div>
     </div>
 </div>
 
-<div class="grid-2 jarak-atas-besar" style="gap: 20px; align-items: start;">
+<div class="grid-2 jarak-atas-besar celah-20 rata-atas">
     <section class="kartu kartu-angka">
-        <h2 style="font-size: 18px;">Pembayaran</h2>
+        <h2 class="ukuran-18">Pembayaran</h2>
         <ul class="teks-kecil jarak-atas">
             @forelse ($order->payments->sortBy('paid_at') as $transaksi)
                 <li class="kotak-transaksi baris-antara {{ $transaksi->status == 'cancelled' ? 'dibatalkan nominal' : '' }}">
@@ -50,11 +50,11 @@
                 <li class="teks-redup">Belum ada pembayaran.</li>
             @endforelse
         </ul>
-        <a href="{{ route('pesanan-masuk.show', $order) }}" class="tombol" style="margin-top: 4px;">Buka pesanan</a>
+        <a href="{{ route('pesanan-masuk.show', $order) }}" class="tombol atas-4">Buka pesanan</a>
     </section>
 
     <section class="kartu kartu-angka">
-        <h2 style="font-size: 18px;">Biaya langsung</h2>
+        <h2 class="ukuran-18">Biaya langsung</h2>
         <ul class="teks-kecil jarak-atas">
             @forelse ($project->costs as $biaya)
                 <li class="kotak-transaksi">
@@ -62,9 +62,9 @@
                         <span>{{ $biaya->costType->label }}</span>
                         <span>Rp{{ number_format($biaya->amount, 0, ',', '.') }}</span>
                     </div>
-                    <div class="teks-redup" style="font-size: 12px;">{{ $biaya->incurred_at->translatedFormat('d M Y') }}{{ $biaya->note ? ' · '.$biaya->note : '' }}</div>
+                    <div class="teks-redup ukuran-12">{{ $biaya->incurred_at->translatedFormat('d M Y') }}{{ $biaya->note ? ' · '.$biaya->note : '' }}</div>
                     @can('revenue.manage')
-                        <div class="baris" style="gap: 12px; margin-top: 4px; font-size: 12px;">
+                        <div class="baris celah-12 atas-4 ukuran-12">
                             <button type="button" onclick="bukaPopup('popup-biaya-{{ $biaya->id }}')" class="tautan">Ubah</button>
                             <form method="POST" action="{{ route('biaya.hapus', $biaya) }}" onsubmit="return confirm('Hapus biaya ini?')">
                                 @csrf
@@ -78,31 +78,31 @@
             @endforelse
         </ul>
         @can('revenue.manage')
-            <button type="button" onclick="bukaPopup('popup-biaya-baru')" class="tombol tombol-utama" style="margin-top: 4px;">Tambah biaya</button>
+            <button type="button" onclick="bukaPopup('popup-biaya-baru')" class="tombol tombol-utama atas-4">Tambah biaya</button>
         @endcan
         @if ($errors->any())
-            <p class="pesan-salah" style="margin-top: 8px;">{{ $errors->first() }}</p>
+            <p class="pesan-salah atas-8">{{ $errors->first() }}</p>
         @endif
     </section>
 </div>
 
 <section class="kartu kartu-angka jarak-atas-besar">
-    <h2 style="font-size: 18px;">Pembagian hasil</h2>
+    <h2 class="ukuran-18">Pembagian hasil</h2>
     @if ($project->settlement)
-        <p class="teks-redup" style="font-size: 12px;">Dihitung {{ $project->settlement->calculated_at->translatedFormat('d M Y') }} dari pendapatan bersih Rp{{ number_format($project->settlement->net_revenue, 0, ',', '.') }}</p>
+        <p class="teks-redup ukuran-12">Dihitung {{ $project->settlement->calculated_at->translatedFormat('d M Y') }} dari pendapatan bersih Rp{{ number_format($project->settlement->net_revenue, 0, ',', '.') }}</p>
         <table class="tabel tabel-rapat jarak-atas">
             <tbody>
                 @foreach ($project->settlement->shares as $bagian)
                     <tr>
-                        <td style="padding-left: 0;">{{ $bagian->party->label }}{{ $bagian->recipient ? ' ('.$bagian->recipient->name.')' : '' }}</td>
+                        <td class="tanpa-padding-kiri">{{ $bagian->party->label }}{{ $bagian->recipient ? ' ('.$bagian->recipient->name.')' : '' }}</td>
                         <td>{{ $bagian->percent }}%</td>
-                        <td class="kanan tebal" style="padding-right: 0;">Rp{{ number_format($bagian->amount, 0, ',', '.') }}</td>
+                        <td class="kanan tebal tanpa-padding-kanan">Rp{{ number_format($bagian->amount, 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     @else
-        <p class="teks-kecil teks-redup" style="margin-top: 8px;">Dihitung otomatis setelah pesanan lunas dan proyek selesai.</p>
+        <p class="teks-kecil teks-redup atas-8">Dihitung otomatis setelah pesanan lunas dan proyek selesai.</p>
     @endif
 </section>
 
@@ -113,7 +113,7 @@
         <dialog id="{{ $idPopup }}" class="popup">
             <form method="POST" action="{{ $biaya ? route('biaya.ubah', $biaya) : route('biaya.simpan', $project) }}" class="popup-isi">
                 @csrf
-                <h2 style="font-size: 20px; margin-bottom: 16px;">{{ $biaya ? 'Ubah' : 'Tambah' }} biaya langsung</h2>
+                <h2 class="ukuran-20 bawah-16">{{ $biaya ? 'Ubah' : 'Tambah' }} biaya langsung</h2>
 
                 <div class="kelompok-isian">
                     <label class="label">Jenis biaya</label>

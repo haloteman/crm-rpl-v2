@@ -17,7 +17,7 @@
                 </ul>
             @else
                 <h2>Desain rapi, <span class="sorot">proses jelas.</span></h2>
-                <p class="jarak-atas" style="opacity: 0.75;">Konsultasi, pesanan, dan progres proyek PT Media Creative dalam satu tempat.</p>
+                <p class="jarak-atas pudar">Konsultasi, pesanan, dan progres proyek PT Media Creative dalam satu tempat.</p>
             @endif
         </div>
 

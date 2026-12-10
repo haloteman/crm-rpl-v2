@@ -10,11 +10,11 @@
 
 <div class="kepala-halaman jarak-atas">
     <div>
-        <div class="baris" style="gap: 8px; flex-wrap: wrap;">
+        <div class="baris celah-8 boleh-turun">
             <span class="lencana lencana-biru">{{ $project->status->label }}</span>
             <span class="lencana lencana-abu">{{ $project->order->service->name }}</span>
         </div>
-        <h1 class="judul-halaman" style="margin-top: 8px;">{{ $project->order->title }}</h1>
+        <h1 class="judul-halaman atas-8">{{ $project->order->title }}</h1>
         @role('Owner')
             <p class="sub-judul">Hanya lihat. Penugasan dan progres diatur Kepala Staf dan Desainer.</p>
         @endrole
@@ -36,20 +36,20 @@
         <form method="POST" action="{{ route('penugasan.pindah', $project) }}" class="popup-isi">
             @csrf
             <p class="label-atas">Pindahkan proyek</p>
-            <h2 style="font-size: 20px;">{{ $project->order->order_code }} · {{ $project->order->title }}</h2>
-            <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas" style="font-weight: 400;">
+            <h2 class="ukuran-20">{{ $project->order->order_code }} · {{ $project->order->title }}</h2>
+            <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas tipis">
                 Riwayat progres tetap tersimpan. Desainer lama tidak bisa membuka proyek ini lagi dan keluar dari chat proyek.
             </p>
 
             <p class="teks-kecil tebal">Desainer pengganti</p>
             @foreach ($desainer->where('id', '!=', $project->designer_id) as $orang)
-                <label class="pilihan-radio baris" style="gap: 8px;">
+                <label class="pilihan-radio baris celah-8">
                     <input type="radio" name="designer_id" value="{{ $orang->id }}" @checked(old('designer_id') == $orang->id)>
                     <span class="tebal">{{ $orang->name }}</span>
                     @if ($orang->designerSkills->contains('service_id', $project->order->service_id))
                         <span class="lencana lencana-hijau">Cocok</span>
                     @endif
-                    <span class="teks-kecil tebal" style="margin-left: auto;">{{ $orang->proyek_aktif }} proyek aktif</span>
+                    <span class="teks-kecil tebal dorong-kanan">{{ $orang->proyek_aktif }} proyek aktif</span>
                 </label>
             @endforeach
             @error('designer_id') <p class="pesan-salah">{{ $message }}</p> @enderror

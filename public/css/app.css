@@ -632,3 +632,113 @@ a.nomor:hover { background: var(--lime); }
 .kode { font-family: var(--font-kode); font-size: 12px; }
 .jarak-atas { margin-top: 16px; }
 .jarak-atas-besar { margin-top: 24px; }
+
+/* ---------- 6. Bantuan ukuran, jarak, dan warna ----------
+   Dipakai langsung di HTML, contoh: <p class="ukuran-12 atas-4">.
+   ukuran-N = besar huruf N px, atas-N / bawah-N = jarak luar atas/bawah,
+   dalam-atas-N / dalam-bawah-N = jarak dalam, celah-N = jarak antar isi flex/grid. */
+.ukuran-11 { font-size: 11px; }
+.ukuran-12 { font-size: 12px; }
+.ukuran-14 { font-size: 14px; }
+.ukuran-16 { font-size: 16px; }
+.ukuran-18 { font-size: 18px; }
+.ukuran-20 { font-size: 20px; }
+.ukuran-24 { font-size: 24px; }
+.ukuran-30 { font-size: 30px; }
+.ukuran-36 { font-size: 36px; }
+.ukuran-48 { font-size: 48px; }
+.tipis { font-weight: 400; }
+.huruf-biasa { font-family: var(--font-biasa); }
+.huruf-judul { font-family: var(--font-judul); }
+.garis-bawah { text-decoration: underline; }
+.jaga-baris { white-space: pre-line; }
+
+.atas-0 { margin-top: 0; }
+.atas-4 { margin-top: 4px; }
+.atas-6 { margin-top: 6px; }
+.atas-8 { margin-top: 8px; }
+.atas-12 { margin-top: 12px; }
+.atas-16 { margin-top: 16px; }
+.atas-24 { margin-top: 24px; }
+.atas-32 { margin-top: 32px; }
+.atas-64 { margin-top: 64px; }
+.bawah-0 { margin-bottom: 0; }
+.bawah-4 { margin-bottom: 4px; }
+.bawah-8 { margin-bottom: 8px; }
+.bawah-12 { margin-bottom: 12px; }
+.bawah-16, .garis-waktu li.bawah-16 { margin-bottom: 16px; }
+.bawah-20 { margin-bottom: 20px; }
+.dorong-kanan { margin-left: auto; }
+.dalam-atas-16 { padding-top: 16px; }
+.dalam-atas-40 { padding-top: 40px; }
+.dalam-atas-64 { padding-top: 64px; }
+.dalam-bawah-40 { padding-bottom: 40px; }
+.dalam-bawah-64 { padding-bottom: 64px; }
+.tanpa-padding-kiri, .tabel td.tanpa-padding-kiri { padding-left: 0; }
+.tanpa-padding-kanan, .tabel td.tanpa-padding-kanan { padding-right: 0; }
+
+.celah-4 { gap: 4px; }
+.celah-8 { gap: 8px; }
+.celah-12 { gap: 12px; }
+.celah-16 { gap: 16px; }
+.celah-20 { gap: 20px; }
+.celah-kolom-16 { gap: 0 16px; }
+.boleh-turun { flex-wrap: wrap; }
+.rata-atas { align-items: flex-start; }
+.rata-bawah { align-items: flex-end; }
+.rata-penuh { align-items: stretch; }
+.rata-tengah { justify-content: center; }
+.isi-sisa { flex: 1; }
+.tidak-menyusut { flex-shrink: 0; }
+.boleh-sempit { min-width: 0; }
+.blok { display: block; }
+.blok-sebaris { display: inline-block; }
+
+.lebar-36 { width: 36px; }
+.lebar-56 { width: 56px; }
+.lebar-64 { width: 64px; }
+.lebar-96 { width: 96px; }
+.lebar-112 { width: 112px; }
+.lebar-200 { width: 200px; }
+.maks-576 { max-width: 576px; }
+.maks-672 { max-width: 672px; }
+.maks-768 { max-width: 768px; }
+
+.warna-tinta, .daftar-detail dt.warna-tinta { color: var(--tinta); }
+.warna-tinta-muda { color: #334155; }
+.warna-lime { color: var(--lime); }
+.warna-ungu { color: var(--ungu); }
+.warna-kuning { color: var(--kuning); }
+.warna-merah-tua { color: var(--merah-tua); }
+.isi-tinta { background: var(--tinta); }
+.isi-pasir { background: var(--pasir); }
+.isi-lime { background: var(--lime); }
+.isi-lime-muda { background: var(--lime-muda); }
+.isi-ungu { background: var(--ungu); }
+.isi-kuning { background: var(--kuning); }
+.isi-kuning-muda { background: var(--kuning-muda); }
+.isi-merah { background: var(--merah); }
+.isi-merah-muda { background: var(--merah-muda); }
+.garis-atas-tebal { border-top: 2px solid var(--tinta); }
+.garis-bawah-tebal { border-bottom: 2px solid var(--tinta); }
+.pudar { opacity: 0.7; }
+.bisa-diklik { cursor: pointer; }
+
+/* ---------- 7. Bagian khusus satu halaman ---------- */
+input[type=range] { accent-color: var(--ungu); }
+.grid-detail-samping { grid-template-columns: 1fr 340px; }
+.kolom-label-100 { grid-template-columns: 100px 1fr; }
+.kolom-label-140 { grid-template-columns: 140px 1fr; }
+.kolom-angka { grid-template-columns: 1fr auto; }
+.isian-cari-pendek { flex: 0 1 384px; }
+.bar-progres-tipis { height: 10px; }
+.kartu-jumlah-akun { padding: 16px 20px; min-width: 240px; }
+.kepala-kartu-tabel { padding: 20px 20px 0; }
+.daftar-chat-kosong { padding: 24px 16px; }
+.catatan-chat-selesai { padding: 12px 16px; }
+.kartu-foto { padding: 12px; }
+.ikon-terkirim { width: 56px; height: 56px; border: 2px solid var(--tinta); }
+.bulatan-36 { width: 36px; height: 36px; }
+.hiasan-bentuk .bentuk-kotak { box-shadow: 4px 4px 0 0 var(--ungu); }
+.hiasan-bentuk .bentuk-bulat { border-radius: 50%; }
+.hiasan-bentuk .bentuk-daun { border-radius: 50% 50% 0 50%; }

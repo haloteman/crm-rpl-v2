@@ -65,13 +65,13 @@
         const daftarMinggu = @json($daftarMinggu);
     </script>
 
-    <div class="grid-2" style="gap: 16px; align-items: start;">
+    <div class="grid-2 celah-16 rata-atas">
         <div class="kelompok-isian">
             <label for="expected_deadline" class="label">Tenggat yang Diharapkan</label>
             <input id="expected_deadline" name="expected_deadline" type="date" value="{{ old('expected_deadline') }}"
                    oninput="cekKapasitas(this, daftarMinggu)" class="input @error('expected_deadline') salah @enderror">
             @error('expected_deadline') <p class="pesan-salah">{{ $message }}</p> @enderror
-            <p id="peringatan-kapasitas" class="kotak-pesan latar-kuning-muda teks-kecil sembunyi" style="margin: 8px 0 0; color: var(--tinta);">
+            <p id="peringatan-kapasitas" class="kotak-pesan latar-kuning-muda teks-kecil sembunyi atas-8 bawah-0 warna-tinta">
                 <span>Minggu <span id="minggu-label"></span> <b id="minggu-status"></b>.</span>
             </p>
         </div>

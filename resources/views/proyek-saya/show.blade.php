@@ -17,13 +17,13 @@
 
 <div class="kepala-halaman jarak-atas">
     <div>
-        <div class="baris" style="gap: 8px; flex-wrap: wrap;">
+        <div class="baris celah-8 boleh-turun">
             <span class="lencana lencana-biru">{{ $project->status->label }}</span>
             <span class="lencana lencana-abu">{{ $project->order->service->name }}</span>
         </div>
-        <h1 class="judul-halaman" style="margin-top: 8px;">{{ $project->order->title }}</h1>
+        <h1 class="judul-halaman atas-8">{{ $project->order->title }}</h1>
     </div>
-    <div class="baris" style="gap: 8px; flex-wrap: wrap;">
+    <div class="baris celah-8 boleh-turun">
         @can('progress.update')
             @if ($aktif)
                 <button type="button" onclick="bukaPopup('popup-progres')" class="tombol tombol-utama">Perbarui Progres</button>
@@ -43,7 +43,7 @@
 
 @include('pemantauan.rincian')
 
-<p class="kotak-pesan latar-lime-muda jarak-atas-besar" style="font-weight: 400;">Harga dan pembayaran tidak ditampilkan untuk desainer.</p>
+<p class="kotak-pesan latar-lime-muda jarak-atas-besar tipis">Harga dan pembayaran tidak ditampilkan untuk desainer.</p>
 
 @can('progress.update')
     {{-- popup perbarui progres (dibuka lagi otomatis kalau gagal disimpan) --}}
@@ -51,16 +51,16 @@
         <form method="POST" action="{{ route('proyek-saya.progres', $project) }}" enctype="multipart/form-data" class="popup-isi">
             @csrf
             <p class="label-atas">Perbarui progres</p>
-            <h2 style="font-size: 20px;">{{ $project->order->order_code }} · {{ $project->order->title }}</h2>
-            <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas" style="font-weight: 400;">Pembaruan ini langsung terlihat di tracking customer.</p>
+            <h2 class="ukuran-20">{{ $project->order->order_code }} · {{ $project->order->title }}</h2>
+            <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas tipis">Pembaruan ini langsung terlihat di tracking customer.</p>
 
             <div class="kelompok-isian">
                 <label for="stage" class="label">Tahap pengerjaan</label>
                 <input type="text" id="stage" name="stage" value="{{ old('stage') }}" class="input">
                 {{-- klik salah satu tahap untuk mengisi kolom di atas --}}
-                <div class="baris" style="gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                <div class="baris celah-8 boleh-turun atas-8">
                     @foreach ($daftarTahap as $tahap)
-                        <button type="button" onclick="pilihTahap(this)" class="pil-filter {{ old('stage') === $tahap ? 'aktif' : '' }}" style="font-size: 12px;">{{ $tahap }}</button>
+                        <button type="button" onclick="pilihTahap(this)" class="pil-filter {{ old('stage') === $tahap ? 'aktif' : '' }} ukuran-12">{{ $tahap }}</button>
                     @endforeach
                 </div>
                 @error('stage') <p class="pesan-salah">{{ $message }}</p> @enderror
@@ -70,10 +70,10 @@
                 <label for="percentage" class="label">Persentase progres</label>
                 {{-- penggeser dan kotak angka saling mengikuti --}}
                 <div class="baris">
-                    <input type="range" id="geser-persen" min="0" max="100" value="{{ old('percentage', $project->progress_percentage) }}"
-                           oninput="document.getElementById('percentage').value = this.value" style="flex: 1; accent-color: var(--ungu);">
+                    <input class="isi-sisa" type="range" id="geser-persen" min="0" max="100" value="{{ old('percentage', $project->progress_percentage) }}"
+                           oninput="document.getElementById('percentage').value = this.value">
                     <input type="number" id="percentage" name="percentage" min="0" max="100" value="{{ old('percentage', $project->progress_percentage) }}"
-                           oninput="document.getElementById('geser-persen').value = this.value" class="input" style="width: 96px;">
+                           oninput="document.getElementById('geser-persen').value = this.value" class="input lebar-96">
                     <span>%</span>
                 </div>
                 @error('percentage') <p class="pesan-salah">{{ $message }}</p> @enderror
@@ -93,7 +93,7 @@
             <div class="kelompok-isian">
                 <label for="lampiran_link" class="label">Atau tempel tautan hasil</label>
                 <input type="url" id="lampiran_link" name="lampiran_link" value="{{ old('lampiran_link') }}" placeholder="https://drive.google.com/..." class="input">
-                <p class="teks-kecil teks-redup" style="margin-top: 4px;">Untuk file besar seperti video, unggah ke penyimpanan lain lalu tempel tautannya di sini.</p>
+                <p class="teks-kecil teks-redup atas-4">Untuk file besar seperti video, unggah ke penyimpanan lain lalu tempel tautannya di sini.</p>
                 @error('lampiran_link') <p class="pesan-salah">{{ $message }}</p> @enderror
             </div>
 
@@ -109,7 +109,7 @@
         <form method="POST" action="{{ route('proyek-saya.revisi', $project) }}" class="popup-isi">
             @csrf
             <p class="label-atas">Tandai revisi</p>
-            <h2 style="font-size: 20px;">{{ $project->order->title }}</h2>
+            <h2 class="ukuran-20">{{ $project->order->title }}</h2>
             <p class="teks-kecil jarak-atas">Tandai kalau customer meminta perbaikan. Cek lagi ketentuan revisi yang disepakati.</p>
 
             <div class="kelompok-isian jarak-atas">
@@ -129,8 +129,8 @@
         <form method="POST" action="{{ route('proyek-saya.selesai', $project) }}" class="popup-isi">
             @csrf
             <p class="label-atas">Tandai selesai</p>
-            <h2 style="font-size: 20px;">{{ $project->order->title }}</h2>
-            <p class="kotak-pesan latar-kuning-muda teks-kecil jarak-atas" style="color: var(--tinta);">
+            <h2 class="ukuran-20">{{ $project->order->title }}</h2>
+            <p class="kotak-pesan latar-kuning-muda teks-kecil jarak-atas warna-tinta">
                 Lampiran pada pembaruan progres terakhir akan jadi hasil akhir untuk customer. Setelah selesai, progres tidak bisa diperbarui lagi.
             </p>
 

@@ -26,7 +26,7 @@
     <div>
         <p class="label-atas">Detail Pesanan</p>
         <h1 class="judul-halaman">{{ $order->title }}</h1>
-        <p class="sub-judul baris" style="gap: 8px; flex-wrap: wrap;">
+        <p class="sub-judul baris celah-8 boleh-turun">
             <span class="lencana lencana-abu kode">{{ $order->order_code }}</span>
             <span class="lencana {{ $ditutup ? 'lencana-merah' : 'lencana-biru' }}">{{ $order->status->label }}</span>
             @if ($order->created_via == 'admin')
@@ -57,8 +57,8 @@
 @endunless
 
 @if ($order->closure)
-    <section class="kartu kartu-angka latar-merah-muda" style="margin-bottom: 20px; color: var(--tinta);">
-        <h2 style="font-size: 18px;">Pesanan {{ strtolower($order->status->label) }}</h2>
+    <section class="kartu kartu-angka latar-merah-muda bawah-20 warna-tinta">
+        <h2 class="ukuran-18">Pesanan {{ strtolower($order->status->label) }}</h2>
         <dl class="daftar-detail daftar-detail-rapat">
             <dt>Alasan</dt><dd class="tebal">{{ $order->closure->reason->label }}</dd>
             <dt>Catatan</dt><dd>{{ $order->closure->reason_note }}</dd>
@@ -67,20 +67,20 @@
     </section>
 @endif
 
-<div class="grid-detail" style="grid-template-columns: 1fr 340px;">
+<div class="grid-detail grid-detail-samping">
     <div class="tumpuk">
         <div class="kartu kartu-angka">
             <section>
-                <h2 style="font-size: 18px;">Customer</h2>
-                <div class="baris-antara jarak-atas" style="align-items: flex-start; flex-wrap: wrap;">
+                <h2 class="ukuran-18">Customer</h2>
+                <div class="baris-antara jarak-atas rata-atas boleh-turun">
                     <div>
                         <div class="tebal">{{ $order->contact_name }}</div>
                         <div class="teks-kecil teks-redup">{{ $order->customer->customerProfile->institution ?? 'Perorangan' }}</div>
-                        <span class="lencana lencana-abu" style="margin-top: 4px;">{{ ['lead' => 'Lead', 'new_customer' => 'New Customer', 'returning_customer' => 'Pelanggan Lama'][$order->customer->customerProfile->status] }}</span>
+                        <span class="lencana lencana-abu atas-4">{{ ['lead' => 'Lead', 'new_customer' => 'New Customer', 'returning_customer' => 'Pelanggan Lama'][$order->customer->customerProfile->status] }}</span>
                     </div>
                     <a href="{{ route('pelanggan.show', $order->customer) }}" class="tombol tombol-kecil">Lihat profil pelanggan</a>
                 </div>
-                <dl class="daftar-detail daftar-detail-rapat" style="grid-template-columns: 100px 1fr;">
+                <dl class="daftar-detail daftar-detail-rapat kolom-label-100">
                     <dt>Nomor HP</dt><dd class="kode">{{ $order->contact_phone }}</dd>
                     <dt>Email</dt><dd>{{ $order->customer->email }}</dd>
                 </dl>
@@ -92,15 +92,15 @@
             </section>
 
             <section class="garis-atas">
-                <h2 style="font-size: 18px;">Kebutuhan</h2>
+                <h2 class="ukuran-18">Kebutuhan</h2>
                 <div class="tebal jarak-atas">{{ $order->service->name }}</div>
                 <div class="teks-kecil teks-redup">Tenggat diharapkan {{ $order->expected_deadline->translatedFormat('d M Y') }}</div>
-                <span class="lencana {{ $warnaKapasitas[$kapasitas['status']] }}" style="margin-top: 4px;">
+                <span class="lencana {{ $warnaKapasitas[$kapasitas['status']] }} atas-4">
                     Minggu {{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M') }}:
                     {{ $kapasitas['terisi'] }}/{{ $kapasitas['kapasitas'] }}, {{ $teksKapasitas[$kapasitas['status']] }}
                 </span>
-                <p class="teks-kecil jarak-atas" style="white-space: pre-line;">{{ $order->description }}</p>
-                <dl class="daftar-detail daftar-detail-rapat" style="grid-template-columns: 140px 1fr;">
+                <p class="teks-kecil jarak-atas jaga-baris">{{ $order->description }}</p>
+                <dl class="daftar-detail daftar-detail-rapat kolom-label-140">
                     <dt>Perkiraan anggaran</dt>
                     <dd class="tebal">{{ $order->budget_estimate ? 'Rp'.number_format($order->budget_estimate, 0, ',', '.').' (perkiraan)' : '—' }}</dd>
                 </dl>
@@ -113,7 +113,7 @@
 
     <div class="kartu kartu-angka">
         <div class="baris-antara">
-            <h2 style="font-size: 18px;">Kesepakatan</h2>
+            <h2 class="ukuran-18">Kesepakatan</h2>
             @if ($order->consultation?->locked_at)
                 <span class="lencana lencana-abu">Terkunci</span>
             @endif
@@ -136,7 +136,7 @@
                 </div>
 
                 <button type="submit" class="tombol">Simpan Catatan</button>
-                <p class="teks-kecil teks-redup" style="margin-top: 8px;">Boleh disimpan dulu. Status tetap Menunggu Konsultasi.</p>
+                <p class="teks-kecil teks-redup atas-8">Boleh disimpan dulu. Status tetap Menunggu Konsultasi.</p>
             </form>
         @else
             <p class="teks-kecil tebal">Lingkup pekerjaan</p>
@@ -149,7 +149,7 @@
         <h3 class="judul-langkah">2 · Harga akhir dan DP</h3>
         @can('price.set')
             @if ($order->pricing)
-                <dl class="kotak-isi daftar-detail daftar-detail-rapat" style="margin-top: 0;">
+                <dl class="kotak-isi daftar-detail daftar-detail-rapat atas-0">
                     <dt>Harga akhir</dt><dd class="tebal">Rp{{ number_format($order->pricing->final_price, 0, ',', '.') }}</dd>
                     <dt>DP</dt><dd class="tebal">Rp{{ number_format($order->pricing->dp_amount, 0, ',', '.') }}</dd>
                     <dt>Sisa tagihan</dt><dd class="tebal">Rp{{ number_format($order->sisaTagihan(), 0, ',', '.') }}</dd>
@@ -159,10 +159,10 @@
                 @endif
                 @if ($order->pricingHistories->isNotEmpty())
                     <details class="teks-kecil jarak-atas">
-                        <summary class="tebal" style="cursor: pointer;">Riwayat perubahan harga</summary>
-                        <ul style="margin-top: 8px;">
+                        <summary class="tebal bisa-diklik">Riwayat perubahan harga</summary>
+                        <ul class="atas-8">
                             @foreach ($order->pricingHistories as $riwayatHarga)
-                                <li style="margin-bottom: 4px;">
+                                <li class="bawah-4">
                                     {{ $riwayatHarga->changed_at->translatedFormat('d M Y') }}:
                                     Rp{{ number_format($riwayatHarga->old_final_price, 0, ',', '.') }} → Rp{{ number_format($riwayatHarga->new_final_price, 0, ',', '.') }}
                                     ({{ $riwayatHarga->changedBy->name }})
@@ -179,7 +179,7 @@
             @endif
         @else
             <p class="teks-kecil">Status pembayaran: <span class="lencana lencana-biru">{{ $labelBayar[$order->payment_status] }}</span></p>
-            <p class="teks-kecil teks-redup" style="margin-top: 4px;">Nominal harga hanya bisa dilihat Owner.</p>
+            <p class="teks-kecil teks-redup atas-4">Nominal harga hanya bisa dilihat Owner.</p>
         @endcan
 
         {{-- 3. pembayaran --}}
@@ -189,7 +189,7 @@
                 <p class="teks-kecil">Status: <span class="lencana lencana-biru">{{ $labelBayar[$order->payment_status] }}</span></p>
 
                 @if ($kode == 'menunggu_dp' && $order->payment_status == 'unpaid')
-                    <p class="teks-kecil teks-redup" style="margin-top: 8px;">Setelah memeriksa dana masuk (transfer atau QRIS), catat DP agar proyek otomatis dibuat.</p>
+                    <p class="teks-kecil teks-redup atas-8">Setelah memeriksa dana masuk (transfer atau QRIS), catat DP agar proyek otomatis dibuat.</p>
                     <button type="button" onclick="bukaPopup('popup-dp')" class="tombol tombol-utama jarak-atas">Catat DP Diterima</button>
                 @elseif ($order->payment_status == 'dp_received')
                     <button type="button" onclick="bukaPopup('popup-pelunasan')" class="tombol tombol-utama jarak-atas">Catat Pelunasan</button>
@@ -204,16 +204,16 @@
                                     <span>{{ $transaksi->payment_type == 'dp' ? 'DP' : 'Pelunasan' }}</span>
                                     <span>Rp{{ number_format($transaksi->amount, 0, ',', '.') }}</span>
                                 </div>
-                                <div style="font-size: 12px;">
+                                <div class="ukuran-12">
                                     {{ $transaksi->paid_at->translatedFormat('d M Y') }} · {{ $transaksi->method == 'qris' ? 'QRIS' : 'Transfer' }}
                                     @foreach ($transaksi->proofs as $bukti)
-                                        · <a href="{{ route('bukti.unduh', $bukti) }}" style="text-decoration: underline;">Bukti</a>
+                                        · <a class="garis-bawah" href="{{ route('bukti.unduh', $bukti) }}">Bukti</a>
                                     @endforeach
                                 </div>
                                 @if ($transaksi->status == 'cancelled')
-                                    <div style="font-size: 12px;">Dibatalkan: {{ $transaksi->cancel_reason }}</div>
+                                    <div class="ukuran-12">Dibatalkan: {{ $transaksi->cancel_reason }}</div>
                                 @else
-                                    <button type="button" onclick="bukaPopup('popup-koreksi-{{ $transaksi->id }}')" class="tautan" style="margin-top: 4px; font-size: 12px;">Perbaiki pencatatan</button>
+                                    <button type="button" onclick="bukaPopup('popup-koreksi-{{ $transaksi->id }}')" class="tautan atas-4 ukuran-12">Perbaiki pencatatan</button>
                                 @endif
                             </li>
                         @endforeach
@@ -224,7 +224,7 @@
 
         {{-- batal dan tolak, hanya sebelum DP diterima --}}
         @if ($order->bolehPindahKe('dibatalkan') || $order->bolehPindahKe('ditolak'))
-            <div class="baris garis-atas" style="gap: 8px; flex-wrap: wrap; padding-top: 16px;">
+            <div class="baris garis-atas celah-8 boleh-turun dalam-atas-16">
                 @can('order.cancel')
                     @if ($order->bolehPindahKe('dibatalkan'))
                         <button type="button" onclick="bukaPopup('popup-batal')" class="tombol tombol-kecil teks-merah">Batalkan Pesanan</button>
@@ -236,7 +236,7 @@
                     @endif
                 @endrole
             </div>
-            <p class="teks-redup" style="margin-top: 8px; font-size: 12px;">Batalkan: atas permintaan customer. Tolak: keputusan Owner karena kapasitas penuh atau tenggat terlalu singkat. Keduanya hanya sebelum DP diterima, alasan wajib diisi.</p>
+            <p class="teks-redup atas-8 ukuran-12">Batalkan: atas permintaan customer. Tolak: keputusan Owner karena kapasitas penuh atau tenggat terlalu singkat. Keduanya hanya sebelum DP diterima, alasan wajib diisi.</p>
         @endif
     </div>
 </div>
@@ -247,7 +247,7 @@
         <form method="POST" action="{{ route($order->pricing ? 'harga.ubah' : 'harga.simpan', $order) }}" class="popup-isi">
             @csrf
             <p class="label-atas">Modul 3 · Harga</p>
-            <h2 style="font-size: 20px;">{{ $order->pricing ? 'Ubah' : 'Tetapkan' }} harga akhir dan DP</h2>
+            <h2 class="ukuran-20">{{ $order->pricing ? 'Ubah' : 'Tetapkan' }} harga akhir dan DP</h2>
 
             <div class="kelompok-isian jarak-atas">
                 <label for="final_price" class="label">Harga akhir (Rp)</label>
@@ -257,7 +257,7 @@
 
             <div class="kelompok-isian">
                 <p class="label">Jenis DP</p>
-                <div class="baris teks-kecil" style="gap: 16px;">
+                <div class="baris teks-kecil celah-16">
                     <label><input type="radio" name="dp_type" value="percent" @checked(old('dp_type', $order->pricing?->dp_type ?? 'percent') == 'percent')> Persen</label>
                     <label><input type="radio" name="dp_type" value="nominal" @checked(old('dp_type', $order->pricing?->dp_type) == 'nominal')> Nominal</label>
                 </div>
@@ -286,9 +286,9 @@
                     @csrf
                     <input type="hidden" name="form_bayar" value="{{ $jenis }}">
                     <p class="label-atas">Modul 3 · Pembayaran</p>
-                    <h2 style="font-size: 20px;">{{ $judul }}</h2>
+                    <h2 class="ukuran-20">{{ $judul }}</h2>
                     @if ($jenis == 'dp')
-                        <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas" style="font-weight: 400;">Periksa dulu dana masuk di rekening atau QRIS. Setelah dicatat, proyek dibuat otomatis dan status pelanggan diperbarui.</p>
+                        <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas tipis">Periksa dulu dana masuk di rekening atau QRIS. Setelah dicatat, proyek dibuat otomatis dan status pelanggan diperbarui.</p>
                     @endif
 
                     <div class="kelompok-isian jarak-atas">
@@ -301,7 +301,7 @@
                         <label for="amount_{{ $jenis }}" class="label">Nominal diterima (Rp)</label>
                         <input type="number" id="amount_{{ $jenis }}" name="amount" min="1"
                                value="{{ old('amount', $jenis == 'dp' ? $order->pricing->dp_amount : $order->sisaTagihan()) }}" class="input">
-                        <p class="teks-redup" style="margin-top: 4px; font-size: 12px;">
+                        <p class="teks-redup atas-4 ukuran-12">
                             {{ $jenis == 'dp' ? 'Besaran DP yang ditetapkan' : 'Sisa tagihan' }}:
                             Rp{{ number_format($jenis == 'dp' ? $order->pricing->dp_amount : $order->sisaTagihan(), 0, ',', '.') }}
                         </p>
@@ -310,7 +310,7 @@
 
                     <div class="kelompok-isian">
                         <p class="label">Metode</p>
-                        <div class="baris teks-kecil" style="gap: 16px;">
+                        <div class="baris teks-kecil celah-16">
                             <label><input type="radio" name="method" value="transfer" @checked(old('method', 'transfer') == 'transfer')> Transfer bank</label>
                             <label><input type="radio" name="method" value="qris" @checked(old('method') == 'qris')> QRIS</label>
                         </div>
@@ -320,7 +320,7 @@
                     <div class="kelompok-isian">
                         <label for="bukti_{{ $jenis }}" class="label">Bukti pembayaran <span class="teks-opsional">(opsional)</span></label>
                         <input type="file" id="bukti_{{ $jenis }}" name="bukti" accept=".jpg,.jpeg,.png,.pdf" class="input">
-                        <p class="teks-redup" style="margin-top: 4px; font-size: 12px;">JPG, PNG, atau PDF, maksimal 10 MB.</p>
+                        <p class="teks-redup atas-4 ukuran-12">JPG, PNG, atau PDF, maksimal 10 MB.</p>
                         @error('bukti') <p class="pesan-salah">{{ $message }}</p> @enderror
                     </div>
 
@@ -338,11 +338,11 @@
                 <form method="POST" action="{{ route('pembayaran.koreksi', $transaksi) }}" enctype="multipart/form-data" class="popup-isi">
                     @csrf
                     <p class="label-atas">Modul 3 · Pembayaran</p>
-                    <h2 style="font-size: 20px;">Perbaiki pencatatan {{ $transaksi->payment_type == 'dp' ? 'DP' : 'pelunasan' }}</h2>
-                    <p class="teks-kecil teks-redup" style="margin-top: 8px;">Transaksi lama tidak dihapus, hanya ditandai dibatalkan.</p>
+                    <h2 class="ukuran-20">Perbaiki pencatatan {{ $transaksi->payment_type == 'dp' ? 'DP' : 'pelunasan' }}</h2>
+                    <p class="teks-kecil teks-redup atas-8">Transaksi lama tidak dihapus, hanya ditandai dibatalkan.</p>
 
                     {{-- pilih "Batalkan" menyembunyikan isian nominal di bawah --}}
-                    <div class="baris teks-kecil jarak-atas" style="gap: 16px;">
+                    <div class="baris teks-kecil jarak-atas celah-16">
                         <label><input type="radio" name="aksi" value="koreksi" checked onchange="tampilKalauDipilih(this, 'koreksi', 'isian-koreksi-{{ $transaksi->id }}')"> Koreksi nominal</label>
                         @if ($transaksi->payment_type != 'dp')
                             <label><input type="radio" name="aksi" value="batal" onchange="tampilKalauDipilih(this, 'koreksi', 'isian-koreksi-{{ $transaksi->id }}')"> Batalkan</label>
@@ -367,7 +367,7 @@
 
                         <div class="kelompok-isian">
                             <p class="label">Metode</p>
-                            <div class="baris teks-kecil" style="gap: 16px;">
+                            <div class="baris teks-kecil celah-16">
                                 <label><input type="radio" name="method" value="transfer" @checked($transaksi->method == 'transfer')> Transfer bank</label>
                                 <label><input type="radio" name="method" value="qris" @checked($transaksi->method == 'qris')> QRIS</label>
                             </div>
@@ -396,9 +396,9 @@
             @csrf
             <input type="hidden" name="jenis_tutup" value="{{ $jenis }}">
             <p class="label-atas teks-merah">{{ $jenis == 'batal' ? 'Batalkan' : 'Tolak' }} pesanan</p>
-            <h2 style="font-size: 20px;">{{ $order->order_code }} · {{ $order->title }}</h2>
+            <h2 class="ukuran-20">{{ $order->order_code }} · {{ $order->title }}</h2>
 
-            <p class="kotak-pesan latar-kuning-muda teks-kecil jarak-atas" style="color: var(--tinta);">
+            <p class="kotak-pesan latar-kuning-muda teks-kecil jarak-atas warna-tinta">
                 @if ($jenis == 'batal')
                     Pesanan yang dibatalkan tidak dapat diaktifkan lagi. Gunakan ini kalau customer sendiri yang meminta berhenti.
                 @else
@@ -407,16 +407,16 @@
             </p>
 
             @if ($jenis == 'tolak')
-                <div class="kotak-isi" style="margin-bottom: 16px;">
+                <div class="kotak-isi bawah-16">
                     <div class="tebal">Kapasitas minggu tenggat</div>
-                    <div class="angka-ringkasan" style="margin-top: 0; font-size: 24px;">{{ $kapasitas['terisi'] }}<span style="font-size: 14px;">/{{ $kapasitas['kapasitas'] }}</span></div>
-                    <div class="teks-redup" style="font-size: 12px;">Minggu {{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M Y') }}</div>
+                    <div class="angka-ringkasan atas-0 ukuran-24">{{ $kapasitas['terisi'] }}<span class="ukuran-14">/{{ $kapasitas['kapasitas'] }}</span></div>
+                    <div class="teks-redup ukuran-12">Minggu {{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M Y') }}</div>
                 </div>
             @endif
 
             <p class="label">Alasan</p>
             @foreach ($daftarAlasan as $alasan)
-                <label class="pilihan-radio baris" style="gap: 12px;">
+                <label class="pilihan-radio baris celah-12">
                     <input type="radio" name="reason_id" value="{{ $alasan->id }}" @checked(old('reason_id') == $alasan->id)> {{ $alasan->label }}
                 </label>
             @endforeach

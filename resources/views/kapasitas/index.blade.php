@@ -13,16 +13,16 @@
     <div>
         <p class="label-atas">Layanan dan Proyek</p>
         <h1 class="judul-halaman">Kapasitas layanan per minggu.</h1>
-        <p class="sub-judul" style="max-width: 672px;">Batas jumlah pesanan aktif yang dapat dikerjakan dalam satu minggu (Senin sampai Minggu). Angka ini dipakai di daftar pesanan, di website, dan saat memutuskan menolak pesanan.</p>
+        <p class="sub-judul maks-672">Batas jumlah pesanan aktif yang dapat dikerjakan dalam satu minggu (Senin sampai Minggu). Angka ini dipakai di daftar pesanan, di website, dan saat memutuskan menolak pesanan.</p>
     </div>
 </div>
 
-<div class="grid-2" style="gap: 20px; align-items: start;">
+<div class="grid-2 celah-20 rata-atas">
     <form method="POST" action="{{ route('kapasitas.simpan') }}" class="kartu kartu-angka">
         @csrf
-        <h2 style="font-size: 18px; margin-bottom: 12px;">Atur kapasitas</h2>
+        <h2 class="ukuran-18 bawah-12">Atur kapasitas</h2>
 
-        <div class="grid-2" style="gap: 16px; align-items: start;">
+        <div class="grid-2 celah-16 rata-atas">
             <div class="kelompok-isian">
                 <label for="capacity_per_week" class="label">Pesanan aktif per minggu</label>
                 <input type="number" id="capacity_per_week" name="capacity_per_week" min="1" value="{{ old('capacity_per_week', $sekarang?->capacity_per_week) }}" class="input @error('capacity_per_week') salah @enderror">
@@ -50,11 +50,11 @@
     </form>
 
     <section class="kartu kartu-angka">
-        <h2 style="font-size: 18px;">Minggu ini</h2>
+        <h2 class="ukuran-18">Minggu ini</h2>
         <p class="teks-kecil teks-redup">{{ $mingguIni['awal_minggu']->translatedFormat('d M') }}–{{ $mingguIni['akhir_minggu']->translatedFormat('d M Y') }}</p>
-        <div class="angka-ringkasan" style="font-size: 48px;">{{ $mingguIni['terisi'] }}<span style="font-size: 18px;">/{{ $mingguIni['kapasitas'] }}</span></div>
+        <div class="angka-ringkasan ukuran-48">{{ $mingguIni['terisi'] }}<span class="ukuran-18">/{{ $mingguIni['kapasitas'] }}</span></div>
         <span class="lencana {{ $warna[$mingguIni['status']] }}">{{ $teks[$mingguIni['status']] }}, sisa {{ $mingguIni['sisa'] }} slot</span>
-        <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas" style="margin-bottom: 0;">
+        <p class="kotak-pesan latar-lime-muda teks-kecil jarak-atas bawah-0">
             <span><b>Cara menghitung terisi.</b> Pesanan dengan tenggat di minggu itu. Pesanan Ditolak dan Dibatalkan tidak dihitung.</span>
         </p>
     </section>

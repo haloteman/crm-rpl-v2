@@ -14,27 +14,27 @@
 </div>
 
 {{-- kapasitas minggu ini --}}
-<section class="kartu kartu-angka baris" style="gap: 16px; flex-wrap: wrap;">
-    <div style="flex: 1;">
+<section class="kartu kartu-angka baris celah-16 boleh-turun">
+    <div class="isi-sisa">
         <div class="tebal">Layanan terisi dan sisa kapasitas minggu ini</div>
         <div class="teks-kecil teks-redup">{{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M Y') }}</div>
     </div>
-    <div class="angka-ringkasan" style="margin-top: 0; font-size: 36px;">{{ $kapasitas['terisi'] }}<span style="font-size: 16px;">/{{ $kapasitas['kapasitas'] }}</span></div>
+    <div class="angka-ringkasan atas-0 ukuran-36">{{ $kapasitas['terisi'] }}<span class="ukuran-16">/{{ $kapasitas['kapasitas'] }}</span></div>
     <div>
         <span class="lencana {{ ['available' => 'lencana-hijau', 'almost_full' => 'lencana-kuning', 'full' => 'lencana-merah'][$kapasitas['status']] }}">
             {{ ['available' => 'Tersedia', 'almost_full' => 'Hampir penuh', 'full' => 'Penuh'][$kapasitas['status']] }}, sisa {{ $kapasitas['sisa'] }} slot
         </span>
         @role('Owner')
-            <div><a href="{{ route('kapasitas.index') }}" class="tombol tombol-kecil" style="margin-top: 8px;">Atur kapasitas</a></div>
+            <div><a href="{{ route('kapasitas.index') }}" class="tombol tombol-kecil atas-8">Atur kapasitas</a></div>
         @endrole
     </div>
 </section>
 
-<form method="GET" action="{{ route('pesanan-masuk.index') }}" class="baris jarak-atas-besar" style="flex-wrap: wrap;">
+<form method="GET" action="{{ route('pesanan-masuk.index') }}" class="baris jarak-atas-besar boleh-turun">
     @if (request('status'))
         <input type="hidden" name="status" value="{{ request('status') }}">
     @endif
-    <div class="isian-cari" style="flex: 0 1 384px;">
+    <div class="isian-cari isian-cari-pendek">
         <x-icon name="search" class="ikon ikon-sedang" />
         <input type="search" name="cari" value="{{ request('cari') }}" placeholder="Cari kode, customer, atau judul" class="input">
     </div>
@@ -71,7 +71,7 @@
                         <td class="kode">
                             {{ $order->order_code }}
                             @if ($order->created_via == 'admin')
-                                <div><span class="lencana lencana-abu" style="margin-top: 4px; font-family: var(--font-biasa);">Dibuat Admin</span></div>
+                                <div><span class="lencana lencana-abu atas-4 huruf-biasa">Dibuat Admin</span></div>
                             @endif
                         </td>
                         <td>
@@ -89,7 +89,7 @@
                         <td>
                             <span class="lencana lencana-abu">{{ ['unpaid' => 'Belum dibayar', 'dp_received' => 'DP diterima', 'paid' => 'Lunas'][$order->payment_status] }}</span>
                             @can('price.set')
-                                <div class="teks-kecil teks-redup" style="margin-top: 4px;">
+                                <div class="teks-kecil teks-redup atas-4">
                                     {{ $order->pricing ? 'Sisa Rp'.number_format($order->sisaTagihan(), 0, ',', '.') : 'Belum ditetapkan' }}
                                 </div>
                             @endcan

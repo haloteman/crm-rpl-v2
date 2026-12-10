@@ -16,7 +16,7 @@
             <x-icon name="search" class="ikon ikon-sedang" />
             <input type="search" name="cari" value="{{ request('cari') }}" placeholder="Cari nama, email, nomor HP, atau instansi" class="input">
         </div>
-        <select name="status" class="input" style="width: 200px;">
+        <select name="status" class="input lebar-200">
             <option value="">Semua Status</option>
             <option value="lead" @selected(request('status') === 'lead')>Lead</option>
             <option value="new_customer" @selected(request('status') === 'new_customer')>New Customer</option>

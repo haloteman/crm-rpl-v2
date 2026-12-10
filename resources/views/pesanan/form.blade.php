@@ -27,7 +27,7 @@
         <input type="hidden" name="reorder_from_id" value="{{ $pesananAsal->id }}">
     @endif
 
-    <div class="kotak-abu grid-2" style="gap: 16px; margin-bottom: 20px; font-size: 14px;">
+    <div class="kotak-abu grid-2 celah-16 bawah-20 ukuran-14">
         <div>
             <div class="teks-kecil teks-redup">Nama</div>
             <div class="tebal">{{ $user->name }}</div>
@@ -88,13 +88,13 @@
         const daftarMinggu = @json($daftarMinggu);
     </script>
 
-    <div class="grid-2" style="gap: 16px; align-items: start;">
+    <div class="grid-2 celah-16 rata-atas">
         <div class="kelompok-isian">
             <label for="expected_deadline" class="label">Tenggat yang Diharapkan</label>
             <input id="expected_deadline" name="expected_deadline" type="date" value="{{ old('expected_deadline') }}"
                    oninput="cekKapasitas(this, daftarMinggu)" class="input @error('expected_deadline') salah @enderror">
             @error('expected_deadline') <p class="pesan-salah">{{ $message }}</p> @enderror
-            <p id="peringatan-kapasitas" class="kotak-pesan latar-kuning-muda teks-kecil sembunyi" style="margin: 8px 0 0; color: var(--tinta);">
+            <p id="peringatan-kapasitas" class="kotak-pesan latar-kuning-muda teks-kecil sembunyi atas-8 bawah-0 warna-tinta">
                 <span>Minggu <span id="minggu-label"></span> <b id="minggu-status"></b>. Pesanan tetap bisa diajukan, tapi bisa saja ditolak. Pertimbangkan tenggat yang lebih longgar.</span>
             </p>
         </div>
@@ -104,7 +104,7 @@
             @error('budget_estimate')
                 <p class="pesan-salah">{{ $message }}</p>
             @else
-                <p class="teks-kecil teks-redup" style="margin-top: 4px;">Bukan harga final.</p>
+                <p class="teks-kecil teks-redup atas-4">Bukan harga final.</p>
             @enderror
         </div>
     </div>

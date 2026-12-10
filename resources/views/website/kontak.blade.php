@@ -2,16 +2,16 @@
 @section('title', 'Kontak')
 
 @section('content')
-<section class="wadah" style="padding-top: 64px;">
-    <h1 class="hero-judul" style="margin-top: 0; font-size: 48px;">Ada yang ingin <span class="sorot">ditanyakan?</span></h1>
+<section class="wadah dalam-atas-64">
+    <h1 class="hero-judul atas-0 ukuran-48">Ada yang ingin <span class="sorot">ditanyakan?</span></h1>
     <p class="jarak-atas teks-redup">Hubungi kami lewat WhatsApp tanpa perlu membuat akun.</p>
 
-    <div class="grid-2 jarak-atas-besar" style="gap: 20px; align-items: stretch;">
+    <div class="grid-2 jarak-atas-besar celah-20 rata-penuh">
         <div>
             <div class="kartu kartu-isi kartu-lime">
-                <p class="label-atas" style="color: var(--tinta);">WhatsApp Admin</p>
-                <div class="angka-besar" style="color: var(--tinta); font-size: 24px; margin-top: 8px;">+{{ $waAdmin }}</div>
-                <p class="teks-kecil" style="margin-top: 8px;">Pertanyaan umum dijawab Admin. Setelah Anda mengajukan pesanan, konsultasi dilanjutkan dengan Owner.</p>
+                <p class="label-atas warna-tinta">WhatsApp Admin</p>
+                <div class="angka-besar warna-tinta ukuran-24 atas-8">+{{ $waAdmin }}</div>
+                <p class="teks-kecil atas-8">Pertanyaan umum dijawab Admin. Setelah Anda mengajukan pesanan, konsultasi dilanjutkan dengan Owner.</p>
                 <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="tombol tombol-gelap jarak-atas">Chat via WhatsApp</a>
             </div>
             <dl class="kartu daftar-info jarak-atas-besar">

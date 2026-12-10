@@ -1,5 +1,5 @@
 <section class="kartu kartu-angka">
-    <h2 style="font-size: 18px;">Riwayat status</h2>
+    <h2 class="ukuran-18">Riwayat status</h2>
     <ol class="garis-waktu">
         @foreach ($order->statusHistories->sortBy('changed_at') as $riwayat)
             <li>

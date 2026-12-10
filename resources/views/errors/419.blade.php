@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="teks-tengah">
-    <div class="ikon-error" style="background: var(--lime-muda); color: var(--ungu);">
+    <div class="ikon-error warna-ungu isi-lime-muda">
         <x-icon name="arrow-path" class="ikon ikon-besar" />
     </div>
     <p class="label-atas jarak-atas-besar">Keamanan Akun</p>
@@ -20,7 +20,7 @@
 @endsection
 
 @section('luar-kartu')
-    <span class="baris" style="justify-content: center; gap: 8px;">
+    <span class="baris rata-tengah celah-8">
         <x-icon name="question-circle" class="ikon ikon-kecil" /> Butuh bantuan? Hubungi administrator perusahaan.
     </span>
 @endsection

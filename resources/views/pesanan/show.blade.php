@@ -20,37 +20,37 @@
 </div>
 
 @if ($order->closure)
-    <section class="kartu kartu-angka latar-merah-muda" style="margin-bottom: 20px; color: var(--tinta);">
-        <h2 style="font-size: 18px;">Pesanan {{ strtolower($order->status->customer_label) }}</h2>
-        <p class="teks-kecil" style="margin-top: 4px;"><b>{{ $order->closure->reason->label }}.</b> {{ $order->closure->reason_note }}</p>
+    <section class="kartu kartu-angka latar-merah-muda bawah-20 warna-tinta">
+        <h2 class="ukuran-18">Pesanan {{ strtolower($order->status->customer_label) }}</h2>
+        <p class="teks-kecil atas-4"><b>{{ $order->closure->reason->label }}.</b> {{ $order->closure->reason_note }}</p>
     </section>
 @endif
 
 <div class="grid-detail">
     <section class="kartu kartu-angka">
-        <h2 style="font-size: 18px;">Kebutuhan</h2>
-        <dl class="daftar-detail" style="font-size: 14px;">
+        <h2 class="ukuran-18">Kebutuhan</h2>
+        <dl class="daftar-detail ukuran-14">
             <dt>Layanan</dt><dd>{{ $order->service->name }}</dd>
             <dt>Tenggat diharapkan</dt><dd>{{ $order->expected_deadline->translatedFormat('d M Y') }}</dd>
             <dt>Perkiraan anggaran</dt>
             <dd>{{ $order->budget_estimate ? 'Rp'.number_format($order->budget_estimate, 0, ',', '.').' (perkiraan, bukan harga final)' : '—' }}</dd>
         </dl>
-        <p class="teks-kecil jarak-atas" style="white-space: pre-line;">{{ $order->description }}</p>
+        <p class="teks-kecil jarak-atas jaga-baris">{{ $order->description }}</p>
         @include('pesanan.referensi')
     </section>
 
     <div class="tumpuk">
         @if (! $order->status->is_final)
             <section class="kartu kartu-angka">
-                <h2 style="font-size: 18px;">Konsultasi</h2>
-                <p class="teks-kecil teks-redup" style="margin-top: 4px;">Bahas kebutuhan dan harga dengan Owner lewat WhatsApp.</p>
+                <h2 class="ukuran-18">Konsultasi</h2>
+                <p class="teks-kecil teks-redup atas-4">Bahas kebutuhan dan harga dengan Owner lewat WhatsApp.</p>
                 <a href="{{ \App\Services\WaLinkBuilder::buildOwnerConsultation($order) }}" target="_blank" rel="noopener" class="tombol tombol-utama tombol-penuh jarak-atas">Lanjut Konsultasi via WhatsApp</a>
             </section>
         @endif
 
         @if ($order->pricing)
             <section class="kartu kartu-angka">
-                <h2 style="font-size: 18px;">Tagihan</h2>
+                <h2 class="ukuran-18">Tagihan</h2>
                 <dl class="daftar-detail daftar-detail-rapat">
                     <dt>Harga akhir</dt><dd class="tebal">Rp{{ number_format($order->pricing->final_price, 0, ',', '.') }}</dd>
                     <dt>DP</dt><dd class="tebal">Rp{{ number_format($order->pricing->dp_amount, 0, ',', '.') }}</dd>
@@ -58,7 +58,7 @@
                     <dt>Sisa tagihan</dt><dd class="tebal">Rp{{ number_format($order->sisaTagihan(), 0, ',', '.') }}</dd>
                 </dl>
                 @if ($order->status->code == 'menunggu_dp')
-                    <p class="kotak-pesan latar-kuning-muda teks-kecil jarak-atas" style="color: var(--tinta); margin-bottom: 0;">Bayar DP lewat transfer atau QRIS sesuai arahan Owner di WhatsApp. Pengerjaan dimulai setelah DP dicatat.</p>
+                    <p class="kotak-pesan latar-kuning-muda teks-kecil jarak-atas warna-tinta bawah-0">Bayar DP lewat transfer atau QRIS sesuai arahan Owner di WhatsApp. Pengerjaan dimulai setelah DP dicatat.</p>
                 @endif
                 @if ($order->payments->isNotEmpty())
                     <ul class="daftar-bayar">
@@ -75,9 +75,9 @@
 
         @if ($order->project)
             <section class="kartu kartu-angka">
-                <h2 style="font-size: 18px;">Proyek</h2>
-                <p class="teks-kecil teks-redup" style="margin-top: 4px;">Pantau progres pengerjaan dan ngobrol dengan desainer.</p>
-                <div class="baris jarak-atas" style="flex-wrap: wrap; gap: 8px;">
+                <h2 class="ukuran-18">Proyek</h2>
+                <p class="teks-kecil teks-redup atas-4">Pantau progres pengerjaan dan ngobrol dengan desainer.</p>
+                <div class="baris jarak-atas boleh-turun celah-8">
                     <a href="{{ route('pesanan.tracking', $order) }}" class="tombol tombol-utama">Tracking Proyek</a>
                     @if ($order->project->chat)
                         <a href="{{ route('chat.show', $order->project->chat) }}" class="tombol">Chat Desainer</a>
@@ -87,16 +87,16 @@
 
             @if ($order->status->code == 'selesai')
                 <section class="kartu kartu-angka">
-                    <h2 style="font-size: 18px;">Rating dan ulasan</h2>
+                    <h2 class="ukuran-18">Rating dan ulasan</h2>
                     @if ($order->project->rating)
                         <div class="bintang">
                             @for ($bintang = 1; $bintang <= 5; $bintang++)
                                 <span class="{{ $bintang <= $order->project->rating->rating ? 'nyala' : '' }}">★</span>
                             @endfor
                         </div>
-                        <p class="teks-kecil" style="margin-top: 4px;">{{ $order->project->rating->review }}</p>
+                        <p class="teks-kecil atas-4">{{ $order->project->rating->review }}</p>
                     @else
-                        <form method="POST" action="{{ route('pesanan.rating', $order) }}" style="margin-top: 8px;">
+                        <form class="atas-8" method="POST" action="{{ route('pesanan.rating', $order) }}">
                             @csrf
                             {{-- klik bintang: bintang sampai yang diklik jadi kuning --}}
                             <div class="bintang pilih-bintang">

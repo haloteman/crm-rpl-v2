@@ -22,21 +22,21 @@
         <span class="pil">PT Media Creative · Jasa Desain dan Media Kreatif</span>
         <h1 class="hero-judul">Mitra desain dan media kreatif untuk <span class="sorot">usaha, komunitas</span>, dan instansi.</h1>
         <p class="hero-teks">Kami mengerjakan desain logo, kaos, editing video, foto, poster, flyer, dan banner oleh desainer sesuai keahliannya. Harga disepakati setelah konsultasi lewat WhatsApp.</p>
-        <div class="baris jarak-atas-besar" style="flex-wrap: wrap;">
+        <div class="baris jarak-atas-besar boleh-turun">
             <a href="{{ route('website.layanan') }}" class="tombol tombol-gelap">Lihat Layanan →</a>
             <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="tombol">Tanya via WhatsApp</a>
         </div>
-        <div class="baris jarak-atas-besar" style="flex-wrap: wrap;">
+        <div class="baris jarak-atas-besar boleh-turun">
             @if ($jumlahUlasan > 0)
-                <span class="pil pil-besar"><span style="color: var(--kuning);">★</span> {{ number_format($ratingRataRata, 1, ',', '.') }} dari {{ $jumlahUlasan }} ulasan</span>
+                <span class="pil pil-besar"><span class="warna-kuning">★</span> {{ number_format($ratingRataRata, 1, ',', '.') }} dari {{ $jumlahUlasan }} ulasan</span>
             @endif
 
             @if ($kapasitas['status'] == 'full')
-                <span class="pil pil-besar" style="background: var(--merah);">Slot minggu ini penuh, pilih tenggat minggu depan</span>
+                <span class="pil pil-besar isi-merah">Slot minggu ini penuh, pilih tenggat minggu depan</span>
             @elseif ($kapasitas['status'] == 'almost_full')
-                <span class="pil pil-besar" style="background: var(--kuning);">Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini</span>
+                <span class="pil pil-besar isi-kuning">Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini</span>
             @else
-                <span class="pil pil-besar" style="background: var(--lime);">Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini</span>
+                <span class="pil pil-besar isi-lime">Sisa {{ $kapasitas['sisa'] }} slot pengerjaan minggu ini</span>
             @endif
         </div>
     </div>
@@ -82,19 +82,19 @@
             @include('website.kartu-layanan')
         @endforeach
     </div>
-    <a href="{{ route('website.layanan') }}" class="tautan teks-kecil" style="display: inline-block; margin-top: 24px;">Lihat semua layanan →</a>
+    <a href="{{ route('website.layanan') }}" class="tautan teks-kecil blok-sebaris atas-24">Lihat semua layanan →</a>
 </section>
 
 <section class="bagian-gelap">
     <div class="wadah bagian">
-        <p class="label-atas" style="color: var(--lime);">Cara Kerja</p>
-        <h2 class="judul-bagian" style="max-width: 576px;">Empat langkah dari ide sampai hasil akhir.</h2>
+        <p class="label-atas warna-lime">Cara Kerja</p>
+        <h2 class="judul-bagian maks-576">Empat langkah dari ide sampai hasil akhir.</h2>
         <ol class="grid-4 jarak-atas-besar">
             @foreach ($langkah as $nomor => [$judul, $isi])
                 <li>
-                    <span class="bulatan bulatan-lime" style="width: 36px; height: 36px; color: var(--tinta);">{{ $nomor + 1 }}</span>
+                    <span class="bulatan bulatan-lime bulatan-36 warna-tinta">{{ $nomor + 1 }}</span>
                     <div class="tebal jarak-atas">{{ $judul }}</div>
-                    <p class="teks-kecil" style="opacity: 0.7;">{{ $isi }}</p>
+                    <p class="teks-kecil pudar">{{ $isi }}</p>
                 </li>
             @endforeach
         </ol>

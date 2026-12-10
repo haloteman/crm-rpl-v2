@@ -26,7 +26,7 @@
                 <span class="titik-notifikasi"></span>
                 <span>
                     <span class="kode">{{ $item->data['order_code'] }}</span>
-                    <span class="tebal" style="display: block;">{{ $item->data['judul'] }}: {{ $item->data['status'] }}</span>
+                    <span class="tebal blok">{{ $item->data['judul'] }}: {{ $item->data['status'] }}</span>
                     <span class="teks-kecil teks-redup">{{ $item->created_at->diffForHumans() }}</span>
                 </span>
             </button>
