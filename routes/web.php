@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\HargaController;
 use App\Http\Controllers\KapasitasController;
 use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\KirimPromoController;
 use App\Http\Controllers\KonsultasiController;
 use App\Http\Controllers\LampiranController;
 use App\Http\Controllers\LupaPasswordController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\ReferensiController;
 use App\Http\Controllers\RekapBagiHasilController;
 use App\Http\Controllers\SegmentasiController;
 use App\Http\Controllers\SkemaBagiHasilController;
+use App\Http\Controllers\TemplatePromoController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebsiteController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +39,7 @@ Route::get('/layanan', [WebsiteController::class, 'layanan'])->name('website.lay
 Route::get('/layanan/{slug}', [WebsiteController::class, 'detailLayanan'])->name('website.layanan.show');
 Route::get('/tentang-kami', [WebsiteController::class, 'tentangKami'])->name('website.tentang-kami');
 Route::get('/kontak', [WebsiteController::class, 'kontak'])->name('website.kontak');
+Route::get('/poster-promo/{template}', [TemplatePromoController::class, 'poster'])->name('promo.poster');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -111,6 +114,11 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
 
     Route::middleware('permission:marketing.view')->group(function () {
         Route::get('/marketing/segmentasi', [SegmentasiController::class, 'index'])->name('segmentasi.index');
+        Route::get('/marketing/template-promo', [TemplatePromoController::class, 'index'])->middleware('permission:marketing.send')->name('template-promo.index');
+        Route::get('/marketing/template-promo/buat', [TemplatePromoController::class, 'create'])->middleware('permission:marketing.send')->name('template-promo.create');
+        Route::post('/marketing/template-promo', [TemplatePromoController::class, 'store'])->middleware('permission:marketing.send')->name('template-promo.store');
+        Route::get('/marketing/kirim-promo', [KirimPromoController::class, 'index'])->middleware('permission:marketing.send')->name('kirim-promo.index');
+        Route::post('/marketing/kirim-promo', [KirimPromoController::class, 'kirim'])->middleware('permission:marketing.send')->name('kirim-promo.kirim');
     });
 
     Route::middleware('role:Owner')->group(function () {
