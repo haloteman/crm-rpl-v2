@@ -27,6 +27,16 @@ class CustomerRfmScore extends Model
         self::HIBERNATING => 'Hibernating',
     ];
 
+    // simbol supaya segmen tetap bisa dibedakan tanpa melihat warna
+    const SIMBOL = [
+        self::CHAMPIONS => '★',
+        self::CANT_LOSE => '⚠',
+        self::AT_RISK => '!',
+        self::LOYAL => '♥',
+        self::POTENTIAL => '↗',
+        self::HIBERNATING => '☾',
+    ];
+
     protected $primaryKey = 'customer_id';
 
     public $incrementing = false;
@@ -62,5 +72,20 @@ class CustomerRfmScore extends Model
     public function namaSegmen()
     {
         return self::SEGMEN[$this->segment];
+    }
+
+    public function simbolSegmen()
+    {
+        return self::SIMBOL[$this->segment];
+    }
+
+    // Admin hanya melihat kategori, bukan nominal belanja
+    public function kategoriBelanja()
+    {
+        if ($this->m_score >= 4) {
+            return 'Tinggi';
+        }
+
+        return $this->m_score == 3 ? 'Sedang' : 'Rendah';
     }
 }
