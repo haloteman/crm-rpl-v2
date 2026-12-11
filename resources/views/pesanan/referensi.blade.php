@@ -1,15 +1,16 @@
-<h3 class="mt-5 text-sm font-semibold">Referensi dari customer</h3>
-<ul class="mt-2 space-y-2 text-sm">
-    @forelse ($order->references as $referensi)
-        <li class="rounded-lg border px-3 py-2">
-            @if ($referensi->reference_type === 'file')
-                <a href="{{ route('referensi.unduh', $referensi) }}" class="font-medium text-brand-dark hover:underline">{{ $referensi->original_name }}</a>
-                <span class="text-xs text-slate-500">· {{ number_format($referensi->file_size / 1048576, 1, ',', '.') }} MB</span>
-            @else
-                Tautan: <a href="{{ $referensi->url_or_path }}" target="_blank" rel="noopener" class="font-medium text-brand-dark hover:underline">{{ $referensi->url_or_path }}</a>
-            @endif
-        </li>
+{{-- daftar referensi pesanan (file dan tautan). Pakai: @include('pesanan.referensi', ['order' => $order]) --}}
+<div class="flex flex-wrap gap-2">
+    @forelse ($order->references as $ref)
+        @if ($ref->reference_type === 'file')
+            <a href="{{ route('referensi.unduh', $ref) }}" class="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold hover:bg-lime">
+                <x-icon name="document" class="size-4" /> {{ $ref->original_name }} <span class="tag">File</span>
+            </a>
+        @else
+            <a href="{{ $ref->url_or_path }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold hover:bg-lime">
+                <x-icon name="link" class="size-4" /> {{ \Illuminate\Support\Str::limit(preg_replace('#^https?://#', '', $ref->url_or_path), 32) }} <span class="tag">Tautan</span>
+            </a>
+        @endif
     @empty
-        <li class="text-slate-500">Tidak ada referensi.</li>
+        <span class="text-sm text-slate-500">Tidak ada referensi.</span>
     @endforelse
-</ul>
+</div>

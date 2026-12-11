@@ -1,89 +1,88 @@
 @extends('layouts.app')
-@section('title', 'Semua Proyek')
-@section('heading', 'Semua Proyek')
+@section('title', 'Pemantauan Proyek')
+@section('heading', 'Pemantauan Proyek')
 
 @section('content')
-<p class="eyebrow">Semua Proyek</p>
-<h1 class="page-title">Progres seluruh proyek.</h1>
-<p class="page-sub max-w-2xl">Pantau status, progres, dan tenggat seluruh proyek. Penanda kuning berarti mendekati tenggat, koral berarti terlambat.</p>
+@php
+    $isOwner = auth()->user()->hasRole('Owner');
+    $urlFilter = fn ($tambah) => route('pemantauan.index', array_filter(array_merge(request()->only('status', 'desainer'), $tambah), fn ($v) => $v !== null && $v !== ''));
+@endphp
+<p class="eyebrow">{{ $isOwner ? 'Pemantauan Proyek' : 'Semua Proyek' }}</p>
+<h1 class="page-title mt-1">{{ $isOwner ? 'Pantau jalannya pekerjaan.' : 'Progres seluruh proyek.' }}</h1>
+<p class="page-sub max-w-xl">Pantau status, progres, dan tenggat seluruh proyek. Penanda kuning berarti mendekati tenggat, koral berarti terlambat.</p>
 
-<div class="mt-5 flex flex-wrap items-center gap-2 text-xs">
-    <span class="w-16 text-sm font-bold">Status</span>
-    <a href="{{ route('pemantauan.index', ['desainer' => request('desainer')]) }}"
-       class="rounded-full border-2 border-ink px-3 py-1.5 font-bold {{ request('status') ? 'bg-white' : 'bg-ink text-white' }}">Semua</a>
-    @foreach ($semuaStatus as $status)
-        <a href="{{ route('pemantauan.index', ['status' => $status->code, 'desainer' => request('desainer')]) }}"
-           class="rounded-full border-2 border-ink px-3 py-1.5 font-bold {{ request('status') === $status->code ? 'bg-ink text-white' : 'bg-white' }}">{{ $status->label }}</a>
-    @endforeach
-</div>
-<div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
-    <span class="w-16 text-sm font-bold">Desainer</span>
-    <a href="{{ route('pemantauan.index', ['status' => request('status')]) }}"
-       class="rounded-full border-2 border-ink px-3 py-1.5 font-bold {{ request('desainer') ? 'bg-white' : 'bg-ink text-white' }}">Semua</a>
-    @foreach ($desainer as $orang)
-        <a href="{{ route('pemantauan.index', ['status' => request('status'), 'desainer' => $orang->id]) }}"
-           class="rounded-full border-2 border-ink px-3 py-1.5 font-bold {{ request('desainer') == $orang->id ? 'bg-ink text-white' : 'bg-white' }}">{{ $orang->name }}</a>
-    @endforeach
+@if ($isOwner)
+    <div class="mt-5 flex items-start gap-3 rounded-xl border-2 border-ink bg-sky-100 px-4 py-3 text-sm">
+        <x-icon name="info" class="mt-0.5 size-5 shrink-0" />
+        <p><strong>Mode lihat:</strong> Owner tidak mengubah proyek. Penugasan dan pemindahan dilakukan Kepala Staf Desainer.</p>
+    </div>
+@endif
+
+<div class="mt-5 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="w-20 text-xs font-bold">Status</span>
+        <a href="{{ $urlFilter(['status' => null]) }}" class="chip {{ request('status') ? '' : 'chip-active' }}">Semua</a>
+        @foreach ($semuaStatus as $s)
+            <a href="{{ $urlFilter(['status' => $s->code]) }}" class="chip {{ request('status') === $s->code ? 'chip-active' : '' }}">{{ $s->label }}</a>
+        @endforeach
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="w-20 text-xs font-bold">Desainer</span>
+        <a href="{{ $urlFilter(['desainer' => null]) }}" class="chip {{ request('desainer') ? '' : 'chip-active' }}">Semua</a>
+        @foreach ($desainer as $d)
+            <a href="{{ $urlFilter(['desainer' => $d->id]) }}" class="chip {{ (string) request('desainer') === (string) $d->id ? 'chip-active' : '' }}">{{ strtok($d->name, ' ') }}</a>
+        @endforeach
+    </div>
 </div>
 
-<section class="card mt-4 overflow-x-auto">
-    <table class="w-full min-w-[820px] text-left text-sm">
-        <thead class="bg-thead text-[11px] font-bold uppercase tracking-[0.1em]">
-            <tr>
-                <th class="px-5 py-3">Kode</th>
-                <th class="px-5 py-3">Layanan</th>
-                <th class="px-5 py-3">Desainer</th>
-                <th class="px-5 py-3">Status</th>
-                <th class="px-5 py-3">Progres</th>
-                <th class="px-5 py-3">Tenggat</th>
-                <th class="px-5 py-3">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($proyek as $item)
-                @php $sisa = $item->sisaHari(); $selesai = $item->status->code == 'selesai'; @endphp
-                <tr class="border-t">
-                    <td class="px-5 py-3 font-mono">{{ $item->order->order_code }}</td>
-                    <td class="px-5 py-3">
-                        <div class="font-bold">{{ $item->order->title }}</div>
-                        <div class="text-xs text-ink/60">{{ $item->order->service->name }}</div>
-                    </td>
-                    <td class="px-5 py-3">
-                        @if ($item->designer)
-                            <span class="font-bold">{{ $item->designer->name }}</span>
-                        @else
-                            <span class="badge badge-gray">Belum ditugaskan</span>
-                        @endif
-                    </td>
-                    <td class="px-5 py-3"><span class="badge badge-blue">{{ $item->status->label }}</span></td>
-                    <td class="px-5 py-3">
-                        <div class="flex items-center gap-2">
-                            <div class="h-2.5 w-24 rounded-full border-2 border-ink bg-white">
-                                <div class="h-full rounded-full {{ $sisa < 0 && ! $selesai ? 'bg-coral' : 'bg-violet' }}" style="width: {{ $item->progress_percentage }}%"></div>
-                            </div>
-                            <span class="font-bold">{{ $item->progress_percentage }}%</span>
-                        </div>
-                    </td>
-                    <td class="px-5 py-3">
-                        <div>{{ $item->deadline->translatedFormat('d M Y') }}</div>
-                        @if ($selesai)
-                            <div class="text-xs text-ink/60">Selesai</div>
-                        @elseif ($sisa < 0)
-                            <span class="badge badge-red">Terlambat {{ abs($sisa) }} hari</span>
-                        @elseif ($sisa <= 3)
-                            <span class="badge badge-amber">Mendekati tenggat, {{ $sisa }} hari lagi</span>
-                        @else
-                            <div class="text-xs text-ink/60">{{ $sisa }} hari lagi</div>
-                        @endif
-                    </td>
-                    <td class="px-5 py-3"><a href="{{ route('pemantauan.show', $item) }}" class="btn-outline py-1.5">Detail</a></td>
+<section class="card mt-5">
+    <div class="overflow-x-auto">
+        <table class="block w-full min-w-[860px] text-left text-sm md:table">
+            <thead class="table-head">
+                <tr>
+                    <th class="px-5 py-3 font-medium">Kode</th>
+                    <th class="px-5 py-3 font-medium">Layanan</th>
+                    <th class="px-5 py-3 font-medium">Desainer</th>
+                    <th class="px-5 py-3 font-medium">Status</th>
+                    <th class="px-5 py-3 font-medium">Progres</th>
+                    <th class="px-5 py-3 font-medium">Tenggat</th>
+                    <th class="px-5 py-3 font-medium">Diperbarui</th>
                 </tr>
-            @empty
-                <tr class="border-t"><td colspan="7" class="px-5 py-8 text-center text-ink/60">Tidak ada proyek yang cocok.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-    <div class="flex flex-col gap-3 border-t px-5 py-4 text-xs text-ink/60 sm:flex-row sm:items-center sm:justify-between">
+            </thead>
+            <tbody class="block md:table-row-group">
+                @forelse ($proyek as $p)
+                    @php $selesai = $p->status->code === 'selesai'; $terlambat = ! $selesai && $p->sisaHari() < 0; @endphp
+                    <tr class="block border-t px-4 py-3 hover:bg-thead md:table-row md:p-0">
+                        <td class="block font-mono font-semibold md:table-cell md:px-5 md:py-3">
+                            <a href="{{ route('pemantauan.show', $p) }}" class="underline-offset-4 hover:underline">{{ $p->order->order_code }}</a>
+                        </td>
+                        <td class="block py-1 md:table-cell md:px-5 md:py-3">
+                            <div class="flex items-center gap-3">
+                                <x-ikon-layanan :layanan="$p->order->service" class="size-9! [&>svg]:size-4.5!" />
+                                <div>
+                                    <div class="font-semibold">{{ $p->order->title }}</div>
+                                    <div class="text-xs text-slate-500">{{ $p->order->service->name }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="block py-1 md:table-cell md:px-5 md:py-3">
+                            @if ($p->designer) <span class="font-bold">{{ $p->designer->name }}</span>
+                            @else <span class="inline-block rounded-full border-[1.5px] border-dashed border-ink px-2.5 py-0.5 text-[11px] font-bold">Belum ditugaskan</span> @endif
+                        </td>
+                        <td class="block py-1 md:table-cell md:px-5 md:py-3"><x-status :code="$p->status->code" :label="$p->status->label" /></td>
+                        <td class="block py-1 md:table-cell md:w-48 md:px-5 md:py-3"><x-progress :value="$p->progress_percentage" :late="$terlambat" /></td>
+                        <td class="block py-1 md:table-cell md:px-5 md:py-3"><x-tenggat :project="$p" /></td>
+                        <td class="block py-1 text-slate-500 md:table-cell md:px-5 md:py-3">{{ $p->updated_at->isToday() ? 'Hari ini' : ($p->updated_at->isYesterday() ? 'Kemarin' : $p->updated_at->translatedFormat('d M')) }}</td>
+                    </tr>
+                @empty
+                    <tr class="block border-t md:table-row">
+                        <td colspan="7" class="block px-5 py-10 text-center text-slate-500 md:table-cell">Tidak ada proyek yang cocok dengan filter ini.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    <div class="flex flex-col gap-3 border-t px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <span>Menampilkan {{ $proyek->firstItem() ?? 0 }}–{{ $proyek->lastItem() ?? 0 }} dari {{ $proyek->total() }} proyek</span>
         <div>{{ $proyek->links() }}</div>
     </div>
