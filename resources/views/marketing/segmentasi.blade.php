@@ -11,6 +11,16 @@
 <h1 class="page-title mt-1">Segmentasi RFM.</h1>
 <p class="page-sub max-w-xl">Skor dihitung otomatis dari pesanan dengan DP diterima atau lunas. Pelanggan yang belum pernah bertransaksi tidak dihitung.</p>
 
+<div class="mt-4 flex flex-wrap items-center gap-3">
+    <p class="text-sm text-slate-500">Terakhir dihitung: <span class="font-semibold text-ink">{{ $terakhirDihitung ? \Illuminate\Support\Carbon::parse($terakhirDihitung)->translatedFormat('d M Y H:i') : '-' }}</span></p>
+    @can('marketing.send')
+        <form method="POST" action="{{ route('segmentasi.hitung-ulang') }}" x-data="{ proses: false }" @submit="proses = true">
+            @csrf
+            <button class="btn-dark py-1.5" :disabled="proses" x-text="proses ? 'Menghitung...' : 'Hitung Ulang'">Hitung Ulang</button>
+        </form>
+    @endcan
+</div>
+
 <div class="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
     @foreach ($segmen as $kode => $nama)
         <a href="{{ route('segmentasi.index', ['segmen' => $kode]) }}" class="card p-4 {{ request('segmen') == $kode ? 'bg-lime-tint' : '' }}">

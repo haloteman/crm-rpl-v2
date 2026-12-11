@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CustomerRfmScore;
+use App\Services\SegmentasiRfm;
 use Illuminate\Http\Request;
 
 class SegmentasiController extends Controller
@@ -20,6 +21,15 @@ class SegmentasiController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('marketing.segmentasi', compact('jumlahPerSegmen', 'pelanggan'));
+        $terakhirDihitung = CustomerRfmScore::max('calculated_at');
+
+        return view('marketing.segmentasi', compact('jumlahPerSegmen', 'pelanggan', 'terakhirDihitung'));
+    }
+
+    public function hitungUlang()
+    {
+        SegmentasiRfm::hitungSemua();
+
+        return back()->with('status', 'Hitung ulang selesai, '.CustomerRfmScore::count().' pelanggan dihitung');
     }
 }
