@@ -42,6 +42,14 @@
 @error('kirim') <p class="err mt-4">{{ $message }}</p> @enderror
 
 @if ($template)
+    <div class="card mt-5 grid gap-4 p-5 sm:grid-cols-[160px_1fr]">
+        <img src="{{ route('promo.poster', $template) }}" alt="Poster {{ $template->title }}" class="w-full rounded-lg border-2 border-ink">
+        <div>
+            <p class="label">Pratinjau pesan</p>
+            <p class="mt-1.5 whitespace-pre-line rounded-xl border-2 border-ink bg-lime-tint p-4 text-sm">{{ $template->pesanUntuk('[nama pelanggan]') }}</p>
+        </div>
+    </div>
+
     <div class="card mt-5 overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-5">
             <p class="font-bold">{{ $template->title }} untuk {{ $segmen[request('segmen')] ?? '-' }}</p>

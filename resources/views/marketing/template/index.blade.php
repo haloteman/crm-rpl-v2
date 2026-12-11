@@ -18,6 +18,17 @@
                 <p class="font-bold">{{ $template->title }}</p>
                 <p class="mt-1 line-clamp-3 whitespace-pre-line text-sm text-slate-500">{{ $template->body }}</p>
                 <p class="mt-3 text-xs text-slate-500">Dibuat {{ $template->creator->name }}, {{ $template->created_at->translatedFormat('d M Y') }}</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <a href="{{ route('template-promo.edit', $template) }}" class="btn-outline px-3 py-1.5 text-xs">Ubah</a>
+                    <form method="POST" action="{{ route('template-promo.duplikat', $template) }}">
+                        @csrf
+                        <button class="btn-outline px-3 py-1.5 text-xs">Duplikat</button>
+                    </form>
+                    <form method="POST" action="{{ route('template-promo.hapus', $template) }}" onsubmit="return confirm('Hapus template ini? Riwayat promo yang sudah dikirim tetap tersimpan.')">
+                        @csrf
+                        <button class="btn-outline px-3 py-1.5 text-xs text-lost">Hapus</button>
+                    </form>
+                </div>
             </div>
         </div>
     @empty

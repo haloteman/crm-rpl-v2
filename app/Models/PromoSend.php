@@ -30,7 +30,7 @@ class PromoSend extends Model
 
     public function template()
     {
-        return $this->belongsTo(PromoTemplate::class, 'template_id');
+        return $this->belongsTo(PromoTemplate::class, 'template_id')->withTrashed();
     }
 
     public function sender()

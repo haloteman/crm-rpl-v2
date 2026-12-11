@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PromoTemplate extends Model
 {
+    use SoftDeletes;
+
     // penanda yang diganti nama pelanggan saat promo dikirim
     const PENANDA_NAMA = '{nama}';
 

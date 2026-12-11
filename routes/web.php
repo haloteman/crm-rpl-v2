@@ -40,7 +40,7 @@ Route::get('/layanan', [WebsiteController::class, 'layanan'])->name('website.lay
 Route::get('/layanan/{slug}', [WebsiteController::class, 'detailLayanan'])->name('website.layanan.show');
 Route::get('/tentang-kami', [WebsiteController::class, 'tentangKami'])->name('website.tentang-kami');
 Route::get('/kontak', [WebsiteController::class, 'kontak'])->name('website.kontak');
-Route::get('/poster-promo/{template}', [TemplatePromoController::class, 'poster'])->name('promo.poster');
+Route::get('/poster-promo/{template}', [TemplatePromoController::class, 'poster'])->withTrashed()->name('promo.poster');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -120,6 +120,10 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::get('/marketing/template-promo', [TemplatePromoController::class, 'index'])->middleware('permission:marketing.send')->name('template-promo.index');
         Route::get('/marketing/template-promo/buat', [TemplatePromoController::class, 'create'])->middleware('permission:marketing.send')->name('template-promo.create');
         Route::post('/marketing/template-promo', [TemplatePromoController::class, 'store'])->middleware('permission:marketing.send')->name('template-promo.store');
+        Route::get('/marketing/template-promo/{template}/ubah', [TemplatePromoController::class, 'edit'])->middleware('permission:marketing.send')->name('template-promo.edit');
+        Route::post('/marketing/template-promo/{template}/ubah', [TemplatePromoController::class, 'update'])->middleware('permission:marketing.send')->name('template-promo.update');
+        Route::post('/marketing/template-promo/{template}/duplikat', [TemplatePromoController::class, 'duplikat'])->middleware('permission:marketing.send')->name('template-promo.duplikat');
+        Route::post('/marketing/template-promo/{template}/hapus', [TemplatePromoController::class, 'hapus'])->middleware('permission:marketing.send')->name('template-promo.hapus');
         Route::get('/marketing/kirim-promo', [KirimPromoController::class, 'index'])->middleware('permission:marketing.send')->name('kirim-promo.index');
         Route::post('/marketing/kirim-promo', [KirimPromoController::class, 'kirim'])->middleware('permission:marketing.send')->name('kirim-promo.kirim');
     });
