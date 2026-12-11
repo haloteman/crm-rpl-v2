@@ -23,6 +23,11 @@ class RfmSetting extends Model
         ];
     }
 
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     public static function aktif()
     {
         return static::first();

@@ -18,6 +18,7 @@ use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PendapatanController;
+use App\Http\Controllers\PengaturanRfmController;
 use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\PenutupanController;
 use App\Http\Controllers\PesananAtasNamaController;
@@ -123,6 +124,8 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
     });
 
     Route::middleware('role:Owner')->group(function () {
+        Route::get('/marketing/pengaturan-rfm', [PengaturanRfmController::class, 'edit'])->name('pengaturan-rfm.edit');
+        Route::post('/marketing/pengaturan-rfm', [PengaturanRfmController::class, 'simpan'])->name('pengaturan-rfm.simpan');
         Route::get('/kapasitas-mingguan', [KapasitasController::class, 'index'])->name('kapasitas.index');
         Route::post('/kapasitas-mingguan', [KapasitasController::class, 'simpan'])->name('kapasitas.simpan');
     });

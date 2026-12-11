@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\RfmSetting;
+use App\Services\SegmentasiRfm;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+
+class PengaturanRfmController extends Controller
+{
+    public function edit()
+    {
+        return view('marketing.pengaturan', ['pengaturan' => RfmSetting::aktif()]);
+    }
+
+    public function simpan(Request $request)
+    {
+        $request->validate([
+            'evaluation_months' => 'required|integer|min:1|max:60',
+            'recency_limits' => 'required|array|size:4',
+            'recency_limits.*' => 'required|integer|min:1',
+            'frequency_limits' => 'required|array|size:4',
+            'frequency_limits.*' => 'required|integer|min:1',
+            'monetary_limits' => 'required|array|size:4',
+            'monetary_limits.*' => 'required|integer|min:0',
+        ], [
+            'evaluation_months.required' => 'Periode evaluasi wajib diisi',
+            'evaluation_months.min' => 'Periode evaluasi minimal 1 bulan',
+            'evaluation_months.max' => 'Periode evaluasi maksimal 60 bulan',
+            '*.required' => 'Semua ambang batas wajib diisi',
+            '*.*.required' => 'Semua ambang batas wajib diisi',
+            '*.*.integer' => 'Ambang batas harus berupa angka bulat',
+            '*.*.min' => 'Ambang batas tidak boleh kurang dari :min',
+        ]);
+
+        $recency = array_map('intval', $request->recency_limits);
+        $frequency = array_map('intval', $request->frequency_limits);
+        $monetary = array_map('intval', $request->monetary_limits);
+
+        // urutan isian dari skor 5 ke skor 2: recency harus makin besar, frequency dan monetary makin kecil
+        $galat = [];
+        if (! $this->berurutan($recency, true)) {
+            $galat['recency_limits'] = 'Batas hari Recency harus makin besar dari skor 5 ke skor 2 dan tidak boleh sama';
+        }
+        if (! $this->berurutan($frequency, false)) {
+            $galat['frequency_limits'] = 'Batas jumlah pesanan Frequency harus makin kecil dari skor 5 ke skor 2 dan tidak boleh sama';
+        }
+        if (! $this->berurutan($monetary, false)) {
+            $galat['monetary_limits'] = 'Batas nilai belanja Monetary harus makin kecil dari skor 5 ke skor 2 dan tidak boleh sama';
+        }
+        if ($galat) {
+            throw ValidationException::withMessages($galat);
+        }
+
+        RfmSetting::aktif()->update([
+            'evaluation_months' => $request->evaluation_months,
+            'recency_limits' => $recency,
+            'frequency_limits' => $frequency,
+            'monetary_limits' => $monetary,
+            'updated_by' => auth()->id(),
+        ]);
+
+        SegmentasiRfm::hitungSemua();
+
+        return redirect()->route('pengaturan-rfm.edit')->with('status', 'Pengaturan RFM disimpan dan segmen seluruh pelanggan sudah dihitung ulang');
+    }
+
+    private function berurutan($angka, $naik)
+    {
+        for ($i = 1; $i < count($angka); $i++) {
+            if ($naik ? $angka[$i] <= $angka[$i - 1] : $angka[$i] >= $angka[$i - 1]) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
