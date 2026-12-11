@@ -13,6 +13,7 @@ use App\Http\Controllers\KonsultasiController;
 use App\Http\Controllers\LampiranController;
 use App\Http\Controllers\LupaPasswordController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\PantauMarketingController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PemantauanController;
@@ -131,6 +132,7 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
     Route::middleware('role:Owner')->group(function () {
         Route::get('/marketing/pengaturan-rfm', [PengaturanRfmController::class, 'edit'])->name('pengaturan-rfm.edit');
         Route::post('/marketing/pengaturan-rfm', [PengaturanRfmController::class, 'simpan'])->name('pengaturan-rfm.simpan');
+        Route::get('/marketing/pantau', [PantauMarketingController::class, 'index'])->name('pantau-marketing.index');
         Route::get('/kapasitas-mingguan', [KapasitasController::class, 'index'])->name('kapasitas.index');
         Route::post('/kapasitas-mingguan', [KapasitasController::class, 'simpan'])->name('kapasitas.simpan');
     });
