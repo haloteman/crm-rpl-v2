@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\CustomerRfmScore;
 use App\Models\PromoSend;
 use App\Models\PromoTemplate;
+use App\Models\RfmSetting;
 use App\Services\WaLinkBuilder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class KirimPromoController extends Controller
 {
@@ -17,13 +19,21 @@ class KirimPromoController extends Controller
         $antrean = collect();
 
         if ($template && isset(CustomerRfmScore::SEGMEN[$request->segmen])) {
-            $sudahDikirim = PromoSend::where('template_id', $template->id)->pluck('customer_id');
+            // waktu terakhir promo ini dikirim ke tiap pelanggan
+            $terakhirDikirim = PromoSend::where('template_id', $template->id)
+                ->selectRaw('customer_id, MAX(sent_at) as terakhir')
+                ->groupBy('customer_id')
+                ->pluck('terakhir', 'customer_id');
+            $batasBerulang = now()->subDays(RfmSetting::aktif()->promo_repeat_days);
 
             $antrean = CustomerRfmScore::with('customer.customerProfile')
                 ->where('segment', $request->segmen)
                 ->get()
-                ->map(function ($baris) use ($sudahDikirim) {
-                    $baris->sudah_dikirim = $sudahDikirim->contains($baris->customer_id);
+                ->map(function ($baris) use ($terakhirDikirim, $batasBerulang) {
+                    $terakhir = $terakhirDikirim->get($baris->customer_id);
+                    $baris->sudah_dikirim = $terakhir !== null;
+                    $baris->terakhir_dikirim = $terakhir ? Carbon::parse($terakhir) : null;
+                    $baris->promo_berulang = $terakhir && $baris->terakhir_dikirim->gte($batasBerulang);
                     $baris->nomor_valid = WaLinkBuilder::nomorValid($baris->customer->customerProfile?->phone);
 
                     return $baris;
@@ -50,6 +60,13 @@ class KirimPromoController extends Controller
 
         if (! WaLinkBuilder::nomorValid($nomor)) {
             return back()->withErrors(['kirim' => 'Nomor HP '.$skor->customer->name.' tidak valid, perbarui dulu di Data Pelanggan']);
+        }
+
+        // promo yang sama dalam batas hari tertentu hanya boleh dikirim ulang setelah Admin konfirmasi
+        $hari = RfmSetting::aktif()->promo_repeat_days;
+        $berulang = PromoSend::where('template_id', $template->id)->where('customer_id', $skor->customer_id)->where('sent_at', '>=', now()->subDays($hari))->exists();
+        if ($berulang && ! $request->boolean('konfirmasi')) {
+            return back()->withErrors(['kirim' => $skor->customer->name.' sudah menerima promo ini dalam '.$hari.' hari terakhir']);
         }
 
         PromoSend::create([

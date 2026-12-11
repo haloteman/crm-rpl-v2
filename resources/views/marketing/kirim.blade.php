@@ -71,12 +71,15 @@
                         <td class="px-5 py-3">{{ $baris->customer->customerProfile?->phone ?? '-' }}</td>
                         <td class="px-5 py-3">
                             <span class="tag {{ $baris->sudah_dikirim ? 'bg-lime' : '' }}">{{ $baris->sudah_dikirim ? 'Sudah Dikirim' : 'Belum Dikirim' }}</span>
+                            @if ($baris->terakhir_dikirim) <p class="mt-1 text-xs text-slate-500">Terakhir {{ $baris->terakhir_dikirim->translatedFormat('d M Y H:i') }}</p> @endif
                         </td>
                         <td class="px-5 py-3 text-right">
                             @if ($baris->nomor_valid)
                                 {{-- WhatsApp dibuka di tab baru, halaman ini dimuat ulang supaya status berubah --}}
-                                <form method="POST" action="{{ route('kirim-promo.kirim') }}" target="_blank" onsubmit="setTimeout(() => location.reload(), 800)">
+                                <form method="POST" action="{{ route('kirim-promo.kirim') }}" target="_blank"
+                                      onsubmit="@if ($baris->promo_berulang) if (! confirm(@js($baris->customer->name.' sudah menerima promo ini pada '.$baris->terakhir_dikirim->translatedFormat('d M Y').'. Tetap kirim lagi?'))) return false; @endif setTimeout(() => location.reload(), 800)">
                                     @csrf
+                                    @if ($baris->promo_berulang) <input type="hidden" name="konfirmasi" value="1"> @endif
                                     <input type="hidden" name="template_id" value="{{ $template->id }}">
                                     <input type="hidden" name="customer_id" value="{{ $baris->customer_id }}">
                                     <button class="btn-primary py-1.5">Kirim</button>

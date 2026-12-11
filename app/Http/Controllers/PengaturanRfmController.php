@@ -18,6 +18,7 @@ class PengaturanRfmController extends Controller
     {
         $request->validate([
             'evaluation_months' => 'required|integer|min:1|max:60',
+            'promo_repeat_days' => 'required|integer|min:1|max:365',
             'recency_limits' => 'required|array|size:4',
             'recency_limits.*' => 'required|integer|min:1',
             'frequency_limits' => 'required|array|size:4',
@@ -28,6 +29,9 @@ class PengaturanRfmController extends Controller
             'evaluation_months.required' => 'Periode evaluasi wajib diisi',
             'evaluation_months.min' => 'Periode evaluasi minimal 1 bulan',
             'evaluation_months.max' => 'Periode evaluasi maksimal 60 bulan',
+            'promo_repeat_days.required' => 'Batas hari promo berulang wajib diisi',
+            'promo_repeat_days.min' => 'Batas hari promo berulang minimal 1 hari',
+            'promo_repeat_days.max' => 'Batas hari promo berulang maksimal 365 hari',
             '*.required' => 'Semua ambang batas wajib diisi',
             '*.*.required' => 'Semua ambang batas wajib diisi',
             '*.*.integer' => 'Ambang batas harus berupa angka bulat',
@@ -58,6 +62,7 @@ class PengaturanRfmController extends Controller
             'recency_limits' => $recency,
             'frequency_limits' => $frequency,
             'monetary_limits' => $monetary,
+            'promo_repeat_days' => $request->promo_repeat_days,
             'updated_by' => auth()->id(),
         ]);
 

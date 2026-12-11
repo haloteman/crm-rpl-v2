@@ -11,6 +11,7 @@ class RfmSetting extends Model
         'recency_limits',
         'frequency_limits',
         'monetary_limits',
+        'promo_repeat_days',
         'updated_by',
     ];
 

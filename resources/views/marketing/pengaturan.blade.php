@@ -55,6 +55,13 @@
         </table>
     </div>
 
+    <div>
+        <label for="promo_repeat_days" class="label">Peringatan promo berulang (hari)</label>
+        <input id="promo_repeat_days" name="promo_repeat_days" type="number" min="1" max="365" value="{{ old('promo_repeat_days', $pengaturan->promo_repeat_days) }}" class="field mt-1.5 w-32 @error('promo_repeat_days') border-lost @enderror">
+        <p class="mt-1 text-xs text-slate-500">Admin mendapat peringatan jika pelanggan sudah menerima promo yang sama dalam jumlah hari ini.</p>
+        @error('promo_repeat_days') <p class="err">{{ $message }}</p> @enderror
+    </div>
+
     @if ($pengaturan->updatedBy)
         <p class="text-xs text-slate-500">Terakhir diubah {{ $pengaturan->updatedBy->name }}, {{ $pengaturan->updated_at->translatedFormat('d M Y H:i') }}</p>
     @endif
