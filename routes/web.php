@@ -116,6 +116,7 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
     Route::middleware('permission:marketing.view')->group(function () {
         Route::get('/marketing/segmentasi', [SegmentasiController::class, 'index'])->name('segmentasi.index');
         Route::post('/marketing/segmentasi/hitung-ulang', [SegmentasiController::class, 'hitungUlang'])->middleware('permission:marketing.send')->name('segmentasi.hitung-ulang');
+        Route::get('/marketing/segmentasi/{pelanggan}', [SegmentasiController::class, 'show'])->name('segmentasi.show');
         Route::get('/marketing/template-promo', [TemplatePromoController::class, 'index'])->middleware('permission:marketing.send')->name('template-promo.index');
         Route::get('/marketing/template-promo/buat', [TemplatePromoController::class, 'create'])->middleware('permission:marketing.send')->name('template-promo.create');
         Route::post('/marketing/template-promo', [TemplatePromoController::class, 'store'])->middleware('permission:marketing.send')->name('template-promo.store');

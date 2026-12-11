@@ -30,7 +30,26 @@
     @endforeach
 </div>
 
-<div class="mt-5 flex flex-wrap items-center gap-2">
+<details class="card mt-5 p-5">
+    <summary class="cursor-pointer font-bold">Panduan segmen</summary>
+    <div class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        @foreach (\App\Models\CustomerRfmScore::PANDUAN as $kode => $panduan)
+            <div class="rounded-xl border-2 border-ink p-4 text-sm">
+                <p class="font-bold">{{ $simbol[$kode] }} {{ $segmen[$kode] }}</p>
+                <p class="mt-2">{{ $panduan['karakter'] }}</p>
+                <p class="mt-2 text-slate-500"><span class="font-semibold text-ink">Saran:</span> {{ $panduan['saran'] }}</p>
+            </div>
+        @endforeach
+    </div>
+</details>
+
+<form method="GET" action="{{ route('segmentasi.index') }}" class="mt-5 flex flex-wrap gap-2">
+    @if (request('segmen')) <input type="hidden" name="segmen" value="{{ request('segmen') }}"> @endif
+    <input name="cari" value="{{ request('cari') }}" placeholder="Cari nama pelanggan" aria-label="Cari nama pelanggan" class="field w-64">
+    <button class="btn-dark">Cari</button>
+</form>
+
+<div class="mt-4 flex flex-wrap items-center gap-2">
     <a href="{{ route('segmentasi.index') }}" class="chip {{ request('segmen') ? '' : 'chip-active' }}">Semua</a>
     @foreach ($segmen as $kode => $nama)
         <a href="{{ route('segmentasi.index', ['segmen' => $kode]) }}" class="chip {{ request('segmen') == $kode ? 'chip-active' : '' }}">{{ $simbol[$kode] }} {{ $nama }}</a>
@@ -54,7 +73,7 @@
         <tbody>
             @forelse ($pelanggan as $baris)
                 <tr class="border-t border-line">
-                    <td class="px-5 py-3 font-semibold">{{ $baris->customer->name }}</td>
+                    <td class="px-5 py-3 font-semibold"><a href="{{ route('segmentasi.show', $baris->customer_id) }}" class="underline underline-offset-4">{{ $baris->customer->name }}</a></td>
                     <td class="px-5 py-3">{{ $baris->last_order_at->translatedFormat('d M Y') }}</td>
                     <td class="px-5 py-3">{{ $baris->frequency }}</td>
                     <td class="px-5 py-3">{{ $baris->kategoriBelanja() }}</td>

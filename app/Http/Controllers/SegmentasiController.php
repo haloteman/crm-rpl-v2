@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CustomerRfmScore;
+use App\Models\Role;
+use App\Models\User;
 use App\Services\SegmentasiRfm;
 use Illuminate\Http\Request;
 
@@ -16,6 +18,7 @@ class SegmentasiController extends Controller
         $pelanggan = CustomerRfmScore::with('customer')
             ->select('customer_id', 'last_order_at', 'frequency', 'r_score', 'f_score', 'm_score', 'segment', 'calculated_at')
             ->when($request->segmen, fn ($query) => $query->where('segment', $request->segmen))
+            ->when($request->cari, fn ($query) => $query->whereRelation('customer', 'name', 'like', '%'.$request->cari.'%'))
             ->orderByDesc('r_score')
             ->orderByDesc('f_score')
             ->paginate(15)
@@ -24,6 +27,15 @@ class SegmentasiController extends Controller
         $terakhirDihitung = CustomerRfmScore::max('calculated_at');
 
         return view('marketing.segmentasi', compact('jumlahPerSegmen', 'pelanggan', 'terakhirDihitung'));
+    }
+
+    public function show(User $pelanggan)
+    {
+        abort_unless($pelanggan->hasRole(Role::CUSTOMER), 404);
+
+        $skor = CustomerRfmScore::select('customer_id', 'last_order_at', 'frequency', 'r_score', 'f_score', 'm_score', 'segment', 'calculated_at')->find($pelanggan->id);
+
+        return view('marketing.detail-rfm', compact('pelanggan', 'skor'));
     }
 
     public function hitungUlang()

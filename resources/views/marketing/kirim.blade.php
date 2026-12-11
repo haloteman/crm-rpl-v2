@@ -33,6 +33,12 @@
     <button class="btn-dark">Tampilkan Sasaran</button>
 </form>
 
+@if (isset(\App\Models\CustomerRfmScore::PANDUAN[request('segmen')]))
+    <div class="mt-4 rounded-xl border-2 border-ink bg-lime-tint px-4 py-3 text-sm">
+        <span class="font-bold">Saran promo untuk {{ $segmen[request('segmen')] }}:</span> {{ \App\Models\CustomerRfmScore::PANDUAN[request('segmen')]['saran'] }}
+    </div>
+@endif
+
 @error('kirim') <p class="err mt-4">{{ $message }}</p> @enderror
 
 @if ($template)
