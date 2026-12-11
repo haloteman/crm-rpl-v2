@@ -44,4 +44,15 @@ class WaLinkBuilder
 
         return 'https://wa.me/'.ltrim($order->contact_phone, '+').'?text='.urlencode($pesan);
     }
+
+    // nomor dianggap valid kalau setelah diubah ke +62 panjangnya 10 sampai 15 angka
+    public static function nomorValid($phone)
+    {
+        return (bool) preg_match('/^\+62[0-9]{8,13}$/', self::toInternational($phone ?? ''));
+    }
+
+    public static function buildPromo($phone, $pesan)
+    {
+        return 'https://wa.me/'.ltrim(self::toInternational($phone), '+').'?text='.urlencode($pesan);
+    }
 }
