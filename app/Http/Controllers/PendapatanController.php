@@ -6,12 +6,33 @@ use App\Models\CostType;
 use App\Models\PaymentTransaction;
 use App\Models\Project;
 use App\Models\Service;
+use App\Services\EksporCsv;
 use App\Services\RingkasanPendapatan;
 use Illuminate\Http\Request;
 
 class PendapatanController extends Controller
 {
     public function index(Request $request)
+    {
+        $query = $this->transaksiTerfilter($request);
+
+        // ringkasan per bulan, atau per tahun kalau bulan tidak dipilih
+        $tahun = $request->input('tahun', now()->year);
+        $bulan = $request->input('bulan');
+
+        return view('pendapatan.index', [
+            'ringkasan' => $bulan ? RingkasanPendapatan::bulan($tahun, $bulan) : RingkasanPendapatan::tahun($tahun),
+            'perBulan' => RingkasanPendapatan::perBulan($tahun),
+            'tahun' => $tahun,
+            'bulan' => $bulan,
+            'transaksi' => (clone $query)->paginate(10)->withQueryString(),
+            'totalFilter' => (clone $query)->sum('amount'),
+            'semuaLayanan' => Service::orderBy('sort_order')->get(),
+        ]);
+    }
+
+    // transaksi valid sesuai filter di halaman, dipakai tabel dan ekspor
+    private function transaksiTerfilter(Request $request)
     {
         $query = PaymentTransaction::with('order.service', 'order.customer')
             ->where('status', PaymentTransaction::VALID)
@@ -45,19 +66,23 @@ class PendapatanController extends Controller
             $query->where('payment_type', $request->jenis);
         }
 
-        // ringkasan per bulan, atau per tahun kalau bulan tidak dipilih
-        $tahun = $request->input('tahun', now()->year);
-        $bulan = $request->input('bulan');
+        return $query;
+    }
 
-        return view('pendapatan.index', [
-            'ringkasan' => $bulan ? RingkasanPendapatan::bulan($tahun, $bulan) : RingkasanPendapatan::tahun($tahun),
-            'perBulan' => RingkasanPendapatan::perBulan($tahun),
-            'tahun' => $tahun,
-            'bulan' => $bulan,
-            'transaksi' => (clone $query)->paginate(10)->withQueryString(),
-            'totalFilter' => (clone $query)->sum('amount'),
-            'semuaLayanan' => Service::orderBy('sort_order')->get(),
+    public function ekspor(Request $request)
+    {
+        $baris = $this->transaksiTerfilter($request)->get()->map(fn ($t) => [
+            $t->paid_at->format('d/m/Y'),
+            $t->order->order_code,
+            $t->order->contact_name,
+            $t->order->service->name,
+            $t->payment_type === PaymentTransaction::DP ? 'DP' : 'Pelunasan',
+            $t->method === 'qris' ? 'QRIS' : 'Transfer bank',
+            (int) $t->amount,
         ]);
+
+        return EksporCsv::unduh('riwayat-pendapatan-'.now()->format('Ymd').'.csv',
+            ['Tanggal', 'Kode pesanan', 'Pelanggan', 'Layanan', 'Jenis', 'Metode', 'Nominal (Rp)'], $baris);
     }
 
     public function proyek(Project $project)

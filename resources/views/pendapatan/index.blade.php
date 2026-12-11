@@ -98,6 +98,7 @@
         <div class="flex gap-2">
             <button type="submit" class="btn-dark flex-1">Terapkan</button>
             <a href="{{ route('pendapatan.index', ['tahun' => $tahun]) }}" class="btn-outline">Reset</a>
+            <a href="{{ route('pendapatan.ekspor', request()->query()) }}" class="btn-outline"><x-icon name="arrow-up-tray" class="size-4" /> Ekspor Excel</a>
         </div>
     </div>
 </form>

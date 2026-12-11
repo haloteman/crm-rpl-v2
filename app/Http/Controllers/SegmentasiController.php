@@ -7,6 +7,7 @@ use App\Models\PromoSend;
 use App\Models\PromoTemplate;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\EksporCsv;
 use App\Services\SegmentasiRfm;
 use Illuminate\Http\Request;
 
@@ -17,18 +18,40 @@ class SegmentasiController extends Controller
     {
         $jumlahPerSegmen = CustomerRfmScore::selectRaw('segment, COUNT(*) as jumlah')->groupBy('segment')->pluck('jumlah', 'segment');
 
-        $pelanggan = CustomerRfmScore::with('customer')
-            ->select('customer_id', 'last_order_at', 'frequency', 'r_score', 'f_score', 'm_score', 'segment', 'calculated_at')
-            ->when($request->segmen, fn ($query) => $query->where('segment', $request->segmen))
-            ->when($request->cari, fn ($query) => $query->whereRelation('customer', 'name', 'like', '%'.$request->cari.'%'))
-            ->orderByDesc('r_score')
-            ->orderByDesc('f_score')
-            ->paginate(15)
-            ->withQueryString();
+        $pelanggan = $this->pelangganTerfilter($request)->paginate(15)->withQueryString();
 
         $terakhirDihitung = CustomerRfmScore::max('calculated_at');
 
         return view('marketing.segmentasi', compact('jumlahPerSegmen', 'pelanggan', 'terakhirDihitung'));
+    }
+
+    // kolom monetary (nominal) sengaja tidak diambil
+    private function pelangganTerfilter(Request $request)
+    {
+        return CustomerRfmScore::with('customer')
+            ->select('customer_id', 'last_order_at', 'frequency', 'r_score', 'f_score', 'm_score', 'segment', 'calculated_at')
+            ->when($request->segmen, fn ($query) => $query->where('segment', $request->segmen))
+            ->when($request->cari, fn ($query) => $query->whereRelation('customer', 'name', 'like', '%'.$request->cari.'%'))
+            ->orderByDesc('r_score')
+            ->orderByDesc('f_score');
+    }
+
+    // isi sama dengan tabel di halaman (ikut filter)
+    public function ekspor(Request $request)
+    {
+        $baris = $this->pelangganTerfilter($request)->get()->map(fn ($s) => [
+            $s->customer->name,
+            $s->last_order_at->format('d/m/Y'),
+            $s->frequency,
+            $s->kategoriBelanja(),
+            $s->r_score,
+            $s->f_score,
+            $s->m_score,
+            $s->namaSegmen(),
+        ]);
+
+        return EksporCsv::unduh('segmentasi-rfm-'.now()->format('Ymd').'.csv',
+            ['Pelanggan', 'Pesanan terakhir', 'Jumlah pesanan', 'Nilai belanja', 'R', 'F', 'M', 'Segmen'], $baris);
     }
 
     public function show(Request $request, User $pelanggan)
