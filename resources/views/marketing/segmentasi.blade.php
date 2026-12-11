@@ -69,6 +69,7 @@
         @if (request('segmen')) <input type="hidden" name="segmen" value="{{ request('segmen') }}"> @endif
         <input name="cari" value="{{ request('cari') }}" placeholder="Cari nama pelanggan" aria-label="Cari nama pelanggan" class="field w-56">
         <button class="btn-outline" aria-label="Cari"><x-icon name="search" class="size-4" /></button>
+        <a href="{{ route('segmentasi.ekspor', request()->query()) }}" class="btn-outline"><x-icon name="arrow-up-tray" class="size-4" /> Ekspor Excel</a>
     </form>
 </div>
 

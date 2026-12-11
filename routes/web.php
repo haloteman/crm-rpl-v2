@@ -103,6 +103,7 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
 
     Route::middleware('permission:revenue.view')->group(function () {
         Route::get('/riwayat-pendapatan', [PendapatanController::class, 'index'])->name('pendapatan.index');
+        Route::get('/riwayat-pendapatan/ekspor', [PendapatanController::class, 'ekspor'])->name('pendapatan.ekspor');
         Route::get('/riwayat-pendapatan/proyek/{project}', [PendapatanController::class, 'proyek'])->name('pendapatan.proyek');
         Route::post('/riwayat-pendapatan/proyek/{project}/biaya', [BiayaController::class, 'simpan'])->middleware('permission:revenue.manage')->name('biaya.simpan');
         Route::post('/biaya-proyek/{biaya}/ubah', [BiayaController::class, 'ubah'])->middleware('permission:revenue.manage')->name('biaya.ubah');
@@ -117,6 +118,7 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
     Route::middleware('permission:marketing.view')->group(function () {
         Route::get('/marketing/segmentasi', [SegmentasiController::class, 'index'])->name('segmentasi.index');
         Route::post('/marketing/segmentasi/hitung-ulang', [SegmentasiController::class, 'hitungUlang'])->middleware('permission:marketing.send')->name('segmentasi.hitung-ulang');
+        Route::get('/marketing/segmentasi/ekspor', [SegmentasiController::class, 'ekspor'])->name('segmentasi.ekspor');
         Route::get('/marketing/segmentasi/{pelanggan}', [SegmentasiController::class, 'show'])->name('segmentasi.show');
         Route::get('/marketing/template-promo', [TemplatePromoController::class, 'index'])->middleware('permission:marketing.send')->name('template-promo.index');
         Route::get('/marketing/template-promo/buat', [TemplatePromoController::class, 'create'])->middleware('permission:marketing.send')->name('template-promo.create');

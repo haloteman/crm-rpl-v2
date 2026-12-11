@@ -32,10 +32,11 @@ class PengaturanRfmController extends Controller
             'promo_repeat_days.required' => 'Batas hari promo berulang wajib diisi',
             'promo_repeat_days.min' => 'Batas hari promo berulang minimal 1 hari',
             'promo_repeat_days.max' => 'Batas hari promo berulang maksimal 365 hari',
-            '*.required' => 'Semua ambang batas wajib diisi',
-            '*.*.required' => 'Semua ambang batas wajib diisi',
-            '*.*.integer' => 'Ambang batas harus berupa angka bulat',
-            '*.*.min' => 'Ambang batas tidak boleh kurang dari :min',
+            // berlaku untuk recency_limits, frequency_limits, dan monetary_limits
+            '*_limits.required' => 'Semua ambang batas wajib diisi',
+            '*_limits.*.required' => 'Semua ambang batas wajib diisi',
+            '*_limits.*.integer' => 'Ambang batas harus berupa angka bulat',
+            '*_limits.*.min' => 'Ambang batas tidak boleh kurang dari :min',
         ]);
 
         $recency = array_map('intval', $request->recency_limits);
