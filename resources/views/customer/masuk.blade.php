@@ -28,10 +28,11 @@
     @endif
 
     <button type="submit" class="btn-dark mt-6 w-full py-3.5">Masuk</button>
-    <p class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <a href="{{ route('password.request') }}" class="font-bold text-violet underline underline-offset-4">Lupa password?</a>
-        <span>Belum punya akun? <a href="{{ route('customer.register') }}" class="font-bold text-violet underline underline-offset-4">Daftar</a></span>
-    </p>
+
+    <div class="mt-5 space-y-2 text-center text-sm">
+        <p>Belum punya akun? <a href="{{ route('customer.register') }}" class="font-bold text-violet underline underline-offset-4">Daftar</a></p>
+        <p><a href="{{ route('password.request') }}" class="font-bold text-violet underline underline-offset-4">Lupa password?</a></p>
+    </div>
 </form>
 @endsection
 @section('luar-kartu')Staf PT Media Creative? <a href="{{ route('login') }}" class="font-bold text-violet underline underline-offset-4">Masuk dengan NIP</a>@endsection

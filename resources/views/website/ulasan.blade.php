@@ -1,0 +1,86 @@
+@extends('layouts.website')
+@section('title', 'Ulasan Pelanggan')
+
+@section('content')
+<section class="border-b-2 border-ink">
+    <div class="mx-auto max-w-6xl px-4 py-14">
+        <p class="eyebrow">Ulasan</p>
+        <h1 class="mt-2 max-w-3xl text-5xl font-extrabold leading-[1.05]">Kata pelanggan tentang <span class="mark">hasil kerja kami.</span></h1>
+        <p class="mt-3 max-w-2xl text-slate-600">Ulasan berasal dari rating pelanggan setelah proyek selesai.</p>
+
+        <div class="card mt-8 grid gap-8 bg-lime p-6 sm:p-8 md:grid-cols-[auto_1fr] md:items-center">
+            <div>
+                <div class="flex items-end gap-3">
+                    <span class="font-display text-7xl font-extrabold leading-none">{{ number_format($ratingRataRata, 1, ',', '.') }}</span>
+                    <span class="pb-2 text-sm font-semibold">dari 5</span>
+                </div>
+                <div class="mt-3 flex gap-1">
+                    @for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-7 {{ $i <= round($ratingRataRata) ? 'fill-ink' : 'text-ink/30' }}" /> @endfor
+                </div>
+                <p class="mt-3 text-sm font-semibold">{{ $jumlahUlasan }} ulasan pelanggan</p>
+            </div>
+
+            <ul class="space-y-2" aria-label="Sebaran rating">
+                @foreach ([5, 4, 3, 2, 1] as $bintang)
+                    @php
+                        $jumlah = (int) ($distribusi[$bintang] ?? 0);
+                        $persen = $jumlahUlasan > 0 ? round($jumlah * 100 / $jumlahUlasan) : 0;
+                    @endphp
+                    <li class="flex items-center gap-3 text-sm font-semibold">
+                        <span class="flex w-9 items-center gap-1">{{ $bintang }} <x-icon name="star" class="size-4 fill-ink" /></span>
+                        <span class="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-white"><span class="block h-full bg-ink" style="width: {{ $persen }}%"></span></span>
+                        <span class="w-8 text-right">{{ $jumlah }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-14">
+    @if ($ulasan->isEmpty())
+        <div class="card p-10 text-center">
+            <x-icon name="star" class="mx-auto size-10" />
+            <p class="mt-3 font-display text-2xl font-extrabold">Belum ada ulasan.</p>
+            <p class="mt-1 text-sm text-slate-600">Ulasan muncul setelah pelanggan memberi rating pada proyek yang selesai.</p>
+            <a href="{{ route('website.layanan') }}" class="btn-dark mt-5">Lihat Layanan →</a>
+        </div>
+    @else
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            @foreach ($ulasan as $r)
+                @php
+                    $order = $r->project?->order;
+                    $profil = $r->customer?->customerProfile;
+                @endphp
+                <article class="card flex flex-col p-5 {{ $loop->iteration % 3 === 2 ? 'lg:bg-lime' : 'bg-white' }}">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex gap-0.5" aria-label="Rating {{ $r->rating }} dari 5">
+                            @for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-5 {{ $i <= $r->rating ? 'fill-ink' : 'text-ink/25' }}" /> @endfor
+                        </div>
+                        <span class="text-xs text-slate-600">{{ $r->created_at->translatedFormat('d M Y') }}</span>
+                    </div>
+
+                    <p class="mt-4 flex-1 whitespace-pre-line text-[15px] leading-relaxed">
+                        {{ $r->review ?: 'Pelanggan memberi rating tanpa menulis ulasan.' }}
+                    </p>
+
+                    <div class="mt-5 border-t-2 border-ink pt-4">
+                        <div class="font-bold">{{ $r->customer?->name ?? 'Pelanggan' }}</div>
+                        <div class="text-sm text-slate-600">{{ $profil?->institution ?: 'Perorangan' }}</div>
+                        @if ($order)
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                <span class="tag">Layanan {{ $order->service?->name }}</span>
+                                <span class="text-xs text-slate-600">{{ $order->title }}</span>
+                            </div>
+                        @endif
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        @if ($ulasan->hasPages()) <div class="mt-8">{{ $ulasan->links() }}</div> @endif
+    @endif
+</section>
+
+@include('website.cta')
+@endsection

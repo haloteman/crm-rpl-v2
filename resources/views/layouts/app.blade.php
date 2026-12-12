@@ -31,13 +31,6 @@
         ['route' => 'skema.index', 'label' => 'Skema Bagi Hasil', 'icon' => 'chart-pie', 'match' => 'skema.*', 'permission' => 'revenue.manage', 'group' => 'Keuangan'],
         ['route' => 'rekap.index', 'label' => 'Rekap Bagi Hasil', 'icon' => 'chart-bar', 'match' => 'rekap.*', 'permission' => 'revenue.view', 'group' => 'Keuangan'],
 
-        // marketing
-        ['route' => 'segmentasi.index', 'label' => 'Segmentasi RFM', 'icon' => 'chart-bar', 'match' => 'segmentasi.*', 'permission' => 'marketing.view', 'group' => 'Marketing'],
-        ['route' => 'template-promo.index', 'label' => 'Template Promo', 'icon' => 'gift', 'match' => 'template-promo.*', 'permission' => 'marketing.send', 'group' => 'Marketing'],
-        ['route' => 'kirim-promo.index', 'label' => 'Kirim Promo', 'icon' => 'paper-airplane', 'match' => 'kirim-promo.*', 'permission' => 'marketing.send', 'group' => 'Marketing'],
-        ['route' => 'pantau-marketing.index', 'label' => 'Pantau Marketing', 'icon' => 'monitor', 'match' => 'pantau-marketing.*', 'role' => 'Owner', 'group' => 'Marketing'],
-        ['route' => 'pengaturan-rfm.edit', 'label' => 'Pengaturan RFM', 'icon' => 'settings', 'match' => 'pengaturan-rfm.*', 'role' => 'Owner', 'group' => 'Marketing'],
-
         // pelanggan dan akses
         ['route' => 'pelanggan.index', 'label' => 'Data Pelanggan', 'icon' => 'customer', 'match' => 'pelanggan.*', 'permission' => 'customer.view', 'group' => 'Pelanggan dan Akses'],
         ['route' => 'users.index', 'label' => 'User Management', 'icon' => 'user-cog', 'match' => 'users.*', 'permission' => 'user.view', 'group' => 'Pelanggan dan Akses'],
@@ -80,17 +73,14 @@
                     @endforeach
                 </nav>
 
-                <div class="ml-auto hidden items-center gap-3 md:flex">
-                    <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="btn bg-sun py-1.5 text-[13px]">
-                        <x-icon name="chat" class="size-4" /> Tanya via WhatsApp
+                <div class="ml-auto hidden items-center gap-2 md:flex">
+                    <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener"
+                       class="btn whitespace-nowrap bg-sun px-3 py-1.5 text-xs shadow-[2px_2px_0_0_#121826]">
+                        <x-icon name="chat" class="size-3.5" /> Tanya via WhatsApp
                     </a>
-                    <span class="flex items-center gap-2 rounded-full border-2 border-ink bg-white py-1 pl-1 pr-3 text-sm font-semibold">
-                        <span class="flex size-7 items-center justify-center rounded-full border-2 border-ink bg-lime text-[11px] font-bold">{{ $inisial }}</span>
-                        {{ $me->name }}
-                    </span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="btn-outline py-1.5 text-[13px]">Keluar</button>
+                        <button type="submit" class="btn-outline whitespace-nowrap px-3 py-1.5 text-xs shadow-[2px_2px_0_0_#121826]">Keluar</button>
                     </form>
                 </div>
 
@@ -104,10 +94,10 @@
                         @if (! empty($item['badge'])) <span class="rounded-full bg-coral px-1.5 text-[10px] font-bold leading-4 text-white">{{ $item['badge'] }}</span> @endif
                     </a>
                 @endforeach
-                <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="btn bg-sun mt-2">Tanya via WhatsApp</a>
+                <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="btn bg-sun mt-2 py-2 text-xs">Tanya via WhatsApp</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn-outline mt-2 w-full">Keluar</button>
+                    <button type="submit" class="btn-outline mt-2 w-full py-2 text-xs">Keluar</button>
                 </form>
             </nav>
         </header>
@@ -118,7 +108,7 @@
         </main>
     </div>
 @else
-    {{-- CRM internal: sidebar di kiri --}}
+    {{-- CRM internal: sidebar di kiri, kartu user di kanan atas --}}
     <div x-data="{ sidebar: false }" class="min-h-screen">
         <div x-show="sidebar" x-cloak @click="sidebar = false" class="fixed inset-0 z-30 bg-ink/50 lg:hidden"></div>
 
@@ -128,7 +118,7 @@
                 <a href="{{ route('beranda') }}"><x-logo /></a>
             </div>
 
-            <nav class="mt-5 flex-1 overflow-y-auto px-4 pb-4">
+            <nav class="mt-5 flex-1 overflow-y-auto px-4 pb-6">
                 @php $grupSebelumnya = null; @endphp
                 @foreach ($menu as $item)
                     @php $active = request()->routeIs($item['match'] ?? $item['route']); @endphp
@@ -146,37 +136,50 @@
                     </a>
                 @endforeach
             </nav>
-
-            {{-- kartu pengguna --}}
-            <div class="m-4 rounded-2xl border-2 border-ink bg-white p-4">
-                <div class="flex items-center gap-3">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-xs font-bold">{{ $inisial }}</span>
-                    <div class="min-w-0">
-                        <div class="truncate text-sm font-bold">{{ $me->name }}</div>
-                        <div class="font-mono text-xs text-slate-600">{{ $me->internalProfile?->nip }}</div>
-                    </div>
-                </div>
-                <span class="badge badge-green mt-3">{{ $me->getRoleNames()->first() }}</span>
-                <a href="{{ route('password.edit') }}" class="btn-outline mt-3 w-full py-2 text-[13px]">
-                    <x-icon name="key" class="size-4" /> Ganti password
-                </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-outline mt-2 w-full py-2 text-[13px]">
-                        <x-icon name="logout" class="size-4" /> Keluar
-                    </button>
-                </form>
-            </div>
         </aside>
 
         <div class="lg:pl-[256px]">
-            <header class="flex h-12 items-center justify-between gap-3 border-b-2 border-ink bg-paper px-4 text-xs sm:px-8">
-                <div class="flex items-center gap-2">
+            <header class="relative z-20 flex h-16 items-center justify-between gap-3 border-b-2 border-ink bg-paper px-4 text-xs sm:px-8">
+                <div class="flex min-w-0 items-center gap-2">
                     <button type="button" class="lg:hidden" @click="sidebar = true" aria-label="Buka menu"><x-icon name="menu" class="size-5" /></button>
-                    <x-icon name="clock" class="hidden size-4 sm:block" />
-                    <span class="hidden sm:inline">Sesi aktif. Berakhir otomatis setelah 12 jam tanpa aktivitas.</span>
+                    <x-icon name="clock" class="hidden size-4 shrink-0 sm:block" />
+                    <span class="hidden truncate sm:inline">Sesi aktif. Berakhir otomatis setelah 12 jam tanpa aktivitas.</span>
                 </div>
-                <span class="text-slate-600">{{ now()->translatedFormat('l, d F Y') }}</span>
+
+                <div class="flex items-center gap-4">
+                    <span class="hidden text-slate-600 md:inline">{{ now()->translatedFormat('l, d F Y') }}</span>
+
+                    {{-- kartu user, pojok kanan atas --}}
+                    <div class="relative" x-data="{ akun: false }" @keydown.escape.window="akun = false">
+                        <button type="button" @click="akun = ! akun" :aria-expanded="akun" aria-haspopup="true"
+                                class="flex items-center gap-2 rounded-full border-2 border-ink bg-white py-1 pl-1 pr-3 text-sm font-semibold shadow-hard-sm hover:bg-lime-tint">
+                            <span class="flex size-8 items-center justify-center rounded-full border-2 border-ink bg-lime text-[11px] font-bold">{{ $inisial }}</span>
+                            <span class="hidden max-w-[140px] truncate sm:inline">{{ $me->name }}</span>
+                            <x-icon name="chevron-right" class="size-4 rotate-90 transition" x-bind:class="akun && '-rotate-90'" />
+                        </button>
+
+                        <div x-show="akun" x-cloak x-transition.origin.top.right @click.outside="akun = false"
+                             class="card absolute right-0 top-full z-50 mt-3 w-[300px] p-4 text-sm">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-sm font-bold">{{ $inisial }}</span>
+                                <div class="min-w-0">
+                                    <div class="truncate font-bold">{{ $me->name }}</div>
+                                    <div class="font-mono text-xs text-slate-600">{{ $me->internalProfile?->nip }}</div>
+                                </div>
+                            </div>
+                            <span class="badge badge-sun mt-3">{{ $me->getRoleNames()->first() }}</span>
+                            <a href="{{ route('password.edit') }}" class="btn-outline mt-3 w-full">
+                                <x-icon name="key" class="size-4" /> Ganti password
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="btn-outline mt-2 w-full">
+                                    <x-icon name="logout" class="size-4" /> Keluar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </header>
 
             <main class="p-4 sm:p-8">

@@ -27,7 +27,6 @@
         <section class="card bg-lime p-5">
             <p class="text-[11px] font-bold uppercase tracking-[0.12em]">Status akun</p>
             <div class="mt-2 flex flex-wrap items-center gap-2"><x-status-pelanggan :status="$user->customerProfile->status" /> <span class="font-bold">Terdaftar sejak {{ $user->created_at->translatedFormat('d M Y') }}</span></div>
-            <p class="mt-2 text-sm">Akun baru berstatus calon pelanggan (lead). Statusnya berubah menjadi pelanggan setelah pesanan pertama dibayar DP-nya.</p>
         </section>
 
         <section class="card flex items-center justify-between gap-3 p-5">

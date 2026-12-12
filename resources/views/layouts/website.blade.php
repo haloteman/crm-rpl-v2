@@ -6,7 +6,12 @@
         ['route' => 'website.tentang-kami', 'label' => 'Tentang Kami'],
         ['route' => 'website.layanan', 'label' => 'Layanan', 'match' => 'website.layanan*'],
         ['route' => 'website.kontak', 'label' => 'Kontak'],
+        ['route' => 'website.ulasan', 'label' => 'Ulasan'],
     ];
+
+    // menu hanya tampil kalau route-nya sudah ada (Ulasan butuh route baru dari BE)
+    $menu = array_filter($menu, fn ($item) => \Illuminate\Support\Facades\Route::has($item['route']));
+
     $layananFooter = \App\Models\Service::where('is_active', true)->orderBy('sort_order')->pluck('name');
 @endphp
 
@@ -70,6 +75,9 @@
                 <ul class="mt-2 space-y-1 text-white/70">
                     <li><a href="{{ route('website.tentang-kami') }}" class="hover:underline">Tentang Kami</a></li>
                     <li><a href="{{ route('website.kontak') }}" class="hover:underline">Kontak</a></li>
+                    @if (\Illuminate\Support\Facades\Route::has('website.ulasan'))
+                        <li><a href="{{ route('website.ulasan') }}" class="hover:underline">Ulasan</a></li>
+                    @endif
                     @guest
                         <li><a href="{{ route('customer.login') }}" class="hover:underline">Masuk</a></li>
                         <li><a href="{{ route('customer.register') }}" class="hover:underline">Daftar</a></li>

@@ -14,6 +14,10 @@
         ['Progres bisa dipantau', 'Lihat tahap pengerjaan langsung dari akun Anda.'],
         ['Konsultasi dulu lewat WhatsApp', 'Kebutuhan dan harga dibahas sebelum pengerjaan dimulai.'],
     ];
+
+    // kartu rating hanya jadi link bila halaman ulasan sudah ada
+    $linkUlasan = \Illuminate\Support\Facades\Route::has('website.ulasan') ? route('website.ulasan') : null;
+    $tagUlasan = $linkUlasan ? 'a' : 'div';
 @endphp
 
 @section('content')
@@ -31,7 +35,7 @@
     {{-- dekorasi --}}
     <div aria-hidden="true" class="relative hidden h-80 lg:block">
         <div class="absolute right-0 top-0 size-60 rounded-full border-2 border-ink bg-lime"></div>
-        <div class="absolute right-28 top-4 flex size-20 -rotate-6 items-center justify-center rounded-xl border-2 border-ink bg-sand shadow-hard"><x-icon name="camera" class="size-9" /></div>
+        <div class="absolute right-25 top-4 flex size-20 -rotate-6 items-center justify-center rounded-xl border-2 border-ink bg-sand shadow-hard"><x-icon name="camera" class="size-9" /></div>
         <div class="absolute right-14 top-24 flex size-24 rotate-3 items-center justify-center rounded-xl border-2 border-ink bg-ink text-lime shadow-[4px_4px_0_0_var(--color-sun)]"><x-icon name="shapes" class="size-10" /></div>
         <div class="absolute bottom-6 left-6 flex size-28 -rotate-6 items-center justify-center rounded-xl border-2 border-ink bg-violet text-lime shadow-hard"><x-icon name="store" class="size-12" /></div>
         <div class="absolute bottom-0 right-0 flex size-20 rotate-6 items-center justify-center rounded-xl border-2 border-ink bg-sun shadow-hard"><x-icon name="shirt" class="size-9" /></div>
@@ -48,7 +52,10 @@
             <p class="mt-1 text-sm text-slate-600">{{ $kapasitas['awal_minggu']->translatedFormat('d M') }}–{{ $kapasitas['akhir_minggu']->translatedFormat('d M Y') }}. Pilih tenggat yang realistis agar pesanan Anda bisa dikerjakan tepat waktu.</p>
             <span class="badge {{ $statusKap[1] }} mt-4 px-3 py-1 text-xs">{{ $statusKap[0] }}</span>
         </div>
-        <div class="card bg-lime p-6">
+
+        {{-- kartu rating: klik untuk membuka semua ulasan --}}
+        <{{ $tagUlasan }} @if ($linkUlasan) href="{{ $linkUlasan }}" aria-label="Lihat semua ulasan pelanggan" @endif
+            class="card group block bg-lime p-6 {{ $linkUlasan ? 'transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#121826]' : '' }}">
             <p class="eyebrow text-ink">Kata pelanggan</p>
             @if ($jumlahUlasan > 0)
                 <div class="mt-2 flex items-end gap-3"><span class="font-display text-6xl font-extrabold leading-none">{{ number_format($ratingRataRata, 1, ',', '.') }}</span><span class="pb-1 text-sm font-semibold">dari 5</span></div>
@@ -58,7 +65,10 @@
                 <h2 class="mt-2 font-display text-3xl font-extrabold">Belum ada ulasan.</h2>
                 <p class="mt-2 text-sm">Ulasan muncul setelah pelanggan memberi rating pada proyek yang selesai.</p>
             @endif
-        </div>
+            @if ($linkUlasan)
+                <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold underline underline-offset-4">Lihat semua ulasan <x-icon name="chevron-right" class="size-4 transition group-hover:translate-x-1" /></span>
+            @endif
+        </{{ $tagUlasan }}>
     </div>
 </section>
 
