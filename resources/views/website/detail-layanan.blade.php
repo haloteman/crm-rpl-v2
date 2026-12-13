@@ -4,9 +4,14 @@
 @section('content')
 <section class="border-b-2 border-ink">
     <div class="mx-auto max-w-6xl px-4 py-10">
-        <nav class="text-sm font-semibold">
-            <a href="{{ route('website.layanan') }}" class="underline underline-offset-4">Layanan</a> / {{ $layanan->name }}
-        </nav>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('website.layanan') }}" class="btn-outline px-3 py-1.5 text-xs">
+                <x-icon name="arrow-left" class="size-3.5" /> Kembali ke Layanan
+            </a>
+            <nav class="text-sm font-semibold text-slate-600" aria-label="Lokasi halaman">
+                <a href="{{ route('website.layanan') }}" class="underline underline-offset-4">Layanan</a> / {{ $layanan->name }}
+            </nav>
+        </div>
 
         <div class="mt-8 grid items-center gap-10 md:grid-cols-2">
             <x-ikon-layanan :layanan="$layanan" class="size-72! rounded-3xl! shadow-hard! [&>svg]:size-28!" />

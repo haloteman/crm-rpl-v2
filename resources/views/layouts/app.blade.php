@@ -2,28 +2,48 @@
 
 @php
     $me = auth()->user();
+    $customer = $me->hasRole('Customer');
 
-    // badge angka di menu (sesuai desain): pesanan menunggu konsultasi, proyek belum ditugaskan, notifikasi belum dibaca
-    $badgePesanan = $me->can('order.view') ? \App\Models\Order::whereRelation('status', 'code', 'menunggu_konsultasi')->count() : 0;
+    // ---- angka notifikasi di menu ----
+    $badgePesananMasuk = $me->can('order.view') ? \App\Models\Order::whereRelation('status', 'code', 'menunggu_konsultasi')->count() : 0;
     $badgePenugasan = $me->can('project.assign') ? \App\Models\Project::whereRelation('status', 'code', 'menunggu_penugasan')->count() : 0;
-    $badgeNotifikasi = $me->hasRole('Customer') ? $me->unreadNotifications->count() : 0;
+
+    // proyek yang diminta revisi oleh pelanggan: semua (Owner, Kepala Staf) dan milik sendiri (Desainer, Kepala Staf)
+    $badgeRevisiSemua = $me->hasAnyRole(['Owner', 'Kepala Staf Desainer']) ? \App\Models\Project::whereRelation('status', 'code', 'revisi')->count() : 0;
+    $badgeRevisiSaya = $me->can('order.assigned') ? \App\Models\Project::where('designer_id', $me->id)->whereRelation('status', 'code', 'revisi')->count() : 0;
+
+    // pelanggan yang mendaftar dalam 7 hari terakhir
+    $badgePelangganBaru = $me->can('customer.view') ? \App\Models\User::role('Customer')->where('created_at', '>=', now()->subDays(7))->count() : 0;
+
+    // pesan chat yang belum dibaca (customer, desainer, kepala staf)
+    $badgeChat = 0;
+    if ($me->hasAnyRole(['Customer', 'Desainer', 'Kepala Staf Desainer'])) {
+        $badgeChat = \App\Models\ChatParticipant::with('chat')->where('user_id', $me->id)->whereNull('left_at')->get()
+            ->sum(fn ($peserta) => $peserta->jumlahBelumDibaca());
+    }
+
+    // customer: notifikasi belum dibaca dan jumlah pesanan yang berubah statusnya
+    $badgeNotifikasi = $customer ? $me->unreadNotifications->count() : 0;
+    $badgePesananSaya = $customer
+        ? $me->unreadNotifications->map(fn ($n) => $n->data['order_code'] ?? null)->filter()->unique()->count()
+        : 0;
 
     $menu = [
         ['route' => 'beranda', 'label' => 'Dashboard', 'icon' => 'dashboard', 'group' => 'Menu'],
 
         // customer
-        ['route' => 'pesanan.index', 'label' => 'Pesanan Saya', 'icon' => 'shopping-bag', 'match' => 'pesanan.*', 'permission' => 'order.own'],
-        ['route' => 'chat.index', 'label' => 'Chat', 'icon' => 'chat', 'match' => 'chat.*', 'role' => 'Customer'],
+        ['route' => 'pesanan.index', 'label' => 'Pesanan Saya', 'icon' => 'shopping-bag', 'match' => 'pesanan.*', 'permission' => 'order.own', 'badge' => $badgePesananSaya],
+        ['route' => 'chat.index', 'label' => 'Chat', 'icon' => 'chat', 'match' => 'chat.*', 'role' => 'Customer', 'badge' => $badgeChat],
         ['route' => 'notifikasi.index', 'label' => 'Notifikasi', 'icon' => 'bell', 'match' => 'notifikasi.*', 'role' => 'Customer', 'badge' => $badgeNotifikasi],
         ['route' => 'profil.show', 'label' => 'Pengaturan', 'icon' => 'settings', 'match' => 'profil.*', 'role' => 'Customer'],
 
         // layanan dan proyek
-        ['route' => 'pesanan-masuk.index', 'label' => 'Pesanan Masuk', 'icon' => 'penawaran', 'match' => 'pesanan-masuk.*', 'permission' => 'order.view', 'group' => 'Layanan dan Proyek', 'badge' => $badgePesanan],
+        ['route' => 'pesanan-masuk.index', 'label' => 'Pesanan Masuk', 'icon' => 'penawaran', 'match' => 'pesanan-masuk.*', 'permission' => 'order.view', 'group' => 'Layanan dan Proyek', 'badge' => $badgePesananMasuk],
         ['route' => 'katalog.index', 'label' => 'Katalog Layanan', 'icon' => 'folder', 'match' => 'katalog.*', 'permission' => 'service.manage', 'group' => 'Layanan dan Proyek'],
         ['route' => 'penugasan.index', 'label' => 'Penugasan Proyek', 'icon' => 'clipboard', 'match' => 'penugasan.*', 'permission' => 'project.assign', 'group' => 'Layanan dan Proyek', 'badge' => $badgePenugasan],
-        ['route' => 'pemantauan.index', 'label' => 'Pemantauan Proyek', 'icon' => 'monitor', 'match' => 'pemantauan.*', 'anyrole' => ['Owner', 'Kepala Staf Desainer'], 'group' => 'Layanan dan Proyek'],
-        ['route' => 'proyek-saya.index', 'label' => 'Proyek Saya', 'icon' => 'star', 'match' => 'proyek-saya.*', 'permission' => 'order.assigned', 'group' => 'Layanan dan Proyek'],
-        ['route' => 'chat.index', 'label' => 'Chat Proyek', 'icon' => 'chat', 'match' => 'chat.*', 'anyrole' => ['Desainer', 'Kepala Staf Desainer'], 'group' => 'Layanan dan Proyek'],
+        ['route' => 'pemantauan.index', 'label' => 'Pemantauan Proyek', 'icon' => 'monitor', 'match' => 'pemantauan.*', 'anyrole' => ['Owner', 'Kepala Staf Desainer'], 'group' => 'Layanan dan Proyek', 'badge' => $badgeRevisiSemua],
+        ['route' => 'proyek-saya.index', 'label' => 'Proyek Saya', 'icon' => 'star', 'match' => 'proyek-saya.*', 'permission' => 'order.assigned', 'group' => 'Layanan dan Proyek', 'badge' => $badgeRevisiSaya],
+        ['route' => 'chat.index', 'label' => 'Chat Proyek', 'icon' => 'chat', 'match' => 'chat.*', 'anyrole' => ['Desainer', 'Kepala Staf Desainer'], 'group' => 'Layanan dan Proyek', 'badge' => $badgeChat],
         ['route' => 'kapasitas.index', 'label' => 'Kapasitas Mingguan', 'icon' => 'calendar', 'match' => 'kapasitas.*', 'role' => 'Owner', 'group' => 'Layanan dan Proyek'],
 
         // keuangan (Owner)
@@ -32,7 +52,7 @@
         ['route' => 'rekap.index', 'label' => 'Rekap Bagi Hasil', 'icon' => 'chart-bar', 'match' => 'rekap.*', 'permission' => 'revenue.view', 'group' => 'Keuangan'],
 
         // pelanggan dan akses
-        ['route' => 'pelanggan.index', 'label' => 'Data Pelanggan', 'icon' => 'customer', 'match' => 'pelanggan.*', 'permission' => 'customer.view', 'group' => 'Pelanggan dan Akses'],
+        ['route' => 'pelanggan.index', 'label' => 'Data Pelanggan', 'icon' => 'customer', 'match' => 'pelanggan.*', 'permission' => 'customer.view', 'group' => 'Pelanggan dan Akses', 'badge' => $badgePelangganBaru],
         ['route' => 'users.index', 'label' => 'User Management', 'icon' => 'user-cog', 'match' => 'users.*', 'permission' => 'user.view', 'group' => 'Pelanggan dan Akses'],
     ];
 
@@ -55,7 +75,7 @@
 @endphp
 
 @section('body')
-@if ($me->hasRole('Customer'))
+@if ($customer)
     {{-- portal customer: navbar di atas --}}
     <div x-data="{ menu: false }" class="min-h-screen">
         <header class="sticky top-0 z-20 border-b-2 border-ink bg-white">
@@ -68,7 +88,7 @@
                         <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
                            class="inline-flex items-center gap-1.5 rounded-lg border-2 px-3 py-1.5 font-semibold {{ $active ? 'border-ink bg-lime shadow-hard-sm' : 'border-transparent hover:border-ink' }}">
                             {{ $item['label'] }}
-                            @if (! empty($item['badge'])) <span class="rounded-full bg-coral px-1.5 text-[10px] font-bold leading-4 text-white">{{ $item['badge'] }}</span> @endif
+                            @if (! empty($item['badge'])) <span class="rounded-full bg-coral px-1.5 text-[10px] font-bold leading-4 text-white">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span> @endif
                         </a>
                     @endforeach
                 </nav>
@@ -84,14 +104,17 @@
                     </form>
                 </div>
 
-                <button type="button" class="ml-auto md:hidden" @click="menu = ! menu" aria-label="Buka menu"><x-icon name="menu" class="size-6" /></button>
+                <button type="button" class="relative ml-auto md:hidden" @click="menu = ! menu" aria-label="Buka menu">
+                    <x-icon name="menu" class="size-6" />
+                    @if (($badgeNotifikasi + $badgeChat) > 0) <span class="absolute -right-1 -top-1 size-2.5 rounded-full border border-ink bg-coral"></span> @endif
+                </button>
             </div>
 
             <nav x-show="menu" x-cloak class="flex flex-col gap-1 border-t-2 border-ink px-4 py-3 text-sm md:hidden">
                 @foreach ($menu as $item)
                     <a href="{{ route($item['route']) }}" class="flex items-center justify-between rounded-lg px-3 py-2 font-semibold">
                         {{ $item['label'] }}
-                        @if (! empty($item['badge'])) <span class="rounded-full bg-coral px-1.5 text-[10px] font-bold leading-4 text-white">{{ $item['badge'] }}</span> @endif
+                        @if (! empty($item['badge'])) <span class="rounded-full bg-coral px-1.5 text-[10px] font-bold leading-4 text-white">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span> @endif
                     </a>
                 @endforeach
                 <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener" class="btn bg-sun mt-2 py-2 text-xs">Tanya via WhatsApp</a>
@@ -131,7 +154,7 @@
                         <x-icon :name="$item['icon']" class="size-5 shrink-0" />
                         <span class="flex-1 leading-tight">{{ $item['label'] }}</span>
                         @if (! empty($item['badge']))
-                            <span class="rounded-full border-2 border-ink bg-coral px-1.5 text-[11px] font-bold leading-4">{{ $item['badge'] }}</span>
+                            <span class="rounded-full border-2 border-ink bg-coral px-1.5 text-[11px] font-bold leading-4">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
                         @endif
                     </a>
                 @endforeach
