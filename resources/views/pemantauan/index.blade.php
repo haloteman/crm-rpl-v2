@@ -13,7 +13,7 @@
 
 @if ($isOwner)
     <div class="mt-5 flex items-start gap-3 rounded-xl border-2 border-ink bg-sky-100 px-4 py-3 text-sm">
-        <x-icon name="info" class="mt-0.5 size-5 shrink-0" />
+        <x-icon name="info" class="mt-0.12 size-5 shrink-0" />
         <p><strong>Mode lihat:</strong> Owner tidak mengubah proyek. Penugasan dan pemindahan dilakukan Kepala Staf Desainer.</p>
     </div>
 @endif

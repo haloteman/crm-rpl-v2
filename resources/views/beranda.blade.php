@@ -98,10 +98,6 @@
             default => ['Proyek aktif', 'Mendekati tenggat', 'Selesai bulan ini'],
         };
     @endphp
-    <div class="mt-5 grid gap-5 md:grid-cols-3">
-        @foreach ($kartu as $judul)
-            <div class="rounded-2xl border-2 border-dashed border-ink p-5"><h3 class="font-display text-lg font-extrabold">{{ $judul }}</h3><span class="tag mt-6">Menunggu Modul 5</span></div>
-        @endforeach
-    </div>
+    
 @endif
 @endsection
