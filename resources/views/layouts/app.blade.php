@@ -165,8 +165,6 @@
             <header class="relative z-20 flex h-16 items-center justify-between gap-3 border-b-2 border-ink bg-paper px-4 text-xs sm:px-8">
                 <div class="flex min-w-0 items-center gap-2">
                     <button type="button" class="lg:hidden" @click="sidebar = true" aria-label="Buka menu"><x-icon name="menu" class="size-5" /></button>
-                    <x-icon name="clock" class="hidden size-4 shrink-0 sm:block" />
-                    <span class="hidden truncate sm:inline">Sesi aktif. Berakhir otomatis setelah 12 jam tanpa aktivitas.</span>
                 </div>
 
                 <div class="flex items-center gap-4">
