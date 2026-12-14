@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\CapacitySetting;
 use App\Models\ClosureReason;
-use App\Models\CostType;
 use App\Models\ProfitShareParty;
 use App\Models\ProfitShareScheme;
 use App\Models\Role;
@@ -188,9 +187,7 @@ class DatabaseSeeder extends Seeder
             ['other', 'Lainnya'],
         ];
 
-        foreach ($jenisBiaya as $urutan => [$kode, $label]) {
-            CostType::create(['code' => $kode, 'label' => $label, 'sort_order' => $urutan + 1]);
-        }
+
 
         // persentase sementara, menunggu konfirmasi client
         $skema = ProfitShareScheme::create([

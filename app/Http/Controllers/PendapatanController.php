@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CostType;
 use App\Models\PaymentTransaction;
+use App\Models\ProfitShareParty;
 use App\Models\Project;
 use App\Models\Service;
 use App\Services\EksporCsv;
@@ -87,17 +87,24 @@ class PendapatanController extends Controller
 
     public function proyek(Project $project)
     {
-        $project->load('order.service', 'order.customer', 'order.pricing', 'order.payments', 'designer', 'costs.costType', 'settlement.shares.party', 'settlement.shares.recipient');
+        $project->load('order.service', 'order.customer', 'order.pricing', 'order.payments', 'designer', 'settlement.shares.party', 'settlement.shares.recipient');
 
-        $pendapatanKotor = $project->order->totalDibayar();
-        $totalBiaya = $project->costs->sum('amount');
+        // potongan dan bersih baru ada setelah bagi hasil dihitung (proyek selesai dan lunas)
+        $potongan = null;
+        $pendapatanBersih = null;
+
+        if ($project->settlement) {
+            $potongan = $project->settlement->shares
+                ->filter(fn ($bagian) => $bagian->party->code != ProfitShareParty::PERUSAHAAN_OWNER)
+                ->sum('amount');
+            $pendapatanBersih = $project->settlement->net_revenue - $potongan;
+        }
 
         return view('pendapatan.proyek', [
             'project' => $project,
-            'pendapatanKotor' => $pendapatanKotor,
-            'totalBiaya' => $totalBiaya,
-            'pendapatanBersih' => $pendapatanKotor - $totalBiaya,
-            'jenisBiaya' => CostType::where('is_active', true)->orderBy('sort_order')->get(),
+            'pendapatanKotor' => $project->order->totalDibayar(),
+            'potongan' => $potongan,
+            'pendapatanBersih' => $pendapatanBersih,
         ]);
     }
 }

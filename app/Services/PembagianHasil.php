@@ -21,8 +21,7 @@ class PembagianHasil
         $skema = ProfitShareScheme::aktif();
 
         $kotor = $project->order->totalDibayar();
-        $biaya = $project->costs()->sum('amount');
-        $bersih = $kotor - $biaya;
+        $bersih = $kotor;
 
         $bagian = [];
         $totalBagian = 0;
@@ -52,7 +51,7 @@ class PembagianHasil
         $settlement = $project->settlement()->create([
             'scheme_id' => $skema->id,
             'gross_revenue' => $kotor,
-            'direct_cost_total' => $biaya,
+            'direct_cost_total' => 0,
             'net_revenue' => $bersih,
             'rounding_diff' => $selisih,
             'calculated_at' => now(),

@@ -105,14 +105,12 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::get('/riwayat-pendapatan', [PendapatanController::class, 'index'])->name('pendapatan.index');
         Route::get('/riwayat-pendapatan/ekspor', [PendapatanController::class, 'ekspor'])->name('pendapatan.ekspor');
         Route::get('/riwayat-pendapatan/proyek/{project}', [PendapatanController::class, 'proyek'])->name('pendapatan.proyek');
-        Route::post('/riwayat-pendapatan/proyek/{project}/biaya', [BiayaController::class, 'simpan'])->middleware('permission:revenue.manage')->name('biaya.simpan');
-        Route::post('/biaya-proyek/{biaya}/ubah', [BiayaController::class, 'ubah'])->middleware('permission:revenue.manage')->name('biaya.ubah');
         Route::get('/skema-bagi-hasil', [SkemaBagiHasilController::class, 'index'])->middleware('permission:revenue.manage')->name('skema.index');
         Route::post('/skema-bagi-hasil', [SkemaBagiHasilController::class, 'simpan'])->middleware('permission:revenue.manage')->name('skema.simpan');
         Route::get('/bukti-pembayaran/{bukti}', [PembayaranController::class, 'unduhBukti'])->name('bukti.unduh');
         Route::get('/rekap-bagi-hasil', [RekapBagiHasilController::class, 'index'])->name('rekap.index');
         Route::post('/rekap-bagi-hasil/kas', [RekapBagiHasilController::class, 'simpanKas'])->middleware('permission:revenue.manage')->name('rekap.kas');
-        Route::post('/biaya-proyek/{biaya}/hapus', [BiayaController::class, 'hapus'])->middleware('permission:revenue.manage')->name('biaya.hapus');
+
     });
 
     Route::middleware('permission:marketing.view')->group(function () {

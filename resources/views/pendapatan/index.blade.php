@@ -6,12 +6,12 @@
 @php
     $namaBulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $rp = fn ($x) => 'Rp'.number_format($x, 0, ',', '.');
-    $maks = max(1, collect($perBulan)->max('kotor'));
+    $maks = max(1, collect($perBulan)->max('kotor'), collect($perBulan)->max('bersih'));
     $periode = $bulan ? $namaBulan[(int) $bulan].' '.$tahun : 'Tahun '.$tahun;
 @endphp
 <p class="eyebrow">Keuangan</p>
 <h1 class="page-title mt-1">Riwayat pendapatan.</h1>
-<p class="page-sub max-w-xl">Seluruh pembayaran yang valid. Pendapatan bersih = pendapatan kotor dikurangi biaya langsung proyek.</p>
+<p class="page-sub max-w-xl">Seluruh pembayaran yang valid. Pendapatan bersih = kotor dikurangi bagian Desainer, Kepala Staf, dan Admin, dihitung dari proyek yang sudah selesai dan lunas.</p>
 
 {{-- ringkasan periode --}}
 <form method="GET" action="{{ route('pendapatan.index') }}" class="mt-5 flex flex-wrap items-end gap-3">
@@ -38,14 +38,17 @@
     <div class="card bg-ink p-5 text-white">
         <div class="text-xs font-bold uppercase tracking-wider text-lime">Pendapatan kotor · {{ $periode }}</div>
         <div class="mt-2 font-display text-3xl font-extrabold text-lime">{{ $rp($ringkasan['kotor']) }}</div>
+        <div class="mt-1 text-xs text-slate-300">Seluruh pembayaran valid yang diterima</div>
     </div>
     <div class="card p-5">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Biaya langsung</div>
-        <div class="mt-2 font-display text-3xl font-extrabold">{{ $rp($ringkasan['biaya']) }}</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Bagian Desainer, Kepala Staf, Admin</div>
+        <div class="mt-2 font-display text-3xl font-extrabold">{{ $rp($ringkasan['potongan']) }}</div>
+        <div class="mt-1 text-xs text-slate-500">Dari proyek yang bagi hasilnya dihitung pada periode ini</div>
     </div>
     <div class="card bg-lime p-5">
         <div class="text-xs font-bold uppercase tracking-wider">Pendapatan bersih</div>
         <div class="mt-2 font-display text-3xl font-extrabold">{{ $rp($ringkasan['bersih']) }}</div>
+        <div class="mt-1 text-xs">Proyek selesai dan lunas: {{ $rp($ringkasan['dasar']) }} − {{ $rp($ringkasan['potongan']) }}</div>
     </div>
 </div>
 

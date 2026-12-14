@@ -3,12 +3,16 @@
 namespace App\Services;
 
 use App\Models\PaymentTransaction;
-use App\Models\ProjectCost;
+use App\Models\ProfitShareParty;
+use App\Models\ProjectSettlement;
+use App\Models\ProjectSettlementShare;
 use Carbon\Carbon;
 
 class RingkasanPendapatan
 {
-    // kotor = pembayaran valid, bersih = kotor dikurangi biaya langsung, pesanan dibatalkan/ditolak tidak dihitung
+    // kotor = pembayaran valid, pesanan dibatalkan/ditolak tidak dihitung
+    // potongan = bagian Desainer, Kepala Staf, dan Admin dari proyek yang bagi hasilnya dihitung pada periode ini
+    // bersih = dasar bagi hasil proyek tersebut dikurangi potongan (sama dengan bagian Kas Perusahaan dan Owner)
     public static function periode($dari, $sampai)
     {
         $kotor = PaymentTransaction::where('status', PaymentTransaction::VALID)
@@ -16,12 +20,20 @@ class RingkasanPendapatan
             ->whereRelation('order.status', fn ($query) => $query->whereNotIn('code', ['dibatalkan', 'ditolak']))
             ->sum('amount');
 
-        $biaya = ProjectCost::whereBetween('incurred_at', [$dari, $sampai])->sum('amount');
+        $awal = Carbon::parse($dari)->startOfDay();
+        $akhir = Carbon::parse($sampai)->endOfDay();
+
+        $dasarBagiHasil = ProjectSettlement::whereBetween('calculated_at', [$awal, $akhir])->sum('net_revenue');
+
+        $potongan = ProjectSettlementShare::whereHas('settlement', fn ($query) => $query->whereBetween('calculated_at', [$awal, $akhir]))
+            ->whereRelation('party', 'code', '!=', ProfitShareParty::PERUSAHAAN_OWNER)
+            ->sum('amount');
 
         return [
             'kotor' => $kotor,
-            'biaya' => $biaya,
-            'bersih' => $kotor - $biaya,
+            'dasar' => $dasarBagiHasil,
+            'potongan' => $potongan,
+            'bersih' => $dasarBagiHasil - $potongan,
         ];
     }
 
