@@ -51,6 +51,13 @@
         ['route' => 'skema.index', 'label' => 'Skema Bagi Hasil', 'icon' => 'chart-pie', 'match' => 'skema.*', 'permission' => 'revenue.manage', 'group' => 'Keuangan'],
         ['route' => 'rekap.index', 'label' => 'Rekap Bagi Hasil', 'icon' => 'chart-bar', 'match' => 'rekap.*', 'permission' => 'revenue.view', 'group' => 'Keuangan'],
 
+        // marketing
+        ['route' => 'segmentasi.index', 'label' => 'Segmentasi RFM', 'icon' => 'chart-bar', 'match' => 'segmentasi.*', 'permission' => 'marketing.view', 'group' => 'Marketing'],
+        ['route' => 'template-promo.index', 'label' => 'Template Promo', 'icon' => 'gift', 'match' => 'template-promo.*', 'permission' => 'marketing.send', 'group' => 'Marketing'],
+        ['route' => 'kirim-promo.index', 'label' => 'Kirim Promo', 'icon' => 'paper-airplane', 'match' => 'kirim-promo.*', 'permission' => 'marketing.send', 'group' => 'Marketing'],
+        ['route' => 'pantau-marketing.index', 'label' => 'Pantau Marketing', 'icon' => 'monitor', 'match' => 'pantau-marketing.*', 'role' => 'Owner', 'group' => 'Marketing'],
+        ['route' => 'pengaturan-rfm.edit', 'label' => 'Pengaturan RFM', 'icon' => 'settings', 'match' => 'pengaturan-rfm.*', 'role' => 'Owner', 'group' => 'Marketing'],
+
         // pelanggan dan akses
         ['route' => 'pelanggan.index', 'label' => 'Data Pelanggan', 'icon' => 'customer', 'match' => 'pelanggan.*', 'permission' => 'customer.view', 'group' => 'Pelanggan dan Akses', 'badge' => $badgePelangganBaru],
         ['route' => 'users.index', 'label' => 'User Management', 'icon' => 'user-cog', 'match' => 'users.*', 'permission' => 'user.view', 'group' => 'Pelanggan dan Akses'],
