@@ -12,32 +12,33 @@
 <div x-data="{ dialog: null }">
     <p class="eyebrow">Marketing</p>
     <h1 class="page-title mt-1">Kirim <span class="mark">promo</span>.</h1>
-    <p class="page-sub max-w-xl">Pilih segmen dan template, lalu tekan Kirim pada setiap pelanggan. WhatsApp terbuka di tab baru dengan pesan yang sudah terisi.</p>
+    <p class="page-sub max-w-xl">Klik kartu segmen, lalu tekan Kirim pada setiap pelanggan. WhatsApp terbuka di tab baru dengan pesan yang sudah terisi.</p>
 
-    <form method="GET" action="{{ route('kirim-promo.index') }}" class="card mt-6 flex flex-wrap items-end gap-3 p-5">
-        <div>
-            <label for="segmen" class="label">Segmen sasaran</label>
-            <select id="segmen" name="segmen" class="field mt-1.5">
-                <option value="">Pilih segmen</option>
-                @foreach ($segmen as $kode => $nama)
-                    <option value="{{ $kode }}" @selected(request('segmen') == $kode)>{{ $simbol[$kode] }} {{ $nama }}</option>
-                @endforeach
-            </select>
+    <div class="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        @foreach ($segmen as $kode => $nama)
+            <a href="{{ route('kirim-promo.index', array_filter(['segmen' => $kode, 'template' => $template?->id])) }}"
+               @if (request('segmen') == $kode) aria-current="true" @endif
+               class="card p-4 hover:bg-lime-tint {{ request('segmen') == $kode ? 'bg-lime' : '' }}">
+                <p class="text-xs font-bold">{{ $simbol[$kode] }} {{ $nama }}</p>
+                <p class="mt-2 font-display text-3xl font-extrabold">{{ $jumlahPerSegmen[$kode] ?? 0 }}</p>
+                <p class="text-xs text-slate-500">pelanggan</p>
+            </a>
+        @endforeach
+    </div>
+
+    @if ($templates->isEmpty())
+        <p class="mt-4 text-sm text-slate-500">Belum ada template. <a href="{{ route('template-promo.create') }}" class="font-bold text-violet underline underline-offset-4">Buat template</a> dulu.</p>
+    @elseif (! isset($segmen[request('segmen')]))
+        <p class="card mt-5 p-8 text-center text-sm text-slate-500">Klik salah satu kartu segmen di atas untuk melihat daftar pelanggannya.</p>
+    @else
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+            <p class="mr-1 text-sm font-bold">Template:</p>
+            @foreach ($templates as $pilihan)
+                <a href="{{ route('kirim-promo.index', ['segmen' => request('segmen'), 'template' => $pilihan->id]) }}"
+                   class="chip {{ $template->id == $pilihan->id ? 'chip-active' : '' }}">{{ $pilihan->title }}</a>
+            @endforeach
         </div>
-        <div>
-            <label for="template" class="label">Template promo</label>
-            <select id="template" name="template" class="field mt-1.5">
-                <option value="">Pilih template</option>
-                @foreach ($templates as $pilihan)
-                    <option value="{{ $pilihan->id }}" @selected(request('template') == $pilihan->id)>{{ $pilihan->title }}</option>
-                @endforeach
-            </select>
-        </div>
-        <button class="btn-dark">Tampilkan Sasaran</button>
-        @if ($templates->isEmpty())
-            <p class="text-sm text-slate-500">Belum ada template. <a href="{{ route('template-promo.create') }}" class="font-bold text-violet underline underline-offset-4">Buat template</a> dulu.</p>
-        @endif
-    </form>
+    @endif
 
     @if ($panduan)
         <div class="mt-4 flex items-start gap-3 rounded-xl border-2 border-ink bg-lime-tint px-4 py-3 text-sm">
@@ -52,12 +53,12 @@
         </div>
     @enderror
 
-    @if ($template)
+    @if ($template && isset($segmen[request('segmen')]))
         <div class="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_320px]">
             <section class="card">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line p-5">
                     <div>
-                        <p class="eyebrow">{{ $segmen[request('segmen')] ?? '-' }}</p>
+                        <p class="eyebrow">{{ $segmen[request('segmen')] }}</p>
                         <h2 class="font-display text-xl font-extrabold">{{ $template->title }}</h2>
                     </div>
                     <p class="rounded-lg border-2 border-ink bg-lime px-3 py-1.5 text-sm font-bold">Terkirim {{ $terkirim }} dari {{ $antrean->count() }}</p>

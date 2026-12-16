@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'wajib-ganti-password' => \App\Http\Middleware\WajibGantiPassword::class,
         ]);
 
+        $middleware->web(append: [\App\Http\Middleware\TandaiMenuDilihat::class]);
+
         // user yang sudah login lalu buka /login diarahkan ke beranda
         $middleware->redirectUsersTo(fn () => route('beranda'));
 

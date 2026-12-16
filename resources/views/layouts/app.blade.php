@@ -5,15 +5,20 @@
     $customer = $me->hasRole('Customer');
 
     // ---- angka notifikasi di menu ----
-    $badgePesananMasuk = $me->can('order.view') ? \App\Models\Order::whereRelation('status', 'code', 'menunggu_konsultasi')->count() : 0;
-    $badgePenugasan = $me->can('project.assign') ? \App\Models\Project::whereRelation('status', 'code', 'menunggu_penugasan')->count() : 0;
+    // hanya menghitung hal baru sejak menu itu terakhir dibuka
+    $sejak = fn ($menu, $awal = '1970-01-02 00:00:00') => $me->meta['menu_dilihat'][$menu] ?? $awal;
+    $baruRevisi = fn ($query, $menu) => $query->whereRelation('status', 'code', 'revisi')
+        ->whereHas('statusHistories', fn ($q) => $q->where('to_status', 'revisi')->where('changed_at', '>', $sejak($menu)));
+
+    $badgePesananMasuk = $me->can('order.view') ? \App\Models\Order::whereRelation('status', 'code', 'menunggu_konsultasi')->where('created_at', '>', $sejak('pesanan-masuk.index'))->count() : 0;
+    $badgePenugasan = $me->can('project.assign') ? \App\Models\Project::whereRelation('status', 'code', 'menunggu_penugasan')->where('created_at', '>', $sejak('penugasan.index'))->count() : 0;
 
     // proyek yang diminta revisi oleh pelanggan: semua (Owner, Kepala Staf) dan milik sendiri (Desainer, Kepala Staf)
-    $badgeRevisiSemua = $me->hasAnyRole(['Owner', 'Kepala Staf Desainer']) ? \App\Models\Project::whereRelation('status', 'code', 'revisi')->count() : 0;
-    $badgeRevisiSaya = $me->can('order.assigned') ? \App\Models\Project::where('designer_id', $me->id)->whereRelation('status', 'code', 'revisi')->count() : 0;
+    $badgeRevisiSemua = $me->hasAnyRole(['Owner', 'Kepala Staf Desainer']) ? $baruRevisi(\App\Models\Project::query(), 'pemantauan.index')->count() : 0;
+    $badgeRevisiSaya = $me->can('order.assigned') ? $baruRevisi(\App\Models\Project::where('designer_id', $me->id), 'proyek-saya.index')->count() : 0;
 
-    // pelanggan yang mendaftar dalam 7 hari terakhir
-    $badgePelangganBaru = $me->can('customer.view') ? \App\Models\User::role('Customer')->where('created_at', '>=', now()->subDays(7))->count() : 0;
+    // pelanggan baru (kalau menu belum pernah dibuka: 7 hari terakhir)
+    $badgePelangganBaru = $me->can('customer.view') ? \App\Models\User::role('Customer')->where('created_at', '>', $sejak('pelanggan.index', now()->subDays(7)->toDateTimeString()))->count() : 0;
 
     // pesan chat yang belum dibaca (customer, desainer, kepala staf)
     $badgeChat = 0;
@@ -22,10 +27,10 @@
             ->sum(fn ($peserta) => $peserta->jumlahBelumDibaca());
     }
 
-    // customer: notifikasi belum dibaca dan jumlah pesanan yang berubah statusnya
-    $badgeNotifikasi = $customer ? $me->unreadNotifications->count() : 0;
+    // customer: notifikasi belum dibaca yang masuk setelah menu terakhir dibuka
+    $badgeNotifikasi = $customer ? $me->unreadNotifications->where('created_at', '>', $sejak('notifikasi.index'))->count() : 0;
     $badgePesananSaya = $customer
-        ? $me->unreadNotifications->map(fn ($n) => $n->data['order_code'] ?? null)->filter()->unique()->count()
+        ? $me->unreadNotifications->where('created_at', '>', $sejak('pesanan.index'))->map(fn ($n) => $n->data['order_code'] ?? null)->filter()->unique()->count()
         : 0;
 
     $menu = [

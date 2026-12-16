@@ -15,7 +15,9 @@ class KirimPromoController extends Controller
     public function index(Request $request)
     {
         $templates = PromoTemplate::latest()->get();
-        $template = $templates->firstWhere('id', $request->template);
+        // tanpa pilihan, pakai template terbaru supaya cukup sekali klik kartu segmen
+        $template = $templates->firstWhere('id', $request->template) ?? $templates->first();
+        $jumlahPerSegmen = CustomerRfmScore::selectRaw('segment, COUNT(*) as jumlah')->groupBy('segment')->pluck('jumlah', 'segment');
         $antrean = collect();
 
         if ($template && isset(CustomerRfmScore::SEGMEN[$request->segmen])) {
@@ -43,7 +45,7 @@ class KirimPromoController extends Controller
                 ->values();
         }
 
-        return view('marketing.kirim', compact('templates', 'template', 'antrean'));
+        return view('marketing.kirim', compact('templates', 'template', 'antrean', 'jumlahPerSegmen'));
     }
 
     // riwayat dicatat saat tombol Kirim ditekan, lalu WhatsApp dibuka dengan pesan yang sudah terisi
