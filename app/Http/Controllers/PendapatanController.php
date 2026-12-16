@@ -6,36 +6,129 @@ use App\Models\PaymentTransaction;
 use App\Models\ProfitShareParty;
 use App\Models\Project;
 use App\Models\Service;
-use App\Services\EksporCsv;
+use App\Services\LaporanPendapatanXlsx;
 use App\Services\RingkasanPendapatan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class PendapatanController extends Controller
 {
+    private const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
     public function index(Request $request)
     {
-        $query = $this->transaksiTerfilter($request);
-
-        // ringkasan per bulan, atau per tahun kalau bulan tidak dipilih
-        $tahun = $request->input('tahun', now()->year);
-        $bulan = $request->input('bulan');
+        $periode = $this->periode($request);
+        $query = $this->transaksiTerfilter($request, $periode);
 
         return view('pendapatan.index', [
-            'ringkasan' => $bulan ? RingkasanPendapatan::bulan($tahun, $bulan) : RingkasanPendapatan::tahun($tahun),
-            'perBulan' => RingkasanPendapatan::perBulan($tahun),
-            'tahun' => $tahun,
-            'bulan' => $bulan,
+            'ringkasan' => RingkasanPendapatan::periode($periode['dari']->toDateString(), $periode['sampai']->toDateString()),
+            'perBulan' => RingkasanPendapatan::perBulan($periode['tahun']),
+            'periode' => $periode,
+            'paramPeriode' => $this->parameterPeriode($periode),
             'transaksi' => (clone $query)->paginate(10)->withQueryString(),
             'totalFilter' => (clone $query)->sum('amount'),
             'semuaLayanan' => Service::orderBy('sort_order')->get(),
         ]);
     }
 
-    // transaksi valid sesuai filter di halaman, dipakai tabel dan ekspor
-    private function transaksiTerfilter(Request $request)
+    // satu periode untuk seluruh halaman (ringkasan, grafik, tabel, ekspor):
+    // mode tahun = satu tahun, bulan = satu bulan, rentang = dari tanggal sampai tanggal (sama = satu hari)
+    private function periode(Request $request): array
+    {
+        $mode = $request->input('mode');
+
+        // tautan lama tanpa mode: tebak dari parameter yang ada
+        if (! in_array($mode, ['tahun', 'bulan', 'rentang'], true)) {
+            $mode = $request->filled('dari') || $request->filled('sampai') ? 'rentang' : ($request->filled('bulan') ? 'bulan' : 'tahun');
+        }
+
+        $tahun = (int) $request->input('tahun', now()->year);
+        $tahun = $tahun >= 2000 && $tahun <= 2100 ? $tahun : now()->year;
+        $bulan = (int) $request->input('bulan');
+        $bulan = $bulan >= 1 && $bulan <= 12 ? $bulan : now()->month;
+
+        if ($mode === 'rentang') {
+            $dari = $this->tanggal($request->input('dari'));
+            $sampai = $this->tanggal($request->input('sampai'));
+
+            if ($dari || $sampai) {
+                $dari ??= $sampai;
+                $sampai ??= $dari;
+
+                if ($dari->gt($sampai)) {
+                    [$dari, $sampai] = [$sampai, $dari];
+                }
+
+                return [
+                    'mode' => 'rentang',
+                    'tahun' => $dari->year,
+                    'bulan' => null,
+                    'dari' => $dari,
+                    'sampai' => $sampai,
+                    'label' => $dari->equalTo($sampai) ? $this->tanggalPanjang($dari) : $this->tanggalPanjang($dari).' – '.$this->tanggalPanjang($sampai),
+                ];
+            }
+
+            $mode = 'tahun'; // rentang kosong, kembali ke tahun
+        }
+
+        if ($mode === 'bulan') {
+            $awal = Carbon::create($tahun, $bulan, 1)->startOfDay();
+
+            return [
+                'mode' => 'bulan',
+                'tahun' => $tahun,
+                'bulan' => $bulan,
+                'dari' => $awal,
+                'sampai' => $awal->copy()->endOfMonth()->startOfDay(),
+                'label' => self::BULAN[$bulan].' '.$tahun,
+            ];
+        }
+
+        return [
+            'mode' => 'tahun',
+            'tahun' => $tahun,
+            'bulan' => null,
+            'dari' => Carbon::create($tahun, 1, 1)->startOfDay(),
+            'sampai' => Carbon::create($tahun, 12, 31)->startOfDay(),
+            'label' => 'Tahun '.$tahun,
+        ];
+    }
+
+    private function tanggal($nilai): ?Carbon
+    {
+        if (! is_string($nilai) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $nilai)) {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromFormat('!Y-m-d', $nilai);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function tanggalPanjang(Carbon $tanggal): string
+    {
+        return $tanggal->day.' '.self::BULAN[$tanggal->month].' '.$tanggal->year;
+    }
+
+    // parameter url yang menjelaskan periode terpilih, dipakai ulang oleh form, tautan reset, dan ekspor
+    private function parameterPeriode(array $periode): array
+    {
+        return match ($periode['mode']) {
+            'rentang' => ['mode' => 'rentang', 'dari' => $periode['dari']->toDateString(), 'sampai' => $periode['sampai']->toDateString()],
+            'bulan' => ['mode' => 'bulan', 'tahun' => $periode['tahun'], 'bulan' => $periode['bulan']],
+            default => ['mode' => 'tahun', 'tahun' => $periode['tahun']],
+        };
+    }
+
+    // transaksi valid pada periode terpilih dan sesuai filter, dipakai tabel dan ekspor
+    private function transaksiTerfilter(Request $request, array $periode)
     {
         $query = PaymentTransaction::with('order.service', 'order.customer')
             ->where('status', PaymentTransaction::VALID)
+            ->whereBetween('paid_at', [$periode['dari']->toDateString(), $periode['sampai']->toDateString()])
             ->latest('paid_at')
             ->latest('id');
 
@@ -44,14 +137,6 @@ class PendapatanController extends Controller
                 $q->where('order_code', 'like', '%'.$request->cari.'%')
                     ->orWhere('contact_name', 'like', '%'.$request->cari.'%');
             });
-        }
-
-        if ($request->filled('dari')) {
-            $query->where('paid_at', '>=', $request->dari);
-        }
-
-        if ($request->filled('sampai')) {
-            $query->where('paid_at', '<=', $request->sampai);
         }
 
         if ($request->filled('layanan')) {
@@ -69,20 +154,45 @@ class PendapatanController extends Controller
         return $query;
     }
 
+    // teks filter aktif untuk kepala laporan
+    private function teksFilter(Request $request): array
+    {
+        $teks = [];
+
+        if ($request->filled('cari')) {
+            $teks[] = 'Pencarian: '.$request->cari;
+        }
+
+        if ($request->filled('layanan')) {
+            $teks[] = 'Layanan: '.(Service::find($request->layanan)?->name ?? '-');
+        }
+
+        if ($request->filled('status_pembayaran')) {
+            $teks[] = 'Status bayar: '.(['unpaid' => 'Belum dibayar', 'dp_received' => 'DP diterima', 'paid' => 'Lunas'][$request->status_pembayaran] ?? $request->status_pembayaran);
+        }
+
+        if ($request->filled('jenis')) {
+            $teks[] = 'Jenis: '.($request->jenis === PaymentTransaction::DP ? 'Hanya DP' : 'Hanya pelunasan');
+        }
+
+        return $teks;
+    }
+
     public function ekspor(Request $request)
     {
-        $baris = $this->transaksiTerfilter($request)->get()->map(fn ($t) => [
-            $t->paid_at->format('d/m/Y'),
-            $t->order->order_code,
-            $t->order->contact_name,
-            $t->order->service->name,
-            $t->payment_type === PaymentTransaction::DP ? 'DP' : 'Pelunasan',
-            $t->method === 'qris' ? 'QRIS' : 'Transfer bank',
-            (int) $t->amount,
-        ]);
+        $periode = $this->periode($request);
 
-        return EksporCsv::unduh('riwayat-pendapatan-'.now()->format('Ymd').'.csv',
-            ['Tanggal', 'Kode pesanan', 'Pelanggan', 'Layanan', 'Jenis', 'Metode', 'Nominal (Rp)'], $baris);
+        // laporan diurutkan dari tanggal terlama supaya terbaca seperti buku kas
+        $transaksi = $this->transaksiTerfilter($request, $periode)->reorder()->orderBy('paid_at')->orderBy('id')->get();
+        $ringkasan = RingkasanPendapatan::periode($periode['dari']->toDateString(), $periode['sampai']->toDateString());
+
+        $berkas = LaporanPendapatanXlsx::buat($periode, $ringkasan, $transaksi, $this->teksFilter($request), $request->user()->name);
+
+        $nama = 'laporan-pendapatan-'.$periode['dari']->format('Ymd').($periode['mode'] === 'tahun' || $periode['mode'] === 'bulan' ? '' : '-'.$periode['sampai']->format('Ymd')).'.xlsx';
+
+        return response()->download($berkas, $nama, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     public function proyek(Project $project)
