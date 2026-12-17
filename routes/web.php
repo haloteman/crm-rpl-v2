@@ -109,7 +109,6 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::post('/skema-bagi-hasil', [SkemaBagiHasilController::class, 'simpan'])->middleware('permission:revenue.manage')->name('skema.simpan');
         Route::get('/bukti-pembayaran/{bukti}', [PembayaranController::class, 'unduhBukti'])->name('bukti.unduh');
         Route::get('/rekap-bagi-hasil', [RekapBagiHasilController::class, 'index'])->name('rekap.index');
-        Route::post('/rekap-bagi-hasil/kas', [RekapBagiHasilController::class, 'simpanKas'])->middleware('permission:revenue.manage')->name('rekap.kas');
 
     });
 

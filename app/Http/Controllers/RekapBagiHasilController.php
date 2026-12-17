@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProfitShareParty;
-use App\Models\ProfitShareScheme;
 use App\Models\ProjectSettlementShare;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -40,34 +39,11 @@ class RekapBagiHasilController extends Controller
             'proyek' => $grup,
         ])->values();
 
-        $skema = ProfitShareScheme::aktif();
-        $bagianOwner = $bagian->where('party.code', ProfitShareParty::PERUSAHAAN_OWNER)->sum('amount');
-        $kasOperasional = floor($bagianOwner * ($skema?->operating_cash_percent ?? 0) / 100);
-
         return view('bagi-hasil.rekap', [
             'tahun' => $tahun,
             'bulan' => $bulan,
             'perPihak' => $perPihak,
             'perDesainer' => $perDesainer,
-            'persenKas' => $skema?->operating_cash_percent,
-            'kasOperasional' => $kasOperasional,
-            'sisaOwner' => $bagianOwner - $kasOperasional,
         ]);
-    }
-
-    public function simpanKas(Request $request)
-    {
-        $request->validate([
-            'operating_cash_percent' => 'required|numeric|min:0|max:100',
-        ], [
-            'operating_cash_percent.required' => 'Persentase kas operasional wajib diisi',
-            'operating_cash_percent.numeric' => 'Persentase harus berupa angka',
-            'operating_cash_percent.min' => 'Persentase minimal 0',
-            'operating_cash_percent.max' => 'Persentase maksimal 100',
-        ]);
-
-        ProfitShareScheme::aktif()->update(['operating_cash_percent' => $request->operating_cash_percent]);
-
-        return redirect()->route('rekap.index')->with('status', 'Kas operasional berhasil disimpan');
     }
 }

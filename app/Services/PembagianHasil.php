@@ -39,7 +39,7 @@ class PembagianHasil
             ];
         }
 
-        // selisih pembulatan masuk ke Kas Perusahaan dan Owner
+        // selisih pembulatan masuk ke bagian Owner
         $selisih = $bersih - $totalBagian;
 
         foreach ($bagian as $i => $b) {
@@ -62,7 +62,7 @@ class PembagianHasil
         }
     }
 
-    // bagian Desainer untuk yang mengerjakan proyek, Kas dan Admin sebagai satu kelompok
+    // bagian Desainer untuk yang mengerjakan proyek, Owner dan Admin sebagai satu kelompok
     private static function penerima($kodePihak, Project $project)
     {
         if ($kodePihak == ProfitShareParty::DESAINER) {

@@ -30,8 +30,7 @@
     <button type="submit" class="btn-outline">Terapkan</button>
 </form>
 
-<div class="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_380px]">
-    <div class="space-y-5">
+<div class="mt-5 space-y-5">
         <section class="card">
             <div class="flex items-baseline justify-between gap-3 border-b border-line p-5">
                 <h2 class="font-display text-xl font-extrabold">Per pihak · {{ $periode }}</h2>
@@ -70,27 +69,4 @@
             </table>
         </section>
     </div>
-
-    <section class="card bg-lime p-5 sm:p-6">
-        <h2 class="font-display text-xl font-extrabold">Kas operasional</h2>
-        <p class="mt-1 text-sm">Sebagian bagian perusahaan/Owner disisihkan sebagai kas operasional.</p>
-        <dl class="mt-4 space-y-2 rounded-xl border-2 border-ink bg-white p-4 text-sm">
-            <div class="flex justify-between"><dt class="text-slate-600">Persentase kas</dt><dd class="font-bold">{{ $persenKas !== null ? rtrim(rtrim(number_format((float) $persenKas, 2, ',', '.'), '0'), ',').'%' : 'Belum diatur' }}</dd></div>
-            <div class="flex justify-between"><dt class="text-slate-600">Kas operasional</dt><dd class="font-bold">{{ $rp($kasOperasional) }}</dd></div>
-            <div class="flex justify-between border-t border-line pt-2"><dt class="text-slate-600">Sisa untuk Owner</dt><dd class="font-display text-lg font-extrabold">{{ $rp($sisaOwner) }}</dd></div>
-        </dl>
-
-        @can('revenue.manage')
-        <form method="POST" action="{{ route('rekap.kas') }}" class="mt-4">
-            @csrf
-            <label for="operating_cash_percent" class="label">Persentase kas operasional (%)</label>
-            <div class="mt-1.5 flex gap-2">
-                <input id="operating_cash_percent" name="operating_cash_percent" type="number" min="0" max="100" step="0.01" value="{{ old('operating_cash_percent', $persenKas) }}" class="field @error('operating_cash_percent') border-lost @enderror">
-                <button type="submit" class="btn-dark">Simpan</button>
-            </div>
-            @error('operating_cash_percent') <p class="err">{{ $message }}</p> @enderror
-        </form>
-        @endcan
-    </section>
-</div>
 @endsection

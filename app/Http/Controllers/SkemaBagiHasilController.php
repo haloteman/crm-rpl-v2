@@ -47,15 +47,12 @@ class SkemaBagiHasilController extends Controller
             return back()->withErrors(['persen' => 'Total persentase harus 100%, sekarang '.$total.'%'])->withInput();
         }
 
-        $skemaLama = ProfitShareScheme::aktif();
-
         ProfitShareScheme::where('is_active', true)->update(['is_active' => false]);
 
         $skema = ProfitShareScheme::create([
             'label' => $request->label,
             'effective_from' => $request->effective_from,
             'is_active' => true,
-            'operating_cash_percent' => $skemaLama?->operating_cash_percent,
             'created_by' => auth()->id(),
         ]);
 

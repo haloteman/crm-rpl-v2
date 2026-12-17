@@ -12,7 +12,7 @@ class RingkasanPendapatan
 {
     // kotor = pembayaran valid, pesanan dibatalkan/ditolak tidak dihitung
     // potongan = bagian Desainer, Kepala Staf, dan Admin dari proyek yang bagi hasilnya dihitung pada periode ini
-    // bersih = dasar bagi hasil proyek tersebut dikurangi potongan (sama dengan bagian Kas Perusahaan dan Owner)
+    // bersih = dasar bagi hasil proyek tersebut dikurangi potongan (sama dengan bagian Owner)
     public static function periode($dari, $sampai)
     {
         $kotor = PaymentTransaction::where('status', PaymentTransaction::VALID)

@@ -197,7 +197,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $pihakBagiHasil = [
-            [ProfitShareParty::PERUSAHAAN_OWNER, 'Kas Perusahaan dan Owner', 45],
+            [ProfitShareParty::PERUSAHAAN_OWNER, 'Owner', 45],
             [ProfitShareParty::DESAINER, 'Desainer', 28],
             [ProfitShareParty::KEPALA_STAF, 'Kepala Staf Desainer', 15],
             [ProfitShareParty::ADMIN, 'Admin CRM atau Marketing', 12],

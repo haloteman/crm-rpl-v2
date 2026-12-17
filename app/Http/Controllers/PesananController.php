@@ -155,7 +155,7 @@ class PesananController extends Controller
 
         return view('pesanan.show', [
             'order' => $order,
-            'labelStatus' => StatusDefinition::where('scope', 'order')->pluck('customer_label', 'code'),
+            'labelStatus' => StatusDefinition::where('scope', 'order')->orderBy('sort_order')->pluck('customer_label', 'code'),
         ]);
     }
 
@@ -178,7 +178,7 @@ class PesananController extends Controller
             'order' => $order,
             'hasilAkhir' => $hasilAkhir,
             'timeline' => $order->project ? TimelineProyek::untuk($order->project) : collect(),
-            'labelStatus' => StatusDefinition::where('scope', 'order')->pluck('customer_label', 'code'),
+            'labelStatus' => StatusDefinition::where('scope', 'order')->orderBy('sort_order')->pluck('customer_label', 'code'),
         ]);
     }
 
