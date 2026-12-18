@@ -12,7 +12,7 @@ class ReferensiController extends Controller
     {
         $order = $referensi->order;
         $boleh = $order->customer_id === auth()->id()
-            || $order->project?->designer_id === auth()->id()
+            || $order->project?->diikuti(auth()->id())
             || auth()->user()->can('order.view');
 
         if (! $boleh || $referensi->reference_type !== OrderReference::FILE) {

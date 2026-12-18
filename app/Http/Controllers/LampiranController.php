@@ -12,7 +12,7 @@ class LampiranController extends Controller
     {
         $project = $lampiran->progressUpdate->project;
         $boleh = $project->order->customer_id === auth()->id()
-            || $project->designer_id === auth()->id()
+            || $project->diikuti(auth()->id())
             || auth()->user()->can('order.view');
 
         if (! $boleh || $lampiran->attachment_type !== ProgressAttachment::FILE) {

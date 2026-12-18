@@ -12,7 +12,7 @@ class ProyekSayaController extends Controller
     public function index()
     {
         $proyek = Project::with('order.service', 'order.references', 'status')
-            ->where('designer_id', auth()->id())
+            ->dikerjakanOleh(auth()->id())
             ->orderBy('deadline')
             ->get();
 
@@ -23,7 +23,7 @@ class ProyekSayaController extends Controller
     {
         $this->pastikanMilikSendiri($project);
 
-        $project->load('order.service', 'order.customer', 'order.references', 'order.consultation', 'status', 'progressUpdates.attachments', 'assignments.designer');
+        $project->load('members', 'order.service', 'order.customer', 'order.references', 'order.consultation', 'status', 'progressUpdates.attachments', 'assignments.designer');
 
         return view('proyek-saya.show', ['project' => $project]);
     }
@@ -89,6 +89,7 @@ class ProyekSayaController extends Controller
     public function revisi(Request $request, Project $project)
     {
         $this->pastikanMilikSendiri($project);
+        abort_unless($project->designer_id == auth()->id(), 403, 'Hanya penanggung jawab proyek');
 
         if (! $project->bolehPindahKe('revisi')) {
             return back()->withErrors(['status' => 'Status tidak sesuai urutan']);
@@ -111,6 +112,7 @@ class ProyekSayaController extends Controller
     public function selesai(Project $project)
     {
         $this->pastikanMilikSendiri($project);
+        abort_unless($project->designer_id == auth()->id(), 403, 'Hanya penanggung jawab proyek');
 
         if (! $project->bolehPindahKe('selesai')) {
             return back()->withErrors(['status' => 'Status tidak sesuai urutan']);
@@ -135,7 +137,7 @@ class ProyekSayaController extends Controller
     // proyek yang sudah dipindahkan ke desainer lain tidak bisa dibuka lagi
     private function pastikanMilikSendiri(Project $project)
     {
-        if ($project->designer_id != auth()->id()) {
+        if (! $project->diikuti(auth()->id())) {
             abort(403);
         }
     }

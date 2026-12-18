@@ -20,7 +20,7 @@ class ChatController extends Controller
     {
         $peserta = $this->pastikanPeserta($chat);
 
-        $chat->load('project.order.service', 'project.order.consultation', 'project.status', 'project.statusHistories', 'project.designer', 'messages.sender', 'messages.attachments');
+        $chat->load('project.order.service', 'project.order.consultation', 'project.status', 'project.statusHistories', 'project.members', 'messages.sender', 'messages.attachments');
 
         // pesan dianggap sudah dibaca saat chat dibuka
         $peserta->update(['last_read_at' => now()]);

@@ -11,14 +11,14 @@ class PemantauanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Project::with('order.service', 'order.customer', 'designer', 'status')->orderBy('deadline');
+        $query = Project::with('order.service', 'order.customer', 'members', 'status')->orderBy('deadline');
 
         if ($request->filled('status')) {
             $query->whereRelation('status', 'code', $request->status);
         }
 
         if ($request->filled('desainer')) {
-            $query->where('designer_id', $request->desainer);
+            $query->dikerjakanOleh($request->desainer);
         }
 
         return view('pemantauan.index', [
@@ -30,7 +30,7 @@ class PemantauanController extends Controller
 
     public function show(Project $project)
     {
-        $project->load('order.service', 'order.customer', 'order.references', 'order.consultation', 'designer', 'status', 'progressUpdates.attachments', 'assignments.designer');
+        $project->load('order.service', 'order.customer', 'order.references', 'order.consultation', 'designer', 'members', 'status', 'progressUpdates.attachments', 'assignments.designer');
 
         return view('pemantauan.show', [
             'project' => $project,

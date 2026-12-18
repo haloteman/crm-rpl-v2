@@ -63,7 +63,7 @@ class User extends Authenticatable
 
     public function projects()
     {
-        return $this->hasMany(Project::class, 'designer_id');
+        return $this->belongsToMany(Project::class, 'project_assignments', 'designer_id', 'project_id')->wherePivot('is_current', true);
     }
 
     // desainer dan kepala staf beserta keahlian dan jumlah proyek aktif, untuk menimbang beban kerja

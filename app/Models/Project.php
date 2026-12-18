@@ -71,6 +71,27 @@ class Project extends Model
         return $this->hasMany(ProjectAssignment::class);
     }
 
+    // anggota tim yang masih aktif; designer_id adalah penanggung jawabnya
+    public function members()
+    {
+        return $this->belongsToMany(User::class, 'project_assignments', 'project_id', 'designer_id')->wherePivot('is_current', true);
+    }
+
+    public function scopeDikerjakanOleh($query, $userId)
+    {
+        return $query->whereHas('assignments', fn ($q) => $q->where('is_current', true)->where('designer_id', $userId));
+    }
+
+    public function diikuti($userId)
+    {
+        return $this->assignments()->where('is_current', true)->where('designer_id', $userId)->exists();
+    }
+
+    public function namaTim()
+    {
+        return $this->members->pluck('name')->implode(', ');
+    }
+
     // negatif berarti sudah lewat tenggat
     public function sisaHari()
     {
