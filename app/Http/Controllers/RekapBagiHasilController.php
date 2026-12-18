@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ProfitShareParty;
 use App\Models\ProjectSettlementShare;
+use App\Services\PembagianHasil;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -31,19 +32,30 @@ class RekapBagiHasilController extends Controller
             'total' => $grup->sum('amount'),
         ])->sortBy('pihak.sort_order')->values();
 
-        // bagian setiap Desainer berdasarkan proyek yang dikerjakannya
-        $perDesainer = $bagian->where('party.code', ProfitShareParty::DESAINER)->groupBy('recipient_user_id')->map(fn ($grup) => [
-            'desainer' => $grup->first()->recipient,
-            'jumlah_proyek' => $grup->count(),
-            'total' => $grup->sum('amount'),
-            'proyek' => $grup,
-        ])->values();
+        // gaji per orang dari semua perannya, beserta kinerja sebagai desainer
+        $bagian->load('settlement.project.rating');
+
+        $perStaf = $bagian->whereNotNull('recipient_user_id')->groupBy('recipient_user_id')->map(function ($grup) {
+            $desain = $grup->where('party.code', ProfitShareParty::DESAINER);
+            $proyek = $desain->map(fn ($b) => $b->settlement->project);
+
+            return [
+                'orang' => $grup->first()->recipient,
+                'peran' => $grup->groupBy('party.label')->map->sum('amount'),
+                'jumlah_proyek' => $desain->count(),
+                'kontribusi' => $desain->avg('contribution_percent'),
+                'rating' => $proyek->map(fn ($p) => $p->rating?->rating)->filter()->avg(),
+                'tepat' => $proyek->filter(fn ($p) => $p->completed_at && $p->completed_at->copy()->startOfDay()->lte($p->deadline))->count(),
+                'total' => $grup->sum('amount'),
+            ];
+        })->sortByDesc('total')->values();
 
         return view('bagi-hasil.rekap', [
             'tahun' => $tahun,
             'bulan' => $bulan,
             'perPihak' => $perPihak,
-            'perDesainer' => $perDesainer,
+            'perStaf' => $perStaf,
+            'menunggu' => PembagianHasil::menunggu()->with('order.service', 'members')->orderBy('completed_at')->get(),
         ]);
     }
 }

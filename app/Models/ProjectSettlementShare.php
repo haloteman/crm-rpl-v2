@@ -12,6 +12,7 @@ class ProjectSettlementShare extends Model
         'recipient_user_id',
         'percent',
         'amount',
+        'contribution_percent',
     ];
 
     protected function casts(): array
@@ -29,7 +30,7 @@ class ProjectSettlementShare extends Model
 
     public function recipient()
     {
-        return $this->belongsTo(User::class, 'recipient_user_id');
+        return $this->belongsTo(User::class, 'recipient_user_id')->withTrashed();
     }
 
     public function settlement()

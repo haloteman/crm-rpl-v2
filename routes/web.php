@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BagiHasilProyekController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BiayaController;
 use App\Http\Controllers\ChatController;
@@ -109,6 +110,8 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::post('/skema-bagi-hasil', [SkemaBagiHasilController::class, 'simpan'])->middleware('permission:revenue.manage')->name('skema.simpan');
         Route::get('/bukti-pembayaran/{bukti}', [PembayaranController::class, 'unduhBukti'])->name('bukti.unduh');
         Route::get('/rekap-bagi-hasil', [RekapBagiHasilController::class, 'index'])->name('rekap.index');
+        Route::get('/rekap-bagi-hasil/proyek/{project}', [BagiHasilProyekController::class, 'form'])->middleware('permission:revenue.manage')->name('bagi-hasil.form');
+        Route::post('/rekap-bagi-hasil/proyek/{project}', [BagiHasilProyekController::class, 'simpan'])->middleware('permission:revenue.manage')->name('bagi-hasil.simpan');
 
     });
 

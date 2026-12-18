@@ -7,7 +7,6 @@ use App\Models\Order;
 use App\Models\PaymentProof;
 use App\Models\PaymentTransaction;
 use App\Models\StatusDefinition;
-use App\Services\PembagianHasil;
 use App\Services\SegmentasiRfm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -117,8 +116,6 @@ class PembayaranController extends Controller
         // pelunasan boleh bertahap, status Lunas kalau sisa tagihan sudah nol
         if ($request->amount == $sisa) {
             $order->update(['payment_status' => Order::LUNAS]);
-
-            PembagianHasil::hitung($order->project);
         }
 
         SegmentasiRfm::hitungPelanggan($order->customer_id);
@@ -199,8 +196,6 @@ class PembayaranController extends Controller
 
         if ($order->sisaTagihan() <= 0) {
             $order->update(['payment_status' => Order::LUNAS]);
-
-            PembagianHasil::hitung($order->project);
         } else {
             $order->update(['payment_status' => Order::DP_DITERIMA]);
         }
