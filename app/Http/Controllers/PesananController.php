@@ -163,7 +163,12 @@ class PesananController extends Controller
     {
         $this->pastikanMilikSendiri($order);
 
-        $order->load('service', 'status', 'statusHistories', 'project.status', 'project.progressUpdates.attachments');
+        $order->load('service', 'status', 'statusHistories', 'project.status', 'project.progressUpdates.attachments', 'project.stages');
+
+        if ($order->project && $order->project->status->code != 'menunggu_penugasan') {
+            $order->project->siapkanTahapan();
+            $order->project->load('stages');
+        }
 
         // hasil akhir baru dibuka setelah proyek selesai
         $hasilAkhir = collect();

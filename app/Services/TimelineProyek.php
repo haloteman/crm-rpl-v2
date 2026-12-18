@@ -28,7 +28,13 @@ class TimelineProyek
         }
 
         foreach ($project->progressUpdates()->get() as $progres) {
-            $kejadian[] = ['jenis' => 'progress', 'judul' => $progres->stage.' ('.$progres->percentage.'%)', 'waktu' => $progres->created_at, 'detail' => $progres->note];
+            $revisi = $progres->stage === 'Ditandai Revisi';
+            $kejadian[] = [
+                'jenis' => 'progress',
+                'judul' => $revisi ? 'Ditandai Revisi' : 'Progres naik ke '.$progres->percentage.'%',
+                'waktu' => $progres->created_at,
+                'detail' => $revisi ? $progres->note : trim($progres->stage."\n".$progres->note),
+            ];
         }
 
         foreach ($project->statusHistories()->whereIn('to_status', ['revisi', 'selesai'])->get() as $riwayat) {

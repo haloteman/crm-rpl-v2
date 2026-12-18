@@ -14,6 +14,7 @@ class ProjectProgressUpdate extends Model
         'stage',
         'percentage',
         'note',
+        'points',
     ];
 
     public function project()

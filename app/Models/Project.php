@@ -92,6 +92,29 @@ class Project extends Model
         return $this->members->pluck('name')->implode(', ');
     }
 
+    public function stages()
+    {
+        return $this->hasMany(ProjectStage::class)->orderBy('sort_order');
+    }
+
+    // menyalin template layanan; progres lama (sebelum ada tahapan) diisikan berurutan supaya tidak turun
+    public function siapkanTahapan()
+    {
+        if ($this->stages()->exists()) {
+            return;
+        }
+
+        $template = config('tahapan.'.$this->order->service->slug) ?? config('tahapan.default');
+        $sisa = (int) $this->progress_percentage;
+        $urutan = 0;
+
+        foreach ($template as $nama => $bobot) {
+            $isi = min($sisa, $bobot);
+            $sisa -= $isi;
+            $this->stages()->create(['sort_order' => ++$urutan, 'name' => $nama, 'weight' => $bobot, 'percentage' => (int) ceil($isi / $bobot * 100)]);
+        }
+    }
+
     // negatif berarti sudah lewat tenggat
     public function sisaHari()
     {

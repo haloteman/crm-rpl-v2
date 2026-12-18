@@ -23,7 +23,11 @@ class ProyekSayaController extends Controller
     {
         $this->pastikanMilikSendiri($project);
 
-        $project->load('members', 'order.service', 'order.customer', 'order.references', 'order.consultation', 'status', 'progressUpdates.attachments', 'assignments.designer');
+        if (! in_array($project->status->code, ['menunggu_penugasan', 'selesai'])) {
+            $project->siapkanTahapan();
+        }
+
+        $project->load('stages', 'members', 'order.service', 'order.customer', 'order.references', 'order.consultation', 'status', 'progressUpdates.attachments', 'assignments.designer');
 
         return view('proyek-saya.show', ['project' => $project]);
     }
@@ -36,29 +40,61 @@ class ProyekSayaController extends Controller
             abort(403);
         }
 
+        $project->siapkanTahapan();
+
         $request->validate([
-            'stage' => 'required|max:100',
-            'percentage' => 'required|integer|min:0|max:100',
+            'tahap' => 'required|array',
+            'tahap.*' => 'required|integer|min:0|max:100',
             'note' => 'nullable',
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'lampiran_link' => 'nullable|url|max:2048',
         ], [
-            'stage.required' => 'Tahap wajib diisi',
-            'stage.max' => 'Tahap maksimal 100 karakter',
-            'percentage.required' => 'Persentase wajib diisi',
-            'percentage.integer' => 'Persentase harus berupa angka',
-            'percentage.min' => 'Persentase minimal 0',
-            'percentage.max' => 'Persentase maksimal 100',
+            'tahap.*.required' => 'Persentase setiap tahap wajib diisi',
+            'tahap.*.integer' => 'Persentase harus berupa angka bulat',
+            'tahap.*.min' => 'Persentase minimal 0',
+            'tahap.*.max' => 'Persentase maksimal 100',
             'lampiran_file.mimes' => 'File bukti harus JPG, PNG, atau PDF',
             'lampiran_file.max' => 'File bukti maksimal 10 MB',
             'lampiran_link.url' => 'Tautan hasil harus berupa alamat web yang valid',
         ]);
 
+        $semua = $project->stages()->get();
+        $isi = collect($request->tahap)->map(fn ($v) => (int) $v);
+        $berubah = [];
+        $poin = 0;
+
+        foreach ($semua as $tahap) {
+            $baru = $isi->get($tahap->id, $tahap->percentage);
+
+            // progres tidak boleh mundur
+            if ($baru < $tahap->percentage) {
+                return back()->withErrors(['tahap' => $tahap->name.' sudah '.$tahap->percentage.'%, tidak bisa diturunkan'])->withInput();
+            }
+
+            if ($baru > $tahap->percentage) {
+                $berubah[] = [$tahap, $baru];
+                $poin += ($baru - $tahap->percentage) * $tahap->weight / 100;
+            }
+        }
+
+        if (! $berubah && ! $request->filled('note') && ! $request->hasFile('lampiran_file') && ! $request->filled('lampiran_link')) {
+            return back()->withErrors(['tahap' => 'Belum ada perubahan progres'])->withInput();
+        }
+
+        foreach ($berubah as [$tahap, $baru]) {
+            $tahap->update(['percentage' => $baru]);
+        }
+
+        // tidak pernah lebih kecil dari angka sebelumnya (pembulatan data lama)
+        $total = max($project->progress_percentage, (int) floor($project->stages()->get()->sum(fn ($t) => $t->weight * $t->percentage) / 100));
+        $ringkas = collect($berubah)->map(fn ($b) => $b[0]->name.' '.$b[1].'%')->implode(', ');
+
         $pembaruan = $project->progressUpdates()->create([
             'updated_by' => auth()->id(),
-            'stage' => $request->stage,
-            'percentage' => $request->percentage,
+            'stage' => mb_substr($ringkas ?: 'Catatan progres', 0, 100),
+            'percentage' => $total,
             'note' => $request->note,
+            'points' => $poin,
         ]);
 
         if ($request->hasFile('lampiran_file')) {
@@ -81,7 +117,7 @@ class ProyekSayaController extends Controller
             ]);
         }
 
-        $project->update(['progress_percentage' => $request->percentage]);
+        $project->update(['progress_percentage' => $total]);
 
         return redirect()->route('proyek-saya.show', $project)->with('status', 'Progres berhasil diperbarui');
     }
@@ -116,6 +152,12 @@ class ProyekSayaController extends Controller
 
         if (! $project->bolehPindahKe('selesai')) {
             return back()->withErrors(['status' => 'Status tidak sesuai urutan']);
+        }
+
+        $project->siapkanTahapan();
+
+        if ($project->stages()->where('percentage', '<', 100)->exists()) {
+            return back()->withErrors(['status' => 'Semua tahap harus 100% sebelum proyek ditandai Selesai']);
         }
 
         // lampiran pada pembaruan terakhir yang punya lampiran menjadi hasil akhir

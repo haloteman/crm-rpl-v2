@@ -31,6 +31,7 @@ class PenugasanController extends Controller
         [$anggota, $pic] = $this->tim($request);
 
         TimProyek::atur($project, $anggota, $pic);
+        $project->siapkanTahapan();
 
         $project->started_at = now();
         $project->ubahStatus('dikerjakan');
