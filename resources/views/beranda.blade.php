@@ -66,38 +66,6 @@
         </table>
     </section>
 @else
-    <div class="flex items-end justify-between gap-4">
-        <div>
-            <p class="eyebrow">{{ $peran === 'Owner' ? 'Dashboard Bisnis' : 'Dashboard Operasional' }}</p>
-            <h1 class="page-title mt-1">Halo, {{ strtok($me->name, ' ') }}.</h1>
-        </div>
-        <span class="badge badge-sun px-3 py-1 text-xs">{{ $peran }}</span>
-    </div>
-
-    <div class="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-        <div class="card relative overflow-hidden p-6 sm:p-8">
-            <div class="absolute -right-10 -top-10 size-36 rounded-full border-2 border-ink bg-lime"></div>
-            <span class="badge bg-ink text-white">Modul 5 · Dashboard</span>
-            <h2 class="relative mt-4 font-display text-3xl font-extrabold">Dashboard sedang disiapkan.</h2>
-            <p class="relative mt-2 max-w-md text-slate-600">Ringkasan sesuai role Anda akan tampil di sini setelah Modul 5 dikerjakan. Sementara itu, buka menu di samping untuk bekerja.</p>
-        </div>
-        <div class="card p-6">
-            <h2 class="flex items-center gap-2 font-display text-xl font-extrabold"><x-icon name="shield-check" class="size-6" /> Akses Anda</h2>
-            <p class="mt-2 text-sm text-slate-600">Role {{ $peran }} memiliki {{ $izin->count() }} permission aktif.</p>
-            <div class="mt-4 flex flex-wrap gap-2">
-                @foreach ($izin->take(6) as $nama) <span class="rounded-md border-[1.5px] border-ink bg-white px-1.5 py-0.5 font-mono text-xs">{{ $nama }}</span> @endforeach
-                @if ($izin->count() > 6) <span class="rounded-md border-[1.5px] border-ink bg-canvas px-1.5 py-0.5 text-xs font-bold">+{{ $izin->count() - 6 }} lainnya</span> @endif
-            </div>
-        </div>
-    </div>
-
-    @php
-        $kartu = match ($peran) {
-            'Owner' => ['Pendapatan kotor dan bersih', 'Top customer', 'Proyek selesai dan belum selesai'],
-            'Admin' => ['Lead dan pesanan baru', 'Status pembayaran', 'Pelanggan perlu tindak lanjut'],
-            default => ['Proyek aktif', 'Mendekati tenggat', 'Selesai bulan ini'],
-        };
-    @endphp
-    
+    @include('dashboard.'.$jenis)
 @endif
 @endsection
