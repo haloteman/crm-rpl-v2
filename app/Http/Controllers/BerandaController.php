@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\PaymentTransaction;
 use App\Models\Role;
+use App\Services\DataDashboard;
 
 class BerandaController extends Controller
 {
@@ -13,7 +14,16 @@ class BerandaController extends Controller
         $user = auth()->user();
 
         if (! $user->hasRole(Role::CUSTOMER)) {
-            return view('beranda');
+            // satu dashboard per role, Owner dan Super Admin didahulukan kalau seseorang punya lebih dari satu role
+            [$jenis, $data] = match (true) {
+                $user->hasRole(Role::OWNER) => ['owner', DataDashboard::owner()],
+                $user->hasRole(Role::SUPER_ADMIN) => ['super-admin', DataDashboard::superAdmin()],
+                $user->hasRole(Role::ADMIN) => ['admin', DataDashboard::admin()],
+                $user->hasRole(Role::KEPALA_STAF_DESAINER) => ['kepala-staf', DataDashboard::kepalaStaf()],
+                default => ['desainer', DataDashboard::desainer()],
+            };
+
+            return view('beranda', ['jenis' => $jenis, 'd' => $data]);
         }
 
         $pesanan = Order::with('service', 'status', 'pricing')->where('customer_id', $user->id)->latest()->get();
