@@ -17,6 +17,31 @@
             @error('title') <p class="err">{{ $message }}</p> @enderror
         </div>
         <div>
+            <label for="segment" class="label">Segmen tujuan</label>
+            <select id="segment" name="segment" class="field mt-1.5 @error('segment') border-lost @enderror">
+                <option value="">Pilih segmen pelanggan</option>
+                @foreach (\App\Models\CustomerRfmScore::SEGMEN as $kode => $nama)
+                    <option value="{{ $kode }}" @selected(old('segment', $template->segment ?? '') == $kode)>{{ $nama }}</option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-xs text-slate-500">Promo hanya dikirim ke pelanggan di segmen ini.</p>
+            @error('segment') <p class="err">{{ $message }}</p> @enderror
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label for="event_name" class="label">Nama event <span class="tag ml-1">Opsional</span></label>
+                <input id="event_name" name="event_name" value="{{ old('event_name', $template->event_name ?? '') }}" maxlength="100" placeholder="Contoh: Hari Raya Idulfitri" class="field mt-1.5 @error('event_name') border-lost @enderror">
+                @error('event_name') <p class="err">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label for="scheduled_at" class="label">Jadwal kirim otomatis <span class="tag ml-1">Opsional</span></label>
+                @php $terkunci = isset($template) && $template->dispatched_at; @endphp
+                <input id="scheduled_at" name="scheduled_at" type="datetime-local" @disabled($terkunci) value="{{ old('scheduled_at', isset($template) ? $template->scheduled_at?->format('Y-m-d\TH:i') : '') }}" min="{{ now()->format('Y-m-d\TH:i') }}" max="{{ now()->addYear()->format('Y-m-d\TH:i') }}" class="field mt-1.5 @error('scheduled_at') border-lost @enderror">
+                <p class="mt-1 text-xs text-slate-500">{{ $terkunci ? 'Promo ini sudah diantrekan, jadwal tidak bisa diubah.' : 'Maksimal 1 tahun ke depan. Kosongkan jika tidak dikirim otomatis.' }}</p>
+                @error('scheduled_at') <p class="err">{{ $message }}</p> @enderror
+            </div>
+        </div>
+        <div>
             <label for="body" class="label">Teks promo</label>
             <textarea id="body" name="body" rows="6" maxlength="1000" x-model="teks" class="field mt-1.5 @error('body') border-lost @enderror"></textarea>
             <div class="mt-1 flex justify-between text-xs text-slate-500"><span>Tulis {nama} di tempat nama pelanggan.</span><span x-text="teks.length + '/1000'"></span></div>

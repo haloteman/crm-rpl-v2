@@ -62,19 +62,28 @@
             <thead class="table-head">
                 <tr>
                     <th class="px-5 py-3 font-medium">Judul</th>
-                    <th class="px-5 py-3 font-medium">Dibuat</th>
-                    <th class="px-5 py-3 text-right font-medium">Dikirim</th>
+                    <th class="px-5 py-3 font-medium">Segmen</th>
+                    <th class="px-5 py-3 font-medium">Jadwal</th>
+                    <th class="px-5 py-3 text-right font-medium">Terkirim</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($templates as $template)
                     <tr class="border-t hover:bg-thead">
                         <td class="px-5 py-3 font-semibold">{{ $template->title }}</td>
-                        <td class="px-5 py-3">{{ $template->creator->name }}, {{ $template->created_at->translatedFormat('d M Y') }}</td>
-                        <td class="px-5 py-3 text-right">{{ $template->sends_count }} kali</td>
+                        <td class="px-5 py-3">{{ $template->namaSegmen() ?? '-' }}</td>
+                        <td class="px-5 py-3">
+                            @if ($template->dispatched_at) Diantrekan {{ $template->dispatched_at->translatedFormat('d M Y') }}
+                            @elseif ($template->scheduled_at) {{ $template->scheduled_at->translatedFormat('d M Y, H:i') }}
+                            @else <span class="text-slate-500">Manual</span> @endif
+                            @if ($template->event_name) <span class="block text-xs text-slate-500">{{ $template->event_name }}</span> @endif
+                        </td>
+                        <td class="px-5 py-3 text-right">{{ $template->terkirim_count }} kali
+                            @if ($template->antre_count || $template->gagal_count) <span class="block text-xs text-slate-500">Antre {{ $template->antre_count }} · Gagal {{ $template->gagal_count }}</span> @endif
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="px-5 py-6 text-center text-slate-500">Belum ada template promo.</td></tr>
+                    <tr><td colspan="4" class="px-5 py-6 text-center text-slate-500">Belum ada template promo.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -96,11 +105,12 @@
         <tbody>
             @forelse ($riwayatPromo as $kirim)
                 <tr class="border-t hover:bg-thead">
-                    <td class="px-5 py-3">{{ $kirim->sent_at->translatedFormat('d M Y, H:i') }}</td>
+                    <td class="px-5 py-3">{{ ($kirim->sent_at ?? $kirim->queued_at)?->translatedFormat('d M Y, H:i') }}</td>
                     <td class="px-5 py-3 font-semibold">{{ $kirim->customer->name }}</td>
                     <td class="px-5 py-3">{{ $kirim->template->title }}</td>
                     <td class="px-5 py-3">{{ $segmen[$kirim->segment] }}</td>
-                    <td class="px-5 py-3">{{ $kirim->sender->name }}</td>
+                    <td class="px-5 py-3">{{ $kirim->sender?->name ?? 'Otomatis' }}
+                        @if ($kirim->status != 'terkirim') <span class="tag ml-1 {{ $kirim->status == 'gagal' ? 'bg-lost-tint' : '' }}" @if ($kirim->error) title="{{ $kirim->error }}" @endif>{{ $kirim->status == 'gagal' ? 'Gagal' : 'Antre' }}</span> @endif</td>
                 </tr>
             @empty
                 <tr><td colspan="5" class="px-5 py-6 text-center text-slate-500">Belum ada promo yang dikirim.</td></tr>

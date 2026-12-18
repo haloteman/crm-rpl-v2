@@ -14,7 +14,8 @@ class KirimPromoController extends Controller
 {
     public function index(Request $request)
     {
-        $templates = PromoTemplate::latest()->get();
+        // hanya template yang ditujukan untuk segmen terpilih
+        $templates = isset(CustomerRfmScore::SEGMEN[$request->segmen]) ? PromoTemplate::where('segment', $request->segmen)->latest()->get() : collect();
         // tanpa pilihan, pakai template terbaru supaya cukup sekali klik kartu segmen
         $template = $templates->firstWhere('id', $request->template) ?? $templates->first();
         $jumlahPerSegmen = CustomerRfmScore::selectRaw('segment, COUNT(*) as jumlah')->groupBy('segment')->pluck('jumlah', 'segment');
@@ -22,7 +23,7 @@ class KirimPromoController extends Controller
 
         if ($template && isset(CustomerRfmScore::SEGMEN[$request->segmen])) {
             // waktu terakhir promo ini dikirim ke tiap pelanggan
-            $terakhirDikirim = PromoSend::where('template_id', $template->id)
+            $terakhirDikirim = PromoSend::where('template_id', $template->id)->where('status', 'terkirim')
                 ->selectRaw('customer_id, MAX(sent_at) as terakhir')
                 ->groupBy('customer_id')
                 ->pluck('terakhir', 'customer_id');
@@ -66,9 +67,13 @@ class KirimPromoController extends Controller
 
         // promo yang sama dalam batas hari tertentu hanya boleh dikirim ulang setelah Admin konfirmasi
         $hari = RfmSetting::aktif()->promo_repeat_days;
-        $berulang = PromoSend::where('template_id', $template->id)->where('customer_id', $skor->customer_id)->where('sent_at', '>=', now()->subDays($hari))->exists();
+        $berulang = PromoSend::where('template_id', $template->id)->where('customer_id', $skor->customer_id)->where('status', 'terkirim')->where('sent_at', '>=', now()->subDays($hari))->exists();
         if ($berulang && ! $request->boolean('konfirmasi')) {
             return back()->withErrors(['kirim' => $skor->customer->name.' sudah menerima promo ini dalam '.$hari.' hari terakhir']);
+        }
+
+        if ($template->segment != $skor->segment) {
+            return back()->withErrors(['kirim' => 'Template ini ditujukan untuk segmen '.($template->namaSegmen() ?? 'lain').', bukan '.$skor->namaSegmen()]);
         }
 
         PromoSend::create([

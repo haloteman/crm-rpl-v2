@@ -17,7 +17,27 @@ class PromoTemplate extends Model
         'body',
         'poster_path',
         'created_by',
+        'segment',
+        'event_name',
+        'scheduled_at',
+        'dispatched_at',
     ];
+
+    protected function casts(): array
+    {
+        return ['scheduled_at' => 'datetime', 'dispatched_at' => 'datetime'];
+    }
+
+    public function namaSegmen()
+    {
+        return CustomerRfmScore::SEGMEN[$this->segment] ?? null;
+    }
+
+    // teks polos untuk kirim otomatis, tanpa gambar atau tautan poster
+    public function teksUntuk($nama)
+    {
+        return str_replace(self::PENANDA_NAMA, $nama, $this->body);
+    }
 
     public function creator()
     {

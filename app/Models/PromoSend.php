@@ -14,12 +14,17 @@ class PromoSend extends Model
         'segment',
         'sent_by',
         'sent_at',
+        'channel',
+        'status',
+        'queued_at',
+        'error',
     ];
 
     protected function casts(): array
     {
         return [
             'sent_at' => 'datetime',
+            'queued_at' => 'datetime',
         ];
     }
 

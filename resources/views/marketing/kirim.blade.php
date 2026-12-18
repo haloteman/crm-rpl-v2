@@ -12,7 +12,7 @@
 <div x-data="{ dialog: null }">
     <p class="eyebrow">Marketing</p>
     <h1 class="page-title mt-1">Kirim <span class="mark">promo</span>.</h1>
-    <p class="page-sub max-w-xl">Klik kartu segmen, lalu tekan Kirim pada setiap pelanggan. WhatsApp terbuka di tab baru dengan pesan yang sudah terisi.</p>
+    <p class="page-sub max-w-xl">Pengiriman massal berjalan otomatis sesuai jadwal di Template Promo. Halaman ini untuk kirim manual satu per satu, misalnya ke pelanggan tertentu. WhatsApp terbuka di tab baru dengan pesan yang sudah terisi.</p>
 
     <div class="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         @foreach ($segmen as $kode => $nama)
@@ -26,13 +26,13 @@
         @endforeach
     </div>
 
-    @if ($templates->isEmpty())
-        <p class="mt-4 text-sm text-slate-500">Belum ada template. <a href="{{ route('template-promo.create') }}" class="font-bold text-violet underline underline-offset-4">Buat template</a> dulu.</p>
-    @elseif (! isset($segmen[request('segmen')]))
-        <p class="card mt-5 p-8 text-center text-sm text-slate-500">Klik salah satu kartu segmen di atas untuk melihat daftar pelanggannya.</p>
+    @if (! isset($segmen[request('segmen')]))
+        <p class="card mt-5 p-8 text-center text-sm text-slate-500">Klik salah satu kartu segmen di atas untuk melihat template dan pelanggannya.</p>
+    @elseif ($templates->isEmpty())
+        <p class="mt-4 text-sm text-slate-500">Belum ada template untuk segmen {{ $segmen[request('segmen')] }}. <a href="{{ route('template-promo.create') }}" class="font-bold text-violet underline underline-offset-4">Buat template</a> dulu.</p>
     @else
         <div class="mt-5 flex flex-wrap items-center gap-2">
-            <p class="mr-1 text-sm font-bold">Template:</p>
+            <p class="mr-1 text-sm font-bold">Template {{ $segmen[request('segmen')] }}:</p>
             @foreach ($templates as $pilihan)
                 <a href="{{ route('kirim-promo.index', ['segmen' => request('segmen'), 'template' => $pilihan->id]) }}"
                    class="chip {{ $template->id == $pilihan->id ? 'chip-active' : '' }}">{{ $pilihan->title }}</a>

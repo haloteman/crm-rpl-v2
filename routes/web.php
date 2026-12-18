@@ -126,6 +126,8 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::get('/marketing/template-promo/{template}/ubah', [TemplatePromoController::class, 'edit'])->middleware('permission:marketing.send')->name('template-promo.edit');
         Route::post('/marketing/template-promo/{template}/ubah', [TemplatePromoController::class, 'update'])->middleware('permission:marketing.send')->name('template-promo.update');
         Route::post('/marketing/template-promo/{template}/duplikat', [TemplatePromoController::class, 'duplikat'])->middleware('permission:marketing.send')->name('template-promo.duplikat');
+        Route::post('/marketing/template-promo/{template}/kirim-sekarang', [TemplatePromoController::class, 'kirimSekarang'])->middleware('permission:marketing.send')->name('template-promo.kirim-sekarang');
+        Route::post('/marketing/template-promo/{template}/kirim-ulang', [TemplatePromoController::class, 'kirimUlang'])->middleware('permission:marketing.send')->name('template-promo.kirim-ulang');
         Route::post('/marketing/template-promo/{template}/hapus', [TemplatePromoController::class, 'hapus'])->middleware('permission:marketing.send')->name('template-promo.hapus');
         Route::get('/marketing/kirim-promo', [KirimPromoController::class, 'index'])->middleware('permission:marketing.send')->name('kirim-promo.index');
         Route::post('/marketing/kirim-promo', [KirimPromoController::class, 'kirim'])->middleware('permission:marketing.send')->name('kirim-promo.kirim');
