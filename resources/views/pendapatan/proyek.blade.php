@@ -17,7 +17,7 @@
     <p class="page-sub">
         <span class="font-mono">{{ $order->order_code }}</span> · {{ $order->service->name }} · {{ $order->contact_name }} ·
         <x-status :code="$project->status->code" :label="$project->status->label" />
-        @if ($project->designer) · Desainer {{ $project->designer->name }} @endif
+        @if ($project->members->isNotEmpty()) · Tim {{ $project->namaTim() }} @endif
     </p>
 
     <div class="mt-5 grid gap-4 sm:grid-cols-3">
@@ -26,7 +26,7 @@
         <div class="card bg-lime p-5"><div class="text-xs font-bold uppercase tracking-wider">Pendapatan bersih</div><div class="mt-2 font-display text-3xl font-extrabold">{{ $pendapatanBersih === null ? '—' : $rp($pendapatanBersih) }}</div></div>
     </div>
     @if ($potongan === null)
-        <p class="mt-2 text-xs text-slate-500">Bagian Desainer dan pendapatan bersih dihitung otomatis setelah proyek selesai dan pesanan lunas.</p>
+        <p class="mt-2 text-xs text-slate-500">Bagian Desainer dan pendapatan bersih muncul setelah Owner mengisi bagi hasil proyek yang selesai dan lunas.</p>
     @endif
 
     @if ($errors->any())
@@ -39,7 +39,7 @@
             <section class="card">
                 <div class="border-b border-line p-5">
                     <h2 class="font-display text-xl font-extrabold">Pembagian hasil</h2>
-                    <p class="text-sm text-slate-600">Dihitung otomatis saat pesanan lunas atau proyek selesai, memakai skema yang aktif saat itu.</p>
+                    <p class="text-sm text-slate-600">Diisi Owner setelah proyek selesai dan lunas, memakai skema yang aktif saat diisi.</p>
                 </div>
                 @if ($project->settlement)
                     <table class="block w-full text-left text-sm md:table">
@@ -57,6 +57,9 @@
                     </table>
                 @else
                     <p class="p-8 text-center text-sm text-slate-500">Pembagian hasil belum dihitung untuk proyek ini.</p>
+                    @if (\App\Services\PembagianHasil::bisaDibagi($project) && auth()->user()->can('revenue.manage'))
+                        <div class="pb-5 text-center"><a href="{{ route('bagi-hasil.form', $project) }}" class="btn-primary">Isi bagi hasil</a></div>
+                    @endif
                 @endif
             </section>
         </div>

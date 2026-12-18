@@ -43,8 +43,8 @@
             </div>
             <h1 class="mt-1 font-display text-2xl font-extrabold leading-tight">{{ $order->title }}</h1>
             <p class="text-sm text-slate-500">
-                @if ($customer) Desainer: <span class="font-semibold text-ink">{{ $proyek->designer?->name ?? '—' }}</span>
-                @else Customer: <span class="font-semibold text-ink">{{ $order->contact_name }}</span> @endif
+                @if ($customer) Tim desain: <span class="font-semibold text-ink">{{ $proyek->namaTim() ?: '—' }}</span>
+                @else Customer: <span class="font-semibold text-ink">{{ $order->contact_name }}</span> · Tim: <span class="font-semibold text-ink">{{ $proyek->namaTim() }}</span> @endif
             </p>
             <div class="mt-3 rounded-xl border-2 border-ink bg-warn-tint px-4 py-3 text-sm">
                 <div class="font-bold">Ketentuan revisi{{ $jumlahRevisi ? ' · sudah '.$jumlahRevisi.' kali masuk revisi' : '' }}</div>

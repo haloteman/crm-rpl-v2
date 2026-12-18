@@ -9,11 +9,8 @@
     $selesai = $project->status->code === 'selesai';
     $terlambat = ! $selesai && $project->sisaHari() < 0;
     $bolehPindah = auth()->user()->can('project.assign') && in_array($project->status->code, ['dikerjakan', 'revisi']);
-    $pengganti = $desainer->where('id', '!=', $project->designer_id)->values();
-    $cocok = fn ($d) => $d->designerSkills->contains(fn ($s) => $s->service?->name === $order->service->name);
-    $pengganti = $pengganti->sortBy([fn ($a, $b) => $cocok($b) <=> $cocok($a), fn ($a, $b) => $a->proyek_aktif <=> $b->proyek_aktif])->values();
 @endphp
-<div x-data="{ dialog: @js($errors->hasAny(['designer_id', 'note']) ? 'pindah' : null) }">
+<div x-data="{ dialog: @js($errors->hasAny(['anggota', 'anggota.*', 'pic', 'note']) ? 'pindah' : null) }">
     <nav class="text-sm">
         <a href="{{ route('pemantauan.index') }}" class="font-bold text-violet underline underline-offset-4">{{ $isOwner ? 'Pemantauan Proyek' : 'Semua Proyek' }}</a>
         <span class="text-slate-500">/ <span class="font-mono">{{ $order->order_code }}</span></span>
@@ -29,7 +26,7 @@
             <h1 class="page-title mt-2">{{ $order->title }}</h1>
         </div>
         @if ($bolehPindah)
-            <button type="button" @click="dialog = 'pindah'" class="btn-outline self-start sm:self-auto"><x-icon name="arrows-right-left" class="size-4" /> Pindahkan</button>
+            <button type="button" @click="dialog = 'pindah'" class="btn-outline self-start sm:self-auto"><x-icon name="arrows-right-left" class="size-4" /> Atur tim</button>
         @endif
     </div>
 
@@ -76,12 +73,14 @@
                 <p class="mt-3 text-xs text-slate-600">Dicatat Owner saat konsultasi. Hanya-baca.</p>
             </section>
 
+            <x-tahapan :project="$project" />
+
             <section class="card p-5">
                 <h2 class="font-display text-xl font-extrabold">Ringkasan</h2>
                 <dl class="mt-3 grid grid-cols-[90px_1fr] gap-y-2 text-sm">
                     <dt class="text-slate-500">Layanan</dt><dd class="font-semibold">{{ $order->service->name }}</dd>
                     <dt class="text-slate-500">Customer</dt><dd class="font-semibold">{{ $order->customer->name }}</dd>
-                    <dt class="text-slate-500">Desainer</dt><dd class="font-semibold">{{ $project->designer?->name ?? 'Belum ditugaskan' }}</dd>
+                    <dt class="text-slate-500">Desainer</dt><dd class="font-semibold">{{ $project->namaTim() ?: 'Belum ditugaskan' }}@if ($project->members->count() > 1) <span class="block text-xs text-slate-500">PJ: {{ $project->designer?->name }}</span> @endif</dd>
                     <dt class="text-slate-500">Tenggat</dt><dd class="font-semibold">{{ $project->deadline->translatedFormat('d M Y') }} @unless ($selesai) · {{ $project->sisaHari() < 0 ? 'terlambat '.abs($project->sisaHari()).' hari' : $project->sisaHari().' hari lagi' }} @endunless</dd>
                     <dt class="text-slate-500">Diperbarui</dt><dd class="font-semibold">{{ $project->updated_at->translatedFormat('d M') }}</dd>
                 </dl>
@@ -107,7 +106,7 @@
                                     <x-icon :name="$a->assignment_type === 'transfer' ? 'arrows-right-left' : 'plus'" class="size-3.5" />
                                 </span>
                                 <div class="text-sm">
-                                    <div class="font-bold">{{ $a->assignment_type === 'transfer' ? 'Dipindahkan' : 'Penugasan awal' }}: {{ $a->designer->name }}</div>
+                                    <div class="font-bold">{{ $a->assignment_type === 'transfer' ? 'Masuk tim (perubahan)' : 'Penugasan awal' }}: {{ $a->designer->name }}</div>
                                     <div class="text-xs text-slate-500">{{ $a->assigned_at->translatedFormat('d M Y') }}</div>
                                     @if ($a->note) <p class="mt-1">{{ $a->note }}</p> @endif
                                 </div>
@@ -121,44 +120,26 @@
 
     @can('project.assign')
     @if ($bolehPindah)
-    <x-dialog name="pindah" :title="$order->order_code.' · '.$order->title" eyebrow="Pindahkan Proyek">
+    <x-dialog name="pindah" :title="$order->order_code.' · '.$order->title" eyebrow="Atur Tim Proyek">
         <form method="POST" action="{{ route('penugasan.pindah', $project) }}">
             @csrf
             <div class="space-y-4 px-5 py-5 sm:px-6">
-                <p class="text-sm">Saat ini dikerjakan oleh <strong>{{ $project->designer?->name }}</strong>. Pilih Desainer pengganti.</p>
-
-                <div class="space-y-3">
-                    @foreach ($pengganti as $d)
-                        <label class="block cursor-pointer rounded-xl border-2 border-ink bg-white p-3.5 has-[input:checked]:bg-lime has-[input:checked]:shadow-hard-sm">
-                            <input type="radio" name="designer_id" value="{{ $d->id }}" class="sr-only" @checked((string) old('designer_id') === (string) $d->id)>
-                            <div class="flex items-center gap-3">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-xs font-bold">{{ collect(explode(' ', $d->name))->take(2)->map(fn ($k) => mb_strtoupper(mb_substr($k, 0, 1)))->implode('') }}</span>
-                                <span class="font-bold">{{ $d->name }}</span>
-                                @if ($cocok($d)) <span class="badge badge-green">Cocok</span> @endif
-                                <span class="ml-auto flex items-center gap-2 text-xs font-bold">
-                                    <span class="flex gap-0.5">@for ($i = 1; $i <= 4; $i++) <span class="h-2.5 w-3.5 rounded-sm border-[1.5px] border-ink {{ $i <= $d->proyek_aktif ? 'bg-violet' : 'bg-white' }}"></span> @endfor</span>
-                                    {{ $d->proyek_aktif }} proyek aktif
-                                </span>
-                            </div>
-                            <div class="mt-2 flex flex-wrap gap-1.5">@foreach ($d->designerSkills as $skill) <span class="tag">{{ $skill->service?->name }}</span> @endforeach</div>
-                        </label>
-                    @endforeach
-                </div>
-                @error('designer_id') <p class="err">{{ $message }}</p> @enderror
+                <x-pilih-tim :desainer="$desainer" :layanan="$order->service->name" :terpilih="old('anggota', $project->members->pluck('id')->all())" :pic="old('pic', $project->designer_id)" />
+                @if ($errors->hasAny(['anggota', 'anggota.*', 'pic'])) <p class="err">{{ $errors->first() }}</p> @endif
 
                 <div>
-                    <label for="note-pindah" class="label">Alasan pemindahan</label>
-                    <textarea id="note-pindah" name="note" rows="3" required placeholder="Contoh: Ilham mendapat proyek foto dengan tenggat berdekatan." class="field mt-1.5 @error('note') border-lost @enderror">{{ old('note') }}</textarea>
+                    <label for="note-pindah" class="label">Alasan perubahan tim</label>
+                    <textarea id="note-pindah" name="note" rows="3" required placeholder="Contoh: Tenggat mepet, tambah satu desainer untuk membantu." class="field mt-1.5 @error('note') border-lost @enderror">{{ old('note') }}</textarea>
                     @error('note') <p class="err">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="flex items-start gap-3 rounded-xl border-2 border-ink bg-sky-100 px-4 py-3 text-sm">
-                    <x-icon name="info" class="mt-0.5 size-5 shrink-0" /> Riwayat progres tetap tersimpan. Desainer sebelumnya tidak lagi melihat proyek ini.
+                    <x-icon name="info" class="mt-0.5 size-5 shrink-0" /> Riwayat progres tetap tersimpan. Anggota yang dikeluarkan tidak lagi melihat proyek dan chat ini.
                 </div>
             </div>
             <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6">
                 <button type="button" @click="dialog = null" class="btn-outline">Batal</button>
-                <button type="submit" class="btn-dark">Pindahkan proyek</button>
+                <button type="submit" class="btn-dark">Simpan tim</button>
             </div>
         </form>
     </x-dialog>

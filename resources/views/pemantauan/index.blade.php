@@ -66,7 +66,7 @@
                             </div>
                         </td>
                         <td class="block py-1 md:table-cell md:px-5 md:py-3">
-                            @if ($p->designer) <span class="font-bold">{{ $p->designer->name }}</span>
+                            @if ($p->members->isNotEmpty()) <span class="font-bold">{{ $p->namaTim() }}</span>
                             @else <span class="inline-block rounded-full border-[1.5px] border-dashed border-ink px-2.5 py-0.5 text-[11px] font-bold">Belum ditugaskan</span> @endif
                         </td>
                         <td class="block py-1 md:table-cell md:px-5 md:py-3"><x-status :code="$p->status->code" :label="$p->status->label" /></td>

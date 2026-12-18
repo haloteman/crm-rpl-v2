@@ -15,7 +15,7 @@
 
     // proyek yang diminta revisi oleh pelanggan: semua (Owner, Kepala Staf) dan milik sendiri (Desainer, Kepala Staf)
     $badgeRevisiSemua = $me->hasAnyRole(['Owner', 'Kepala Staf Desainer']) ? $baruRevisi(\App\Models\Project::query(), 'pemantauan.index')->count() : 0;
-    $badgeRevisiSaya = $me->can('order.assigned') ? $baruRevisi(\App\Models\Project::where('designer_id', $me->id), 'proyek-saya.index')->count() : 0;
+    $badgeRevisiSaya = $me->can('order.assigned') ? $baruRevisi(\App\Models\Project::dikerjakanOleh($me->id), 'proyek-saya.index')->count() : 0;
 
     // pelanggan baru (kalau menu belum pernah dibuka: 7 hari terakhir)
     $badgePelangganBaru = $me->can('customer.view') ? \App\Models\User::role('Customer')->where('created_at', '>', $sejak('pelanggan.index', now()->subDays(7)->toDateTimeString()))->count() : 0;

@@ -61,6 +61,7 @@
                 </div>
                 <x-progress :value="$project->progress_percentage" class="mt-4" />
                 <p class="mt-2 text-xs text-slate-500">Tenggat {{ $project->deadline->translatedFormat('d M Y') }}</p>
+                <x-tahapan :project="$project" bare />
             </section>
 
             <section class="card p-5">
