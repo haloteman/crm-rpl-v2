@@ -349,7 +349,7 @@
                 @csrf <input type="hidden" name="_dialog" value="pelunasan">
                 <div class="space-y-4 px-5 py-5 sm:px-6">
                     <x-galat dialog="pelunasan" />
-                    @include('pesanan-masuk._isian-bayar', ['nominal' => $order->sisaTagihan(), 'petunjuk' => 'Sisa tagihan: '.$rp($order->sisaTagihan()).'. Nominal lebih kecil dicatat sebagai pelunasan bertahap.'])
+                    @include('pesanan-masuk._isian-bayar', ['nominal' => $order->sisaTagihan(), 'petunjuk' => 'Sisa tagihan: '.$rp($order->sisaTagihan()).''])
                 </div>
                 <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6"><button type="button" @click="dialog = null" class="btn-outline">Batal</button><button type="submit" class="btn-dark">Catat pelunasan</button></div>
             </form>
