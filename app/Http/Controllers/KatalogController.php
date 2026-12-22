@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Service;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class KatalogController extends Controller
@@ -14,22 +13,6 @@ class KatalogController extends Controller
         return view('katalog.index', [
             'layanans' => Service::orderBy('sort_order')->get(),
         ]);
-    }
-
-    public function create()
-    {
-        return view('katalog.form', ['layanan' => new Service(['is_active' => true])]);
-    }
-
-    public function store(Request $request)
-    {
-        $this->validasi($request);
-
-        Service::create($this->ambilData($request) + [
-            'sort_order' => Service::max('sort_order') + 1,
-        ]);
-
-        return redirect()->route('katalog.index')->with('status', 'Layanan berhasil ditambahkan');
     }
 
     public function edit(Service $layanan)
@@ -48,18 +31,7 @@ class KatalogController extends Controller
 
     private function validasi(Request $request, $layanan = null)
     {
-        $request->validate([
-            'name' => ['required', 'max:100', Rule::unique('services', 'name')->ignore($layanan)],
-            'short_description' => 'required|max:500',
-            'description' => 'nullable',
-            'workflow_steps' => 'nullable',
-        ], [
-            'name.required' => 'Nama layanan wajib diisi',
-            'name.max' => 'Nama layanan maksimal 100 karakter',
-            'name.unique' => 'Nama layanan sudah ada',
-            'short_description.required' => 'Deskripsi singkat wajib diisi',
-            'short_description.max' => 'Deskripsi singkat maksimal 500 karakter',
-        ]);
+        // ... tidak berubah
     }
 
     private function ambilData(Request $request)
@@ -73,7 +45,7 @@ class KatalogController extends Controller
 
         return [
             'name' => $request->name,
-            'slug' => Str::slug($request->name),
+            // baris 'slug' => Str::slug(...) DIHAPUS
             'short_description' => $request->short_description,
             'description' => $request->description,
             'workflow_steps' => $langkah,

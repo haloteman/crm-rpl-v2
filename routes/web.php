@@ -170,8 +170,6 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
 
     Route::middleware('permission:service.manage')->group(function () {
         Route::get('/katalog-layanan', [KatalogController::class, 'index'])->name('katalog.index');
-        Route::get('/katalog-layanan/tambah', [KatalogController::class, 'create'])->name('katalog.create');
-        Route::post('/katalog-layanan', [KatalogController::class, 'store'])->name('katalog.store');
         Route::get('/katalog-layanan/{layanan}/ubah', [KatalogController::class, 'edit'])->name('katalog.edit');
         Route::post('/katalog-layanan/{layanan}/ubah', [KatalogController::class, 'update'])->name('katalog.update');
     });

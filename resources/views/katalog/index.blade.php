@@ -9,7 +9,6 @@
         <h1 class="page-title mt-1">Katalog layanan.</h1>
         <p class="page-sub max-w-xl">Layanan yang tampil di website. Urutan di sini sama dengan urutan di website.</p>
     </div>
-    <a href="{{ route('katalog.create') }}" class="btn-primary self-start"><x-icon name="plus" class="size-5" /> Tambah Layanan</a>
 </div>
 <div class="mt-5 flex items-start gap-3 rounded-xl border-2 border-ink bg-sky-100 px-4 py-3 text-sm">
     <x-icon name="info" class="mt-0.5 size-5 shrink-0" />
