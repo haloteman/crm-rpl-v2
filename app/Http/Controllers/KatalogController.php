@@ -31,7 +31,18 @@ class KatalogController extends Controller
 
     private function validasi(Request $request, $layanan = null)
     {
-        // ... tidak berubah
+        $request->validate([
+            'name' => ['required', 'max:100', Rule::unique('services', 'name')->ignore($layanan)],
+            'short_description' => 'required|max:500',
+            'description' => 'nullable',
+            'workflow_steps' => 'nullable',
+        ], [
+            'name.required' => 'Nama layanan wajib diisi',
+            'name.max' => 'Nama layanan maksimal 100 karakter',
+            'name.unique' => 'Nama layanan sudah ada',
+            'short_description.required' => 'Deskripsi singkat wajib diisi',
+            'short_description.max' => 'Deskripsi singkat maksimal 500 karakter',
+        ]);
     }
 
     private function ambilData(Request $request)
@@ -45,7 +56,6 @@ class KatalogController extends Controller
 
         return [
             'name' => $request->name,
-            // baris 'slug' => Str::slug(...) DIHAPUS
             'short_description' => $request->short_description,
             'description' => $request->description,
             'workflow_steps' => $langkah,
