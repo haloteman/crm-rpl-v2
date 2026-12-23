@@ -62,6 +62,9 @@
                     @endif
                 @endif
             </section>
+
+            {{-- tetap bisa dibuka sebagai bukti setelah bagi hasil dikunci --}}
+            <x-laporan-kontribusi :kontributor="$kontributor" />
         </div>
 
         <div class="space-y-5">

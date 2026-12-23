@@ -30,7 +30,7 @@ class PemantauanController extends Controller
 
     public function show(Project $project)
     {
-        $project->load('order.service', 'order.customer', 'order.references', 'order.consultation', 'designer', 'members', 'stages', 'status', 'progressUpdates.attachments', 'assignments.designer');
+        $project->load('order.service', 'order.customer', 'order.references', 'order.consultation', 'designer', 'members', 'stages', 'status', 'progressUpdates.attachments', 'progressUpdates.updater', 'assignments.designer');
 
         return view('pemantauan.show', [
             'project' => $project,

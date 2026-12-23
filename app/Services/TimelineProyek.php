@@ -27,13 +27,13 @@ class TimelineProyek
             $kejadian[] = ['jenis' => 'assigned', 'judul' => $judul.$penugasan->designer->name, 'waktu' => $penugasan->assigned_at, 'detail' => null];
         }
 
-        foreach ($project->progressUpdates()->get() as $progres) {
+        foreach ($project->progressUpdates()->with('updater')->get() as $progres) {
             $revisi = $progres->stage === 'Ditandai Revisi';
             $kejadian[] = [
                 'jenis' => 'progress',
                 'judul' => $revisi ? 'Ditandai Revisi' : 'Progres naik ke '.$progres->percentage.'%',
                 'waktu' => $progres->created_at,
-                'detail' => $revisi ? $progres->note : trim($progres->stage."\n".$progres->note),
+                'detail' => trim('Oleh '.($progres->updater?->name ?? '-')."\n".($revisi ? '' : $progres->stage."\n").$progres->note),
             ];
         }
 

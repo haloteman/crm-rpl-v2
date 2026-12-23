@@ -48,6 +48,10 @@ class RevisiTest extends TestCase
         $this->actingAs($kepala)->post("/proyek-saya/{$p->id}/selesai")->assertSessionHasErrors('status');
         $kirim($kepala, $tahap->mapWithKeys(fn ($t) => [$t->id => 100])->all())->assertSessionHasNoErrors();
         $this->assertSame(100, $p->fresh()->progress_percentage);
+        // tiap pembaruan tercatat siapa pengisinya beserta rincian tahapnya
+        $this->assertSame($kepala->id, $p->progressUpdates()->first()->updated_by);
+        $this->assertNotEmpty($p->progressUpdates()->first()->changes);
+        $this->actingAs($des)->get("/proyek-saya/{$p->id}")->assertOk()->assertSee('Dikerjakan oleh '.$des->name);
         $this->actingAs($kepala)->get('/pemantauan-proyek')->assertOk();
         $this->actingAs($kepala)->get("/pemantauan-proyek/{$p->id}")->assertOk();
         $this->actingAs($kepala)->post("/proyek-saya/{$p->id}/selesai")->assertSessionHasNoErrors();
@@ -55,7 +59,7 @@ class RevisiTest extends TestCase
 
         $this->actingAs($owner)->get('/rekap-bagi-hasil')->assertOk()->assertSee('Isi bagi hasil');
         $this->actingAs($owner)->get("/riwayat-pendapatan/proyek/{$p->id}")->assertOk();
-        $this->actingAs($owner)->get("/rekap-bagi-hasil/proyek/{$p->id}")->assertOk();
+        $this->actingAs($owner)->get("/rekap-bagi-hasil/proyek/{$p->id}")->assertOk()->assertSee('Laporan kontribusi desainer')->assertSee('Paling aktif');
         $this->actingAs($owner)->post("/rekap-bagi-hasil/proyek/{$p->id}", ['porsi' => [$des->id => 50, $kepala->id => 40]])->assertSessionHasErrors('porsi');
         $this->actingAs($owner)->post("/rekap-bagi-hasil/proyek/{$p->id}", ['porsi' => [$des->id => 40, $kepala->id => 60]])->assertSessionHasNoErrors();
         $this->assertEquals(350001, ProjectSettlement::first()->shares()->sum('amount'));

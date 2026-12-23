@@ -85,6 +85,7 @@
                     @forelse ($project->progressUpdates->filter(fn ($u) => $u->attachments->isNotEmpty()) as $u)
                         <div class="rounded-xl border-2 border-ink p-3.5">
                             <div class="text-sm font-bold">{{ $u->stage }} · {{ $u->percentage }}% <span class="font-normal text-slate-500">· {{ $u->created_at->translatedFormat('d M') }}</span></div>
+                            <div class="mt-1.5"><x-pengisi :update="$u" /></div>
                             <div class="mt-2 flex flex-wrap gap-2">@foreach ($u->attachments as $lampiran) <x-lampiran :lampiran="$lampiran" /> @endforeach</div>
                         </div>
                     @empty

@@ -72,6 +72,7 @@
                                     {{ $u->stage }}
                                     @if ($u->stage === 'Ditandai Revisi') <x-status code="revisi" label="Revisi" /> @endif
                                 </div>
+                                <div class="mt-1.5"><x-pengisi :update="$u" /></div>
                                 @if ($u->note) <p class="mt-1 whitespace-pre-line text-sm">{{ $u->note }}</p> @endif
                                 @if ($u->attachments->isNotEmpty())
                                     <div class="mt-2 flex flex-wrap gap-2">@foreach ($u->attachments as $lampiran) <x-lampiran :lampiran="$lampiran" /> @endforeach</div>

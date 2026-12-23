@@ -34,23 +34,33 @@ class PembagianHasil
             ->push($project->designer_id)
             ->filter()->unique();
 
-        $poin = $project->progressUpdates()->get()->groupBy('updated_by')->map->sum('points');
+        $pembaruan = $project->progressUpdates()->with('attachments')->get()->groupBy('updated_by');
+        $poin = $pembaruan->map->sum('points');
+        $anggota = $project->members()->pluck('users.id')->all();
         $orang = User::withTrashed()->whereIn('id', $ids)->orderBy('name')->get();
-        $total = $orang->sum(fn ($u) => $poin->get($u->id, 0));
+        $saran = Kontribusi::saranPorsi($orang->mapWithKeys(fn ($u) => [$u->id => (float) $poin->get($u->id, 0)])->all());
+        $totalPoin = $orang->sum(fn ($u) => $poin->get($u->id, 0));
 
-        // saran porsi mengikuti poin progres, dibagi rata kalau belum ada poin
-        $saran = $orang->map(fn ($u) => [
-            'user' => $u,
-            'poin' => $poin->get($u->id, 0),
-            'jumlah_update' => $project->progressUpdates()->where('updated_by', $u->id)->count(),
-            'saran' => (int) floor($total > 0 ? $poin->get($u->id, 0) / $total * 100 : 100 / $orang->count()),
-        ])->values()->all();
+        // diurutkan dari yang paling banyak menyumbang progres
+        return $orang->map(function ($u) use ($project, $pembaruan, $poin, $saran, $totalPoin, $anggota) {
+            $log = $pembaruan->get($u->id, collect());
+            // tanda Revisi bukan pekerjaan desain, tidak dihitung sebagai keaktifan
+            $kerja = $log->where('stage', '!=', 'Ditandai Revisi');
 
-        if ($saran) {
-            $saran[0]['saran'] += 100 - array_sum(array_column($saran, 'saran'));
-        }
-
-        return collect($saran);
+            return [
+                'user' => $u,
+                'peran' => $u->id == $project->designer_id ? 'Penanggung jawab' : (in_array($u->id, $anggota) ? 'Anggota tim' : 'Sudah keluar tim'),
+                'poin' => $poin->get($u->id, 0),
+                'andil' => $totalPoin > 0 ? round($poin->get($u->id, 0) / $totalPoin * 100) : 0,
+                'jumlah_update' => $kerja->count(),
+                'hari_aktif' => $kerja->map(fn ($p) => $p->created_at->toDateString())->unique()->count(),
+                'bukti' => $kerja->sum(fn ($p) => $p->attachments->count()),
+                'terakhir' => $kerja->max('created_at'),
+                'tahap' => Kontribusi::perTahap($kerja->pluck('changes')),
+                'log' => $log,
+                'saran' => $saran[$u->id] ?? 0,
+            ];
+        })->sortByDesc(fn ($k) => [(float) $k['poin'], $k['jumlah_update']])->values();
     }
 
     // dihitung sekali, persentase disalin supaya tidak ikut berubah. $porsi = [user_id => persen kontribusi]

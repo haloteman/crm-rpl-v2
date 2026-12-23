@@ -7,6 +7,7 @@ use App\Models\ProfitShareParty;
 use App\Models\Project;
 use App\Models\Service;
 use App\Services\LaporanPendapatanXlsx;
+use App\Services\PembagianHasil;
 use App\Services\RingkasanPendapatan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -212,6 +213,7 @@ class PendapatanController extends Controller
 
         return view('pendapatan.proyek', [
             'project' => $project,
+            'kontributor' => PembagianHasil::kontributor($project),
             'pendapatanKotor' => $project->order->totalDibayar(),
             'potongan' => $potongan,
             'pendapatanBersih' => $pendapatanBersih,

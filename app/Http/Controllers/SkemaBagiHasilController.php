@@ -43,6 +43,9 @@ class SkemaBagiHasilController extends Controller
             $total += $request->input('persen.'.$p->id, 0);
         }
 
+        // dibulatkan dulu: penjumlahan desimal bisa menghasilkan 99.99999999999999
+        $total = round($total, 2);
+
         if ($total != 100) {
             return back()->withErrors(['persen' => 'Total persentase harus 100%, sekarang '.$total.'%'])->withInput();
         }

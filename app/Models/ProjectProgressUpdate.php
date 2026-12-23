@@ -15,7 +15,19 @@ class ProjectProgressUpdate extends Model
         'percentage',
         'note',
         'points',
+        'changes',
     ];
+
+    protected function casts(): array
+    {
+        return ['changes' => 'array'];
+    }
+
+    // desainer yang mengisi pembaruan ini, akun yang sudah dihapus tetap ditampilkan
+    public function updater()
+    {
+        return $this->belongsTo(User::class, 'updated_by')->withTrashed();
+    }
 
     public function project()
     {

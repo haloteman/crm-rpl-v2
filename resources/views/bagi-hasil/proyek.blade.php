@@ -15,6 +15,10 @@
 <h1 class="page-title mt-1">{{ $project->order->title }}</h1>
 <p class="page-sub">{{ $project->order->order_code }} · {{ $project->order->service->name }} · {{ $tepat ? 'Selesai tepat waktu' : 'Selesai terlambat' }} · Rating customer: {{ $project->rating?->rating ?? 'belum ada' }}</p>
 
+<div class="mt-5 max-w-3xl">
+    <x-laporan-kontribusi :kontributor="$kontributor" />
+</div>
+
 <form method="POST" action="{{ route('bagi-hasil.simpan', $project) }}" class="card mt-5 max-w-3xl p-5"
       x-data="{ porsi: @js($kontributor->mapWithKeys(fn ($k) => [$k['user']->id => (int) old('porsi.'.$k['user']->id, $k['saran'])])) }">
     @csrf
@@ -25,7 +29,7 @@
             <div class="flex flex-wrap items-center gap-3 rounded-xl border-2 border-ink p-3">
                 <div class="min-w-0 flex-1">
                     <div class="font-bold">{{ $k['user']->name }}</div>
-                    <div class="text-xs text-slate-500">{{ $k['jumlah_update'] }} pembaruan · {{ (float) $k['poin'] }} poin progres</div>
+                    <div class="text-xs text-slate-500">{{ $k['jumlah_update'] }} pembaruan · {{ (float) $k['poin'] }} poin progres · saran {{ $k['saran'] }}%</div>
                 </div>
                 <input type="number" min="0" max="100" required name="porsi[{{ $k['user']->id }}]" x-model.number="porsi[{{ $k['user']->id }}]" class="field w-20 text-center font-bold" aria-label="Porsi {{ $k['user']->name }}">
                 <span class="font-bold">%</span>

@@ -54,7 +54,8 @@
                     <li class="relative">
                         <span class="absolute -left-[37px] top-0 flex size-7 items-center justify-center rounded-full border-2 border-ink {{ $u->stage === 'Ditandai Revisi' ? 'bg-sun' : 'bg-lime' }}"><x-icon name="check" class="size-3.5" /></span>
                         <div class="font-bold">{{ $u->percentage }}% · {{ $u->stage }}</div>
-                        <div class="text-xs text-slate-500">{{ $u->created_at->translatedFormat('d M Y') }}</div>
+                        <div class="text-xs text-slate-500">{{ $u->created_at->translatedFormat('d M Y, H:i') }}</div>
+                        <div class="mt-1.5"><x-pengisi :update="$u" /></div>
                         @if ($u->note) <p class="mt-1 whitespace-pre-line text-sm">{{ $u->note }}</p> @endif
                         @if ($u->attachments->isNotEmpty())
                             <div class="mt-2 flex flex-wrap gap-2">@foreach ($u->attachments as $lampiran) <x-lampiran :lampiran="$lampiran" /> @endforeach</div>

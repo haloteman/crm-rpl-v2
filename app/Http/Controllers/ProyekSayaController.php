@@ -26,7 +26,7 @@ class ProyekSayaController extends Controller
             $project->siapkanTahapan();
         }
 
-        $project->load('stages', 'members', 'order.service', 'order.customer', 'order.references', 'order.consultation', 'status', 'progressUpdates.attachments', 'assignments.designer');
+        $project->load('stages', 'members', 'order.service', 'order.customer', 'order.references', 'order.consultation', 'status', 'progressUpdates.attachments', 'progressUpdates.updater', 'assignments.designer');
 
         return view('proyek-saya.show', ['project' => $project]);
     }
@@ -80,6 +80,9 @@ class ProyekSayaController extends Controller
             return back()->withErrors(['tahap' => 'Belum ada perubahan progres'])->withInput();
         }
 
+        // disalin sebelum tahap diperbarui supaya angka awalnya masih ada
+        $rincian = collect($berubah)->map(fn ($b) => ['stage' => $b[0]->name, 'from' => $b[0]->percentage, 'to' => $b[1]])->all();
+
         foreach ($berubah as [$tahap, $baru]) {
             $tahap->update(['percentage' => $baru]);
         }
@@ -94,6 +97,7 @@ class ProyekSayaController extends Controller
             'percentage' => $total,
             'note' => $request->note,
             'points' => $poin,
+            'changes' => $rincian,
         ]);
 
         if ($request->hasFile('lampiran_file')) {
