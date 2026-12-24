@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\PaymentTransaction;
+use App\Models\ProjectRating;
 use App\Models\Role;
+use App\Models\Service;
 use App\Services\DataDashboard;
 
 class BerandaController extends Controller
@@ -26,7 +28,7 @@ class BerandaController extends Controller
             return view('beranda', ['jenis' => $jenis, 'd' => $data]);
         }
 
-        $pesanan = Order::with('service', 'status', 'pricing')->where('customer_id', $user->id)->latest()->get();
+        $pesanan = Order::with('service', 'status', 'pricing', 'project.rating', 'project.status')->where('customer_id', $user->id)->latest()->get();
 
         // layanan yang paling sering dipesan customer ini
         $layananTersering = $pesanan->groupBy('service_id')->sortByDesc(fn ($grup) => $grup->count())->first()?->first()->service;
@@ -38,6 +40,13 @@ class BerandaController extends Controller
             'pesananSelesai' => $pesanan->where('status.code', 'selesai')->count(),
             'layananTersering' => $layananTersering,
             'transaksiTerakhir' => $pesanan->whereNotNull('pricing')->take(5),
+            'berjalan' => $pesanan->filter(fn ($order) => ! $order->status->is_final)->values(),
+            'menungguDp' => $pesanan->where('status.code', 'menunggu_dp')->values(),
+            // rating hanya bisa sekali dan hanya setelah proyek selesai
+            'belumDiulas' => $pesanan->filter(fn ($order) => $order->project?->status->code === 'selesai' && ! $order->project->rating)->values(),
+            'kabar' => $user->unreadNotifications()->take(4)->get(),
+            'layanan' => Service::where('is_active', true)->orderBy('sort_order')->get(),
+            'ratingLayanan' => ProjectRating::perLayanan(),
         ]);
     }
 }

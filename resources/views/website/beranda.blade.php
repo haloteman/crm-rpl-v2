@@ -45,7 +45,7 @@
 
 @php $statusKap = ['available' => ['Slot tersedia', 'badge-green'], 'almost_full' => ['Slot hampir penuh', 'badge-sun'], 'full' => ['Slot minggu ini penuh', 'badge-coral']][$kapasitas['status']]; @endphp
 <section class="border-y-2 border-ink bg-canvas">
-    <div class="mx-auto grid max-w-6xl gap-5 px-4 py-12 md:grid-cols-2">
+    <div class="mx-auto grid max-w-6xl items-center gap-5 px-4 py-12 md:grid-cols-[1fr_300px]">
         <div class="card p-6">
             <p class="eyebrow">Kapasitas minggu ini</p>
             <h2 class="mt-2 font-display text-3xl font-extrabold">{{ $kapasitas['sisa'] }} dari {{ $kapasitas['kapasitas'] }} slot tersisa</h2>
@@ -53,20 +53,23 @@
             <span class="badge {{ $statusKap[1] }} mt-4 px-3 py-1 text-xs">{{ $statusKap[0] }}</span>
         </div>
 
-        {{-- kartu rating: klik untuk membuka semua ulasan --}}
+        {{-- kartu rating ringkas: klik untuk membuka semua ulasan --}}
         <{{ $tagUlasan }} @if ($linkUlasan) href="{{ $linkUlasan }}" aria-label="Lihat semua ulasan pelanggan" @endif
-            class="card group block bg-lime p-6 {{ $linkUlasan ? 'transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#121826]' : '' }}">
+            class="card group block bg-lime p-4 {{ $linkUlasan ? 'transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#121826]' : '' }}">
             <p class="eyebrow text-ink">Kata pelanggan</p>
             @if ($jumlahUlasan > 0)
-                <div class="mt-2 flex items-end gap-3"><span class="font-display text-6xl font-extrabold leading-none">{{ number_format($ratingRataRata, 1, ',', '.') }}</span><span class="pb-1 text-sm font-semibold">dari 5</span></div>
-                <div class="mt-2 flex gap-1">@for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-6 {{ $i <= round($ratingRataRata) ? 'fill-ink' : 'text-ink/30' }}" /> @endfor</div>
-                <p class="mt-2 text-sm">Berdasarkan {{ $jumlahUlasan }} ulasan pelanggan setelah proyek selesai.</p>
+                <div class="mt-2 flex items-center gap-3">
+                    <span class="font-display text-4xl font-extrabold leading-none">{{ number_format($ratingRataRata, 1, ',', '.') }}</span>
+                    <div>
+                        <div class="flex gap-0.5">@for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-4 {{ $i <= round($ratingRataRata) ? 'fill-ink' : 'text-ink/30' }}" /> @endfor</div>
+                        <p class="text-xs font-semibold">{{ $jumlahUlasan }} ulasan pelanggan</p>
+                    </div>
+                </div>
             @else
-                <h2 class="mt-2 font-display text-3xl font-extrabold">Belum ada ulasan.</h2>
-                <p class="mt-2 text-sm">Ulasan muncul setelah pelanggan memberi rating pada proyek yang selesai.</p>
+                <p class="mt-2 text-sm font-semibold">Belum ada ulasan.</p>
             @endif
             @if ($linkUlasan)
-                <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold underline underline-offset-4">Lihat semua ulasan <x-icon name="chevron-right" class="size-4 transition group-hover:translate-x-1" /></span>
+                <span class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold underline underline-offset-4">Baca semua ulasan <x-icon name="chevron-right" class="size-3.5 transition group-hover:translate-x-1" /></span>
             @endif
         </{{ $tagUlasan }}>
     </div>

@@ -141,9 +141,12 @@
                     <div class="mt-1.5 space-y-4">
                         @foreach ($project->stages as $t)
                             <div>
-                                <label for="tahap-{{ $t->id }}" class="text-sm font-semibold">{{ $t->name }}</label>
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="tahap-{{ $t->id }}" class="text-sm font-semibold">{{ $t->name }}</label>
+                                    @if ($t->percentage > 0) <span class="tag bg-lime-tint">tersimpan {{ $t->percentage }}%</span> @endif
+                                </div>
                                 <div class="mt-1 flex items-center gap-4">
-                                    <input type="range" :min="min[{{ $t->id }}]" max="100" x-model.number="n[{{ $t->id }}]" class="h-2 flex-1 accent-violet" aria-label="Geser progres {{ $t->name }}">
+                                    <input type="range" min="0" max="100" :value="n[{{ $t->id }}]" @input="n[{{ $t->id }}] = Math.max(min[{{ $t->id }}], Number($event.target.value)); $event.target.value = n[{{ $t->id }}]" class="h-2 flex-1 accent-violet" aria-label="Geser progres {{ $t->name }}">
                                     <div class="flex items-center gap-1.5">
                                         <input id="tahap-{{ $t->id }}" name="tahap[{{ $t->id }}]" type="number" :min="min[{{ $t->id }}]" max="100" x-model.number="n[{{ $t->id }}]" @change="n[{{ $t->id }}] = Math.min(100, Math.max(min[{{ $t->id }}], Math.round(n[{{ $t->id }}]) || 0))" class="field w-20 text-center font-bold">
                                         <span class="font-bold">%</span>

@@ -42,6 +42,7 @@ Route::get('/layanan', [WebsiteController::class, 'layanan'])->name('website.lay
 Route::get('/layanan/{slug}', [WebsiteController::class, 'detailLayanan'])->name('website.layanan.show');
 Route::get('/tentang-kami', [WebsiteController::class, 'tentangKami'])->name('website.tentang-kami');
 Route::get('/kontak', [WebsiteController::class, 'kontak'])->name('website.kontak');
+Route::get('/ulasan', [WebsiteController::class, 'ulasan'])->name('website.ulasan');
 Route::get('/poster-promo/{template}', [TemplatePromoController::class, 'poster'])->withTrashed()->name('promo.poster');
 
 Route::middleware('guest')->group(function () {

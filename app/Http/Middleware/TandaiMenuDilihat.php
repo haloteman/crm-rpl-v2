@@ -15,7 +15,6 @@ class TandaiMenuDilihat
         'pemantauan.index',
         'proyek-saya.index',
         'pesanan.index',
-        'notifikasi.index',
     ];
 
     public function handle(Request $request, Closure $next)

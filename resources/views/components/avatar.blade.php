@@ -1,0 +1,2 @@
+@props(['nama', 'warna' => 'bg-lime'])
+<span {{ $attributes->merge(['class' => 'flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-ink text-xs font-bold '.$warna]) }}>{{ collect(explode(' ', trim($nama)))->filter()->take(2)->map(fn ($k) => mb_strtoupper(mb_substr($k, 0, 1)))->implode('') }}</span>

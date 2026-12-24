@@ -19,6 +19,7 @@
             <div>
                 <p class="eyebrow">Layanan {{ str_pad($layanan->sort_order, 2, '0', STR_PAD_LEFT) }}</p>
                 <h1 class="mt-2 text-5xl font-extrabold">{{ $layanan->name }}</h1>
+                <div class="mt-3"><x-rating-layanan :layanan="$layanan" :data="$ratingLayanan->get($layanan->id)" /></div>
                 <p class="mt-4 text-slate-700">{{ $layanan->description ?? $layanan->short_description }}</p>
 
                 @if ($layanan->workflow_steps)

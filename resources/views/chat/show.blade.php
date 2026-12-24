@@ -33,7 +33,7 @@
         @endforeach
     </aside>
 
-    <section class="card flex flex-col">
+    <section class="card flex flex-col overflow-hidden">
         <header class="border-b border-line p-5">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-semibold">{{ $order->order_code }}</span>

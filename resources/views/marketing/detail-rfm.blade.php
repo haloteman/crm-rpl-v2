@@ -3,16 +3,54 @@
 @section('heading', 'Segmentasi RFM')
 
 @section('content')
-<nav class="text-sm"><a href="{{ route('segmentasi.index') }}" class="font-bold text-violet underline underline-offset-4">Segmentasi RFM</a> <span class="text-slate-500">/ Detail RFM</span></nav>
-<p class="eyebrow mt-3">Detail RFM</p>
-<h1 class="page-title mt-1">{{ $pelanggan->name }}</h1>
+<a href="{{ route('segmentasi.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-violet underline underline-offset-4 hover:text-ink"><x-icon name="arrow-left" class="size-3.5" /> Kembali ke segmentasi</a>
 
-<div class="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_360px]">
-    <section class="card">
+<div class="mt-4 flex flex-wrap items-center gap-4">
+    <x-avatar :nama="$pelanggan->name" class="size-16! text-lg!" />
+    <div class="min-w-0 flex-1">
+        <p class="eyebrow">Detail RFM</p>
+        <h1 class="page-title">{{ $pelanggan->name }}</h1>
+        @if ($skor) <span class="tag bg-lime">{{ $skor->simbolSegmen() }} {{ $skor->namaSegmen() }}</span> @endif
+    </div>
+    @can('customer.view')
+        <a href="{{ route('pelanggan.show', $pelanggan) }}" class="btn-outline">Lihat profil pelanggan</a>
+    @endcan
+</div>
+
+<div class="mt-5 grid items-start gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
+    <div class="space-y-5">
+        <section class="card overflow-hidden">
+            @if ($skor)
+                <div class="divide-y divide-line">
+                    @foreach (['Recency' => [$skor->r_score, 'Terakhir '.$skor->last_order_at->translatedFormat('d M Y')], 'Frequency' => [$skor->f_score, $skor->frequency.' pesanan'], 'Monetary' => [$skor->m_score, 'Belanja '.mb_strtolower($skor->kategoriBelanja())]] as $nama => [$nilai, $keterangan])
+                        <div class="px-5 py-4">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <p class="text-sm font-bold">{{ $nama }}</p>
+                                <p class="font-display text-2xl font-extrabold">{{ $nilai }}<span class="text-sm text-slate-400">/5</span></p>
+                            </div>
+                            <div class="mt-1 grid grid-cols-5 gap-1">
+                                @for ($i = 1; $i <= 5; $i++) <span class="h-3 rounded-full border-2 border-ink {{ $i <= $nilai ? 'bg-violet' : 'bg-white' }}"></span> @endfor
+                            </div>
+                            <p class="mt-1 text-xs text-slate-500">{{ $keterangan }}</p>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="border-t-2 border-ink bg-lime-tint px-5 py-4 text-sm">
+                    <p>{{ $skor->alasanSegmen() }}</p>
+                    <p class="mt-2"><strong>Saran:</strong> {{ \App\Models\CustomerRfmScore::PANDUAN[$skor->segment]['saran'] }}</p>
+                    <p class="mt-2 text-xs text-slate-500">Dihitung {{ $skor->calculated_at->translatedFormat('d M Y, H:i') }}</p>
+                </div>
+            @else
+                <p class="p-5 text-sm text-slate-600">Pelanggan ini belum memiliki transaksi dengan DP diterima atau lunas pada periode evaluasi, jadi belum dihitung RFM.</p>
+            @endif
+        </section>
+    </div>
+
+    <section class="card overflow-hidden">
         <div class="border-b border-line p-5">
             <h2 class="font-display text-xl font-extrabold">Riwayat promo</h2>
             <form method="GET" action="{{ route('segmentasi.show', $pelanggan) }}" class="mt-3 flex flex-wrap items-end gap-3">
-                <div>
+                <div class="min-w-40 flex-1">
                     <label for="template" class="label">Template</label>
                     <select id="template" name="template" class="field mt-1.5">
                         <option value="">Semua template</option>
@@ -21,78 +59,27 @@
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label for="dari" class="label">Dari tanggal</label>
-                    <input id="dari" name="dari" type="date" value="{{ request('dari') }}" class="field mt-1.5">
-                </div>
-                <div>
-                    <label for="sampai" class="label">Sampai tanggal</label>
-                    <input id="sampai" name="sampai" type="date" value="{{ request('sampai') }}" class="field mt-1.5">
-                </div>
+                <div><label for="dari" class="label">Dari tanggal</label><input id="dari" name="dari" type="date" value="{{ request('dari') }}" class="field mt-1.5"></div>
+                <div><label for="sampai" class="label">Sampai tanggal</label><input id="sampai" name="sampai" type="date" value="{{ request('sampai') }}" class="field mt-1.5"></div>
                 <button class="btn-dark">Terapkan</button>
                 @if (request()->hasAny(['template', 'dari', 'sampai']))
                     <a href="{{ route('segmentasi.show', $pelanggan) }}" class="btn-outline">Reset</a>
                 @endif
             </form>
         </div>
-        <div class="overflow-x-auto">
-            <table class="block w-full text-left text-sm md:table">
-                <thead class="table-head">
-                    <tr>
-                        <th class="px-5 py-3 font-medium">Waktu kirim</th>
-                        <th class="px-5 py-3 font-medium">Template</th>
-                        <th class="px-5 py-3 font-medium">Segmen saat dikirim</th>
-                        <th class="px-5 py-3 font-medium">Dikirim oleh</th>
-                    </tr>
-                </thead>
-                <tbody class="block md:table-row-group">
-                    @forelse ($riwayatPromo as $kirim)
-                        <tr class="block border-t px-4 py-3 md:table-row md:p-0">
-                            <td class="block text-slate-500 md:table-cell md:px-5 md:py-3">{{ $kirim->sent_at->translatedFormat('d M Y, H:i') }}</td>
-                            <td class="block py-1 font-semibold md:table-cell md:px-5 md:py-3">{{ $kirim->template->title }} @if ($kirim->template->trashed()) <span class="text-xs font-normal text-slate-500">(dihapus)</span> @endif</td>
-                            <td class="block py-1 md:table-cell md:px-5 md:py-3"><span class="tag">{{ \App\Models\CustomerRfmScore::SIMBOL[$kirim->segment] }} {{ \App\Models\CustomerRfmScore::SEGMEN[$kirim->segment] }}</span></td>
-                            <td class="block py-1 md:table-cell md:px-5 md:py-3">{{ $kirim->sender->name }}</td>
-                        </tr>
-                    @empty
-                        <tr class="block border-t md:table-row"><td colspan="4" class="block px-5 py-8 text-center text-slate-500 md:table-cell">Belum ada promo yang dikirim ke pelanggan ini.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div class="max-h-[520px] overflow-y-auto p-5">
+            @forelse ($riwayatPromo as $kirim)
+                <div class="relative border-l-2 border-ink pb-5 pl-5 last:pb-0">
+                    <span class="absolute -left-[7px] top-1 size-3 rounded-full border-2 border-ink bg-lime"></span>
+                    <p class="text-xs text-slate-500">{{ $kirim->sent_at?->translatedFormat('d M Y, H:i') ?? 'Belum terkirim' }} · {{ $kirim->sender?->name ?? 'Otomatis' }}</p>
+                    <p class="font-bold">{{ $kirim->template->title }} @if ($kirim->template->trashed()) <span class="text-xs font-normal text-slate-500">(dihapus)</span> @endif</p>
+                    <span class="tag mt-1">{{ \App\Models\CustomerRfmScore::SIMBOL[$kirim->segment] }} {{ \App\Models\CustomerRfmScore::SEGMEN[$kirim->segment] }}</span>
+                    @if ($kirim->status === 'gagal') <span class="badge badge-red mt-1">Gagal</span> @elseif ($kirim->status === 'antre') <span class="badge badge-amber mt-1">Antre</span> @endif
+                </div>
+            @empty
+                <p class="py-6 text-center text-sm text-slate-500">Belum ada promo yang dikirim ke pelanggan ini.</p>
+            @endforelse
         </div>
     </section>
-
-    <div class="space-y-5">
-        <section class="card p-5">
-            @if ($skor)
-                <span class="tag bg-lime">{{ $skor->simbolSegmen() }} {{ $skor->namaSegmen() }}</span>
-                <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-                    @foreach (['R' => $skor->r_score, 'F' => $skor->f_score, 'M' => $skor->m_score] as $huruf => $nilai)
-                        <div class="rounded-xl border-2 border-ink p-3">
-                            <p class="text-xs font-bold text-slate-500">{{ $huruf }}</p>
-                            <p class="font-display text-3xl font-extrabold">{{ $nilai }}</p>
-                        </div>
-                    @endforeach
-                </div>
-                <p class="mt-4 text-sm">{{ $skor->alasanSegmen() }}</p>
-                <dl class="mt-4 grid grid-cols-[150px_1fr] gap-y-2 border-t border-line pt-4 text-sm">
-                    <dt class="text-slate-500">Pesanan terakhir</dt><dd class="font-semibold">{{ $skor->last_order_at->translatedFormat('d M Y') }}</dd>
-                    <dt class="text-slate-500">Jumlah pesanan</dt><dd class="font-semibold">{{ $skor->frequency }} pesanan</dd>
-                    <dt class="text-slate-500">Nilai belanja</dt><dd class="font-semibold">{{ $skor->kategoriBelanja() }}</dd>
-                    <dt class="text-slate-500">Dihitung</dt><dd class="font-semibold">{{ $skor->calculated_at->translatedFormat('d M Y, H:i') }}</dd>
-                </dl>
-            @else
-                <p class="text-sm text-slate-600">Pelanggan ini belum memiliki transaksi dengan DP diterima atau lunas pada periode evaluasi, jadi belum dihitung RFM.</p>
-            @endif
-            @can('customer.view')
-                <a href="{{ route('pelanggan.show', $pelanggan) }}" class="btn-outline mt-4 w-full">Lihat profil pelanggan</a>
-            @endcan
-        </section>
-        @if ($skor)
-            <div class="flex items-start gap-3 rounded-xl border-2 border-ink bg-lime-tint px-4 py-3 text-sm">
-                <x-icon name="info" class="mt-0.5 size-5 shrink-0" />
-                <p><strong>Saran:</strong> {{ \App\Models\CustomerRfmScore::PANDUAN[$skor->segment]['saran'] }}</p>
-            </div>
-        @endif
-    </div>
 </div>
 @endsection

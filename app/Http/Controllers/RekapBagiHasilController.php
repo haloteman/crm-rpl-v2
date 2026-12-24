@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\ProfitShareParty;
 use App\Models\ProjectSettlementShare;
+use App\Models\Role;
+use App\Models\User;
 use App\Services\PembagianHasil;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -34,6 +36,12 @@ class RekapBagiHasilController extends Controller
 
         // gaji per orang dari semua perannya, beserta kinerja sebagai desainer
         $bagian->load('settlement.project.rating');
+
+        // bagian Owner disimpan tanpa nama penerima; dipasangkan ke akun Owner hanya untuk tampilan rekap
+        if ($owner = User::role(Role::OWNER)->first()) {
+            $bagian->filter(fn ($b) => ! $b->recipient_user_id && $b->party->code === ProfitShareParty::PERUSAHAAN_OWNER)
+                ->each(fn ($b) => $b->setAttribute('recipient_user_id', $owner->id)->setRelation('recipient', $owner));
+        }
 
         $perStaf = $bagian->whereNotNull('recipient_user_id')->groupBy('recipient_user_id')->map(function ($grup) {
             $desain = $grup->where('party.code', ProfitShareParty::DESAINER);

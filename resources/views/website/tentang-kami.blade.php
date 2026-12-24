@@ -25,10 +25,10 @@
             <p class="mt-4 max-w-xl text-slate-700">Kami siap melayani. Berdiri sejak tahun 2000, beberapa layanan telah kami sediakan untuk Anda.</p>
         </div>
         <div aria-hidden="true" class="hidden grid-cols-2 gap-4 lg:grid">
-            <div class="aspect-square rounded-2xl border-2 border-ink bg-ink shadow-[4px_4px_0_0_var(--color-violet)]"></div>
-            <div class="aspect-square rounded-full border-2 border-ink bg-lime shadow-hard"></div>
-            <div class="aspect-square rounded-[50%_50%_0_50%] border-2 border-ink bg-violet shadow-hard"></div>
-            <div class="aspect-square rounded-2xl border-2 border-ink bg-sun shadow-hard"></div>
+            <div class="flex aspect-square items-center justify-center rounded-2xl border-2 border-ink bg-ink text-lime shadow-[4px_4px_0_0_var(--color-violet)]"><x-icon name="camera" class="size-2/5" /></div>
+            <div class="flex aspect-square items-center justify-center rounded-full border-2 border-ink bg-lime shadow-hard"><x-icon name="shapes" class="size-2/5" /></div>
+            <div class="flex aspect-square items-center justify-center rounded-[50%_50%_0_50%] border-2 border-ink bg-violet text-white shadow-hard"><x-icon name="play" class="size-2/5" /></div>
+            <div class="flex aspect-square items-center justify-center rounded-2xl border-2 border-ink bg-sun shadow-hard"><x-icon name="shirt" class="size-2/5" /></div>
         </div>
     </div>
 </section>

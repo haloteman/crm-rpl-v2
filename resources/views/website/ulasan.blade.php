@@ -21,13 +21,13 @@
             </div>
 
             <ul class="space-y-2" aria-label="Sebaran rating">
-                @foreach ([5, 4, 3, 2, 1] as $bintang)
+                @foreach ([5, 4, 3, 2, 1] as $b)
                     @php
-                        $jumlah = (int) ($distribusi[$bintang] ?? 0);
+                        $jumlah = (int) ($distribusi[$b] ?? 0);
                         $persen = $jumlahUlasan > 0 ? round($jumlah * 100 / $jumlahUlasan) : 0;
                     @endphp
                     <li class="flex items-center gap-3 text-sm font-semibold">
-                        <span class="flex w-9 items-center gap-1">{{ $bintang }} <x-icon name="star" class="size-4 fill-ink" /></span>
+                        <span class="flex w-9 items-center gap-1">{{ $b }} <x-icon name="star" class="size-4 fill-ink" /></span>
                         <span class="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-white"><span class="block h-full bg-ink" style="width: {{ $persen }}%"></span></span>
                         <span class="w-8 text-right">{{ $jumlah }}</span>
                     </li>
@@ -38,10 +38,22 @@
 </section>
 
 <section class="mx-auto max-w-6xl px-4 py-14">
+    <div class="mb-6 flex flex-wrap items-center gap-2">
+        @php $param = array_filter(['layanan' => $layanan?->slug]); @endphp
+        <a href="{{ route('website.ulasan', $param) }}" class="chip {{ $bintang ? '' : 'chip-active' }}">Semua bintang</a>
+        @foreach ([5, 4, 3, 2, 1] as $n)
+            <a href="{{ route('website.ulasan', $param + ['bintang' => $n]) }}" class="chip {{ $bintang === $n ? 'chip-active' : '' }}">{{ $n }} ★ <span class="opacity-60">{{ $distribusi[$n] ?? 0 }}</span></a>
+        @endforeach
+        @if ($layanan)
+            <span class="tag bg-lime ml-auto">Layanan: {{ $layanan->name }}</span>
+            <a href="{{ route('website.ulasan') }}" class="text-xs font-bold underline underline-offset-4">Semua layanan</a>
+        @endif
+    </div>
+
     @if ($ulasan->isEmpty())
         <div class="card p-10 text-center">
             <x-icon name="star" class="mx-auto size-10" />
-            <p class="mt-3 font-display text-2xl font-extrabold">Belum ada ulasan.</p>
+            <p class="mt-3 font-display text-2xl font-extrabold">{{ $bintang ? 'Belum ada ulasan '.$bintang.' bintang.' : 'Belum ada ulasan.' }}</p>
             <p class="mt-1 text-sm text-slate-600">Ulasan muncul setelah pelanggan memberi rating pada proyek yang selesai.</p>
             <a href="{{ route('website.layanan') }}" class="btn-dark mt-5">Lihat Layanan →</a>
         </div>
@@ -65,7 +77,7 @@
                     </p>
 
                     <div class="mt-5 border-t-2 border-ink pt-4">
-                        <div class="font-bold">{{ $r->customer?->name ?? 'Pelanggan' }}</div>
+                        <div class="flex flex-wrap items-center gap-2 font-bold">{{ $r->customer?->name ?? 'Pelanggan' }} @if ($r->customer_id === auth()->id()) <span class="tag bg-sun">Ulasan Anda</span> @endif</div>
                         <div class="text-sm text-slate-600">{{ $profil?->institution ?: 'Perorangan' }}</div>
                         @if ($order)
                             <div class="mt-3 flex flex-wrap items-center gap-2">

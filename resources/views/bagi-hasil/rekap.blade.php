@@ -35,7 +35,7 @@
             <h2 class="font-display text-xl font-extrabold">Menunggu dibagi ({{ $menunggu->count() }})</h2>
             @forelse ($menunggu as $p)
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink p-3 text-sm">
-                    <div><div class="font-bold">{{ $p->order->order_code }} · {{ $p->order->title }} @if ($p->status->code === 'dibatalkan') <span class="badge badge-coral">Batal · dana hangus</span> @endif</div><div class="text-xs text-slate-500">{{ $p->namaTim() }}</div></div>
+                    <div><div class="font-bold">{{ $p->order->order_code }} · {{ $p->order->title }}</div><div class="text-xs text-slate-500">{{ $p->namaTim() }}</div></div>
                     @can('revenue.manage') <a href="{{ route('bagi-hasil.form', $p) }}" class="btn-primary">Isi bagi hasil</a> @endcan
                 </div>
             @empty
@@ -64,10 +64,10 @@
         </section>
 
         <section class="card">
-            <div class="border-b border-line p-5"><h2 class="font-display text-xl font-extrabold">Gaji dan kinerja per orang · {{ $periode }}</h2></div>
+            <div class="border-b border-line p-5"><h2 class="font-display text-xl font-extrabold">Gaji dan kinerja per orang · {{ $periode }}</h2><p class="text-sm text-slate-600">Termasuk bagian Owner dari setiap proyek yang sudah dibagi.</p></div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead class="table-head"><tr>@foreach (['Nama', 'Rincian peran', 'Proyek desain', 'Rata-rata porsi', 'Rating', 'Tepat waktu', 'Total gaji'] as $h) <th class="px-5 py-3 font-medium">{{ $h }}</th> @endforeach</tr></thead>
+                    <thead class="table-head"><tr>@foreach (['Nama', 'Rincian peran', 'Proyek desain', 'Rata-rata porsi', 'Rating', 'Tepat waktu', 'Total diterima'] as $h) <th class="px-5 py-3 font-medium">{{ $h }}</th> @endforeach</tr></thead>
                     <tbody>
                         @forelse ($perStaf as $b)
                             <tr class="border-t">

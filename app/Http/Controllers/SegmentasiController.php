@@ -7,7 +7,7 @@ use App\Models\PromoSend;
 use App\Models\PromoTemplate;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\EksporCsv;
+use App\Services\LaporanSegmentasiXlsx;
 use App\Services\SegmentasiRfm;
 use Illuminate\Http\Request;
 
@@ -39,19 +39,17 @@ class SegmentasiController extends Controller
     // isi sama dengan tabel di halaman (ikut filter)
     public function ekspor(Request $request)
     {
-        $baris = $this->pelangganTerfilter($request)->get()->map(fn ($s) => [
-            $s->customer->name,
-            $s->last_order_at->format('d/m/Y'),
-            $s->frequency,
-            $s->kategoriBelanja(),
-            $s->r_score,
-            $s->f_score,
-            $s->m_score,
-            $s->namaSegmen(),
+        $data = $this->pelangganTerfilter($request)->get();
+        $filter = array_filter([
+            $request->segmen ? 'Segmen: '.(CustomerRfmScore::SEGMEN[$request->segmen] ?? $request->segmen) : null,
+            $request->cari ? 'Pencarian: '.$request->cari : null,
         ]);
 
-        return EksporCsv::unduh('segmentasi-rfm-'.now()->format('Ymd').'.csv',
-            ['Pelanggan', 'Pesanan terakhir', 'Jumlah pesanan', 'Nilai belanja', 'R', 'F', 'M', 'Segmen'], $baris);
+        $berkas = LaporanSegmentasiXlsx::buat($data, array_values($filter), $request->user()->name);
+
+        return response()->download($berkas, 'segmentasi-rfm-'.now()->format('Ymd').'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     public function show(Request $request, User $pelanggan)

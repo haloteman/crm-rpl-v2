@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use RuntimeException;
-use ZipArchive;
 
 // penulis file .xlsx sederhana (satu sheet) tanpa library tambahan, hanya butuh ekstensi zip bawaan PHP
 // teks ditulis sebagai teks murni, jadi isi sel yang diawali = + - @ tidak pernah dibaca Excel sebagai rumus
@@ -130,18 +129,11 @@ class XlsxWriter
         $this->barisJudulCetak = $baris;
     }
 
-    public function simpan(string $path): void
+        public function simpan(string $path): void
     {
-        if (! class_exists(ZipArchive::class)) {
-            throw new RuntimeException('Ekstensi PHP zip belum aktif. Aktifkan extension=zip di php.ini lalu jalankan ulang server.');
-        }
+        $berkas = [];
 
-        $zip = new ZipArchive;
-        if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new RuntimeException('Gagal membuat file Excel.');
-        }
-
-        $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        $berkas['[Content_Types].xml'] = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
             .'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             .'<Default Extension="xml" ContentType="application/xml"/>'
@@ -150,7 +142,7 @@ class XlsxWriter
             .'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
             .'</Types>');
 
-        $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        $berkas['_rels/.rels'] = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
             .'</Relationships>');
@@ -167,7 +159,7 @@ class XlsxWriter
             $definisi .= '<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'.$nama_.'!'.self::mutlak($a).':'.self::mutlak($b).'</definedName>';
         }
 
-        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        $berkas['xl/workbook.xml'] = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
             .'<bookViews><workbookView/></bookViews>'
             .'<sheets><sheet name="'.$nama.'" sheetId="1" r:id="rId1"/></sheets>'
@@ -175,15 +167,39 @@ class XlsxWriter
             .'<calcPr calcId="191029" fullCalcOnLoad="1"/>'
             .'</workbook>');
 
-        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        $berkas['xl/_rels/workbook.xml.rels'] = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
             .'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
             .'</Relationships>');
 
-        $zip->addFromString('xl/styles.xml', $this->xmlGaya());
-        $zip->addFromString('xl/worksheets/sheet1.xml', $this->xmlSheet());
-        $zip->close();
+        $berkas['xl/styles.xml'] = ($this->xmlGaya());
+        $berkas['xl/worksheets/sheet1.xml'] = ($this->xmlSheet());
+        if (file_put_contents($path, self::zip($berkas)) === false) {
+            throw new RuntimeException('Gagal membuat file Excel.');
+        }
+    }
+
+    // arsip zip tanpa kompresi (metode "store"), cukup dibuat dengan fungsi inti PHP
+    private static function zip(array $berkas): string
+    {
+        $isi = '';
+        $daftar = '';
+
+        // tanggal file dalam format DOS
+        $w = getdate();
+        $jam = ($w['hours'] << 11) | ($w['minutes'] << 5) | ($w['seconds'] >> 1);
+        $tgl = (($w['year'] - 1980) << 9) | ($w['mon'] << 5) | $w['mday'];
+
+        foreach ($berkas as $nama => $data) {
+            $posisi = strlen($isi);
+            $info = pack('vvvvvVVVvv', 20, 0, 0, $jam, $tgl, crc32($data), strlen($data), strlen($data), strlen($nama), 0);
+
+            $isi .= "PK\x03\x04".$info.$nama.$data;
+            $daftar .= "PK\x01\x02".pack('v', 20).$info.pack('vvvVV', 0, 0, 0, 0, $posisi).$nama;
+        }
+
+        return $isi.$daftar."PK\x05\x06".pack('vvvvVVv', 0, 0, count($berkas), count($berkas), strlen($daftar), strlen($isi), 0);
     }
 
     private function xmlGaya(): string

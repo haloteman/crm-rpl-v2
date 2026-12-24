@@ -20,8 +20,8 @@
             ->sum(fn ($peserta) => $peserta->jumlahBelumDibaca());
     }
 
-    // customer: notifikasi belum dibaca yang masuk setelah menu terakhir dibuka
-    $badgeNotifikasi = $customer ? $me->unreadNotifications->where('created_at', '>', $sejak('notifikasi.index'))->count() : 0;
+    // customer: angka tetap ada sampai notifikasinya diklik (atau "tandai semua dibaca"), seperti chat
+    $badgeNotifikasi = $customer ? $me->unreadNotifications->count() : 0;
     $badgePesananSaya = $customer
         ? $me->unreadNotifications->where('created_at', '>', $sejak('pesanan.index'))->map(fn ($n) => $n->data['order_code'] ?? null)->filter()->unique()->count()
         : 0;
@@ -83,25 +83,30 @@
 @if ($customer)
     {{-- portal customer: navbar di atas --}}
     <div x-data="{ menu: false }" class="min-h-screen">
-        <header class="sticky top-0 z-20 border-b-2 border-ink bg-white">
-            <div class="mx-auto flex h-16 max-w-6xl items-center gap-5 px-4">
-                <a href="{{ route('website.beranda') }}"><x-logo /></a>
+                <header class="sticky top-0 z-20 border-b-2 border-ink bg-white">
+            <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 xl:gap-5">
+                <a href="{{ route('website.beranda') }}" class="shrink-0"><x-logo /></a>
 
-                <nav class="hidden items-center gap-1 text-sm md:flex">
+                <nav class="hidden items-center gap-0.5 text-[13px] lg:flex xl:gap-1 xl:text-sm">
+                    {{-- kembali ke website company profile --}}
+                    <a href="{{ route('website.beranda') }}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-transparent px-2 py-1.5 font-semibold hover:border-ink xl:px-3">
+                        <x-icon name="home" class="size-4" /> Beranda
+                    </a>
                     @foreach ($menu as $item)
                         @php $active = request()->routeIs($item['match'] ?? $item['route']); @endphp
                         <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
-                           class="inline-flex items-center gap-1.5 rounded-lg border-2 px-3 py-1.5 font-semibold {{ $active ? 'border-ink bg-lime shadow-hard-sm' : 'border-transparent hover:border-ink' }}">
+                           class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border-2 px-2 py-1.5 font-semibold xl:px-3 {{ $active ? 'border-ink bg-lime shadow-hard-sm' : 'border-transparent hover:border-ink' }}">
                             {{ $item['label'] }}
                             @if (! empty($item['badge'])) <span class="rounded-full bg-coral px-1.5 text-[10px] font-bold leading-4 text-white">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span> @endif
                         </a>
                     @endforeach
                 </nav>
 
-                <div class="ml-auto hidden items-center gap-2 md:flex">
+                <div class="ml-auto hidden items-center gap-2 lg:flex">
                     <a href="{{ \App\Services\WaLinkBuilder::buildAdminInquiry() }}" target="_blank" rel="noopener"
+                       title="Tanya via WhatsApp" aria-label="Tanya via WhatsApp"
                        class="btn whitespace-nowrap bg-sun px-3 py-1.5 text-xs shadow-[2px_2px_0_0_#121826]">
-                        <x-icon name="chat" class="size-3.5" /> Tanya via WhatsApp
+                        <x-icon name="chat" class="size-3.5" /> <span class="hidden xl:inline">Tanya via WhatsApp</span>
                     </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -109,13 +114,14 @@
                     </form>
                 </div>
 
-                <button type="button" class="relative ml-auto md:hidden" @click="menu = ! menu" aria-label="Buka menu">
+                <button type="button" class="relative ml-auto lg:hidden" @click="menu = ! menu" aria-label="Buka menu">
                     <x-icon name="menu" class="size-6" />
                     @if (($badgeNotifikasi + $badgeChat) > 0) <span class="absolute -right-1 -top-1 size-2.5 rounded-full border border-ink bg-coral"></span> @endif
                 </button>
             </div>
 
-            <nav x-show="menu" x-cloak class="flex flex-col gap-1 border-t-2 border-ink px-4 py-3 text-sm md:hidden">
+            <nav x-show="menu" x-cloak class="flex flex-col gap-1 border-t-2 border-ink px-4 py-3 text-sm lg:hidden">
+                <a href="{{ route('website.beranda') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 font-semibold"><x-icon name="home" class="size-4" /> Beranda</a>
                 @foreach ($menu as $item)
                     <a href="{{ route($item['route']) }}" class="flex items-center justify-between rounded-lg px-3 py-2 font-semibold">
                         {{ $item['label'] }}
