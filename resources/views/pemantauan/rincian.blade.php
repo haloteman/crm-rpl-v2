@@ -38,11 +38,7 @@
     </section>
 
     <div class="space-y-5">
-        <section class="card bg-warn-tint p-5">
-            <h2 class="font-display text-lg font-extrabold">Ketentuan revisi yang disepakati</h2>
-            <p class="mt-2 whitespace-pre-line text-sm font-medium">{{ $project->order->consultation?->revision_terms ?? 'Belum ada ketentuan revisi.' }}</p>
-            <p class="mt-2 text-xs text-ink/60">Dicatat Owner saat konsultasi. Hanya-baca.</p>
-        </section>
+        <x-kesepakatan :order="$project->order" />
 
         <section class="card p-5">
             <h2 class="font-display text-lg font-extrabold">Ringkasan</h2>
@@ -53,7 +49,7 @@
                 <dt class="text-ink/60">Tenggat</dt>
                 <dd>
                     {{ $project->deadline->translatedFormat('d M Y') }}
-                    @if ($project->sisaHari() < 0 && $project->status->code != 'selesai')
+                    @if ($project->sisaHari() < 0 && ! $project->status->is_final)
                         · <span class="font-bold text-lost">terlambat {{ abs($project->sisaHari()) }} hari</span>
                     @endif
                 </dd>

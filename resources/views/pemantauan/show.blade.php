@@ -7,8 +7,8 @@
     $order = $project->order;
     $isOwner = auth()->user()->hasRole('Owner');
     $selesai = $project->status->code === 'selesai';
-    $terlambat = ! $selesai && $project->sisaHari() < 0;
-    $bolehPindah = auth()->user()->can('project.assign') && in_array($project->status->code, ['dikerjakan', 'revisi']);
+    $terlambat = ! $project->status->is_final && $project->sisaHari() < 0;
+    $bolehPindah = auth()->user()->can('project.assign') && $project->status->code === 'dikerjakan';
 @endphp
 <div x-data="{ dialog: @js($errors->hasAny(['anggota', 'anggota.*', 'pic', 'note']) ? 'pindah' : null) }">
     <nav class="text-sm">
@@ -52,7 +52,7 @@
             <ol class="mt-6 space-y-5 border-l-2 border-ink pl-6">
                 @forelse ($project->progressUpdates as $u)
                     <li class="relative">
-                        <span class="absolute -left-[37px] top-0 flex size-7 items-center justify-center rounded-full border-2 border-ink {{ $u->stage === 'Ditandai Revisi' ? 'bg-sun' : 'bg-lime' }}"><x-icon name="check" class="size-3.5" /></span>
+                        <span class="absolute -left-[37px] top-0 flex size-7 items-center justify-center rounded-full border-2 border-ink {{ str_starts_with($u->stage, 'Revisi') || $u->stage === 'Ditandai Revisi' ? 'bg-sun' : 'bg-lime' }}"><x-icon name="check" class="size-3.5" /></span>
                         <div class="font-bold">{{ $u->percentage }}% · {{ $u->stage }}</div>
                         <div class="text-xs text-slate-500">{{ $u->created_at->translatedFormat('d M Y, H:i') }}</div>
                         <div class="mt-1.5"><x-pengisi :update="$u" /></div>
@@ -68,11 +68,7 @@
         </section>
 
         <div class="space-y-5">
-            <section class="card bg-warn-tint p-5">
-                <h2 class="flex items-center gap-2 font-display text-xl font-extrabold"><x-icon name="lock" class="size-5" /> Ketentuan revisi yang disepakati</h2>
-                <p class="mt-2 whitespace-pre-line text-sm font-semibold">{{ $order->consultation?->revision_terms ?: 'Belum ada ketentuan revisi yang dicatat.' }}</p>
-                <p class="mt-3 text-xs text-slate-600">Dicatat Owner saat konsultasi. Hanya-baca.</p>
-            </section>
+            <x-kesepakatan :order="$order" />
 
             <x-tahapan :project="$project" />
 

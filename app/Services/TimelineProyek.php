@@ -28,19 +28,18 @@ class TimelineProyek
         }
 
         foreach ($project->progressUpdates()->with('updater')->get() as $progres) {
-            $revisi = $progres->stage === 'Ditandai Revisi';
+            $lama = $progres->stage === 'Ditandai Revisi';
+            $revisi = $lama || str_starts_with($progres->stage, 'Revisi');
             $kejadian[] = [
-                'jenis' => 'progress',
-                'judul' => $revisi ? 'Ditandai Revisi' : 'Progres naik ke '.$progres->percentage.'%',
+                'jenis' => $revisi ? 'revision' : 'progress',
+                'judul' => $revisi ? 'Pengerjaan revisi' : 'Progres naik ke '.$progres->percentage.'%',
                 'waktu' => $progres->created_at,
-                'detail' => trim('Oleh '.($progres->updater?->name ?? '-')."\n".($revisi ? '' : $progres->stage."\n").$progres->note),
+                'detail' => trim('Oleh '.($progres->updater?->name ?? '-')."\n".($lama ? '' : $progres->stage."\n").$progres->note),
             ];
         }
 
-        foreach ($project->statusHistories()->whereIn('to_status', ['revisi', 'selesai'])->get() as $riwayat) {
-            $jenis = $riwayat->to_status == 'revisi' ? 'revision' : 'completed';
-            $judul = $riwayat->to_status == 'revisi' ? 'Revisi' : 'Selesai';
-            $kejadian[] = ['jenis' => $jenis, 'judul' => $judul, 'waktu' => $riwayat->changed_at, 'detail' => null];
+        foreach ($project->statusHistories()->where('to_status', 'selesai')->get() as $riwayat) {
+            $kejadian[] = ['jenis' => 'completed', 'judul' => 'Selesai', 'waktu' => $riwayat->changed_at, 'detail' => null];
         }
 
         $kejadian[] = ['jenis' => 'deadline', 'judul' => 'Tenggat', 'waktu' => $project->deadline, 'detail' => null];

@@ -12,7 +12,7 @@
         <a href="{{ route('chat.show', $peserta->chat) }}" class="block border-b border-line px-4 py-3 text-sm {{ $dipilih ? 'bg-lime' : 'hover:bg-paper' }}">
             <div class="flex items-center gap-2">
                 <span class="font-mono text-xs">{{ $proyekChat->order->order_code }}</span>
-                @if ($proyekChat->status->code == 'selesai')
+                @if ($proyekChat->status->is_final)
                     <span class="badge badge-green">Selesai</span>
                 @endif
                 @if ($belumDibaca > 0)

@@ -51,7 +51,7 @@
             </thead>
             <tbody class="block md:table-row-group">
                 @forelse ($proyek as $p)
-                    @php $selesai = $p->status->code === 'selesai'; $terlambat = ! $selesai && $p->sisaHari() < 0; @endphp
+                    @php $selesai = $p->status->code === 'selesai'; $terlambat = ! $p->status->is_final && $p->sisaHari() < 0; @endphp
                     <tr class="block border-t px-4 py-3 hover:bg-thead md:table-row md:p-0">
                         <td class="block font-mono font-semibold md:table-cell md:px-5 md:py-3">
                             <a href="{{ route('pemantauan.show', $p) }}" class="underline-offset-4 hover:underline">{{ $p->order->order_code }}</a>

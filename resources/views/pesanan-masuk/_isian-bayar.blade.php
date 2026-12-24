@@ -1,4 +1,4 @@
-{{-- isian pembayaran, dipakai dialog DP, pelunasan, dan koreksi. Galat ditampilkan lewat <x-galat> di dialognya --}}
+{{-- isian pembayaran, dipakai dialog termin 1 dan termin lanjutan. Galat ditampilkan lewat <x-galat> di dialognya --}}
 @php
     $tanggal ??= now()->toDateString();
     $cara ??= 'transfer';

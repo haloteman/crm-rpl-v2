@@ -59,7 +59,7 @@
             <h2 class="font-display text-xl font-extrabold">Kebutuhan</h2>
             <div class="mt-3 flex items-center gap-3">
                 <x-ikon-layanan :layanan="$order->service" class="size-11!" />
-                <div><div class="font-bold">{{ $order->service->name }}</div><div class="text-xs text-slate-500">Tenggat diharapkan {{ $order->expected_deadline->translatedFormat('d M Y') }}</div></div>
+                <div><div class="font-bold">{{ $order->service->name }}</div><div class="text-xs text-slate-500">{{ $order->deadline_agreed_at ? 'Tenggat disepakati' : 'Usulan tenggat' }} {{ $order->expected_deadline->translatedFormat('d M Y') }}</div></div>
             </div>
             <p class="mt-3 whitespace-pre-line text-sm">{{ $order->description }}</p>
             <dl class="mt-3 grid grid-cols-[130px_1fr] gap-y-2 text-sm">
@@ -83,12 +83,14 @@
                 </div>
                 <dl class="mt-3 divide-y divide-line rounded-xl border-2 border-ink text-sm">
                     <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">Harga akhir</dt><dd class="font-bold">{{ $rp($order->pricing->final_price) }}</dd></div>
-                    <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">DP</dt><dd class="font-bold">{{ $rp($order->pricing->dp_amount) }}</dd></div>
+                    <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">Termin 1</dt><dd class="font-bold">{{ $rp($order->pricing->dp_amount) }}</dd></div>
                     <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">Sudah dibayar</dt><dd class="font-bold">{{ $rp($dibayar) }}</dd></div>
                     <div class="flex justify-between bg-lime-tint px-4 py-2.5"><dt class="font-semibold">Sisa tagihan</dt><dd class="font-display text-lg font-extrabold">{{ $rp(max($order->pricing->final_price - $dibayar, 0)) }}</dd></div>
                 </dl>
+                <x-jadwal-termin :order="$order" class="mt-3" />
+                <p class="mt-2 text-xs text-slate-500">Termin yang lewat jatuh tempo membatalkan pesanan, dan uang yang sudah dibayar tidak dikembalikan.</p>
                 @if ($kode === 'menunggu_dp')
-                    <p class="mt-3 flex items-start gap-2 text-sm"><x-icon name="info" class="mt-0.5 size-4 shrink-0" /> Proyek dikerjakan setelah DP diterima. Hubungi Owner lewat WhatsApp untuk informasi pembayaran.</p>
+                    <p class="mt-3 flex items-start gap-2 text-sm"><x-icon name="info" class="mt-0.5 size-4 shrink-0" /> Proyek dikerjakan setelah termin 1 diterima. Hubungi Owner lewat WhatsApp untuk informasi pembayaran.</p>
                 @endif
 
                 @if ($pembayaranValid->isNotEmpty())
@@ -96,7 +98,7 @@
                     <ul class="mt-2 space-y-2">
                         @foreach ($pembayaranValid as $bayar)
                             <li class="flex items-center justify-between gap-3 rounded-xl border-2 border-line px-3 py-2 text-sm">
-                                <span><span class="badge {{ $bayar->payment_type === 'dp' ? 'badge-tint' : 'badge-green' }}">{{ $bayar->payment_type === 'dp' ? 'DP' : 'Pelunasan' }}</span> <span class="ml-1 text-xs text-slate-500">{{ $bayar->paid_at->translatedFormat('d M Y') }} · {{ $metode[$bayar->method] ?? $bayar->method }}</span></span>
+                                <span><span class="badge {{ $bayar->payment_type === 'dp' ? 'badge-tint' : 'badge-green' }}">{{ $bayar->payment_type === 'dp' ? 'Termin 1' : 'Termin lanjutan' }}</span> <span class="ml-1 text-xs text-slate-500">{{ $bayar->paid_at->translatedFormat('d M Y') }} · {{ $metode[$bayar->method] ?? $bayar->method }}</span></span>
                                 <span class="font-bold">{{ $rp($bayar->amount) }}</span>
                             </li>
                         @endforeach
@@ -147,12 +149,7 @@
             </section>
         @endunless
 
-        @if ($order->consultation?->revision_terms)
-            <section class="card bg-warn-tint p-5">
-                <h2 class="flex items-center gap-2 font-display text-lg font-extrabold"><x-icon name="lock" class="size-5" /> Ketentuan revisi</h2>
-                <p class="mt-2 whitespace-pre-line text-sm">{{ $order->consultation->revision_terms }}</p>
-            </section>
-        @endif
+        @if ($order->consultation) <x-kesepakatan :order="$order" /> @endif
 
         @include('pesanan.riwayat')
     </div>

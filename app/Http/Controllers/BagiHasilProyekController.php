@@ -27,7 +27,7 @@ class BagiHasilProyekController extends Controller
         abort_unless(PembagianHasil::bisaDibagi($project), 403);
 
         $request->validate([
-            'porsi' => 'required|array',
+            'porsi' => 'nullable|array',
             'porsi.*' => 'required|integer|min:0|max:100',
         ], [
             'porsi.*.required' => 'Porsi setiap desainer wajib diisi',
@@ -36,10 +36,10 @@ class BagiHasilProyekController extends Controller
             'porsi.*.max' => 'Porsi maksimal 100',
         ]);
 
-        $porsi = array_map('intval', $request->porsi);
+        $porsi = array_map('intval', $request->input('porsi', []));
         $boleh = PembagianHasil::kontributor($project)->pluck('user.id')->all();
 
-        if (array_diff(array_keys($porsi), $boleh) || array_sum($porsi) !== 100) {
+        if (array_diff(array_keys($porsi), $boleh) || ($boleh && array_sum($porsi) !== 100)) {
             return back()->withErrors(['porsi' => 'Total porsi harus 100%, sekarang '.array_sum($porsi).'%'])->withInput();
         }
 

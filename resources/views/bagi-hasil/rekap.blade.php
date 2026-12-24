@@ -35,7 +35,7 @@
             <h2 class="font-display text-xl font-extrabold">Menunggu dibagi ({{ $menunggu->count() }})</h2>
             @forelse ($menunggu as $p)
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink p-3 text-sm">
-                    <div><div class="font-bold">{{ $p->order->order_code }} · {{ $p->order->title }}</div><div class="text-xs text-slate-500">{{ $p->namaTim() }}</div></div>
+                    <div><div class="font-bold">{{ $p->order->order_code }} · {{ $p->order->title }} @if ($p->status->code === 'dibatalkan') <span class="badge badge-coral">Batal · dana hangus</span> @endif</div><div class="text-xs text-slate-500">{{ $p->namaTim() }}</div></div>
                     @can('revenue.manage') <a href="{{ route('bagi-hasil.form', $p) }}" class="btn-primary">Isi bagi hasil</a> @endcan
                 </div>
             @empty

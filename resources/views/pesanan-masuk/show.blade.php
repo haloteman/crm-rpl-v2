@@ -23,6 +23,9 @@
         $pesanWa = $q['text'] ?? '';
     }
     $metode = ['transfer' => 'Transfer bank', 'qris' => 'QRIS'];
+    $skema = \App\Services\Termin::skema($order->expected_deadline);
+    $adaUang = $order->totalDibayar() > 0;
+    $bolehBatal = ! $adaUang || auth()->user()->hasRole('Owner');
 @endphp
 <div x-data="{ dialog: @js($dialogAwal) }">
     <nav class="text-sm"><a href="{{ route('pesanan-masuk.index') }}" class="font-bold text-violet underline underline-offset-4">{{ $owner ? 'Pesanan' : 'Pesanan Masuk' }}</a> <span class="text-slate-500">/ <span class="font-mono">{{ $order->order_code }}</span></span></nav>
@@ -36,7 +39,6 @@
         @if ($order->created_via === 'admin') <span class="tag">Dibuat Admin{{ $order->createdBy ? ' · '.$order->createdBy->name : '' }}</span> @endif
     </p>
 
-    @error('koreksi') <div class="mt-4 rounded-xl border-2 border-ink bg-lost-tint px-4 py-3 text-sm font-semibold text-lost">{{ $message }}</div> @enderror
     @error('status') <div class="mt-4 rounded-xl border-2 border-ink bg-lost-tint px-4 py-3 text-sm font-semibold text-lost">{{ $message }}</div> @enderror
 
     @if ($order->closure)
@@ -90,7 +92,7 @@
                 <h2 class="font-display text-xl font-extrabold">Kebutuhan</h2>
                 <div class="mt-3 flex items-center gap-3">
                     <x-ikon-layanan :layanan="$order->service" class="size-11!" />
-                    <div><div class="font-bold">{{ $order->service->name }}</div><div class="text-xs text-slate-500">Tenggat diharapkan {{ $order->expected_deadline->translatedFormat('d M Y') }}</div></div>
+                    <div><div class="font-bold">{{ $order->service->name }}</div><div class="text-xs text-slate-500">{{ $order->deadline_agreed_at ? 'Tenggat disepakati' : 'Usulan tenggat customer' }} {{ $order->expected_deadline->translatedFormat('d M Y') }}</div></div>
                 </div>
                 <p class="mt-3 whitespace-pre-line text-sm">{{ $order->description }}</p>
                 <dl class="mt-3 grid grid-cols-[110px_1fr] gap-y-2 text-sm">
@@ -133,6 +135,10 @@
                             <label for="notes" class="label">Lingkup pekerjaan yang disepakati</label>
                             <textarea id="notes" name="notes" rows="3" class="field mt-1.5 @error('notes') border-lost @enderror">{{ old('notes', $order->consultation?->notes) }}</textarea>
                             @error('notes') <p class="err">{{ $message }}</p> @enderror
+                            <label for="deadline" class="label mt-3">Tenggat yang disepakati</label>
+                            <input id="deadline" name="deadline" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('deadline', $order->deadline_agreed_at ? $order->expected_deadline->toDateString() : '') }}" class="field mt-1.5 @error('deadline') border-lost @enderror">
+                            <p class="mt-1 text-xs text-slate-500">Usulan customer: {{ ($order->requested_deadline ?? $order->expected_deadline)->translatedFormat('d M Y') }}. Jumlah termin mengikuti tanggal ini.</p>
+                            @error('deadline') <p class="err">{{ $message }}</p> @enderror
                             <label for="revision_terms" class="label mt-3">Ketentuan revisi</label>
                             <textarea id="revision_terms" name="revision_terms" rows="3" placeholder="Contoh: Revisi minor maksimal 2 kali." class="field mt-1.5">{{ old('revision_terms', $order->consultation?->revision_terms) }}</textarea>
                             <button type="submit" class="btn-outline mt-3">Simpan Catatan</button>
@@ -142,6 +148,8 @@
                         <p class="mt-1 text-xs text-slate-500">Diisi Owner · hanya-baca</p>
                         <h4 class="mt-3 text-xs font-bold">Lingkup pekerjaan</h4>
                         <p class="mt-1 whitespace-pre-line rounded-xl border-2 border-line bg-canvas px-3 py-2 text-sm">{{ $order->consultation?->notes ?: 'Belum diisi Owner.' }}</p>
+                        <h4 class="mt-3 text-xs font-bold">Tenggat</h4>
+                        <p class="mt-1 rounded-xl border-2 border-line bg-canvas px-3 py-2 text-sm">{{ $order->expected_deadline->translatedFormat('d M Y') }}{{ $order->deadline_agreed_at ? '' : ' (usulan customer)' }}</p>
                         <h4 class="mt-3 text-xs font-bold">Ketentuan revisi</h4>
                         <p class="mt-1 whitespace-pre-line rounded-xl border-2 border-line bg-canvas px-3 py-2 text-sm">{{ $order->consultation?->revision_terms ?: 'Belum diisi Owner.' }}</p>
                     @endif
@@ -149,17 +157,18 @@
 
                 {{-- 2. harga dan DP --}}
                 <div class="mt-4 border-t border-line pt-4">
-                    <h3 class="flex items-center gap-2 font-bold"><span class="flex size-6 items-center justify-center rounded-full border-2 border-ink bg-lime text-xs">2</span> Harga akhir dan DP @if ($pricing) <x-icon name="lock" class="size-4" /> @endif</h3>
+                    <h3 class="flex items-center gap-2 font-bold"><span class="flex size-6 items-center justify-center rounded-full border-2 border-ink bg-lime text-xs">2</span> Harga akhir dan termin @if ($pricing) <x-icon name="lock" class="size-4" /> @endif</h3>
                     @can('price.set')
                         @if ($pricing)
                             <dl class="mt-3 divide-y divide-line rounded-xl border-2 border-line bg-canvas text-sm">
                                 <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">Harga akhir</dt><dd class="font-bold">{{ $rp($pricing->final_price) }}</dd></div>
-                                <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">DP</dt><dd class="font-bold">{{ $rp($pricing->dp_amount) }}</dd></div>
-                                <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">Sisa pelunasan</dt><dd class="font-bold">{{ $rp($pricing->sisaPelunasan()) }}</dd></div>
+                                <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">Termin 1</dt><dd class="font-bold">{{ $rp($pricing->dp_amount) }}</dd></div>
+                                <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">Sisa setelah termin 1</dt><dd class="font-bold">{{ $rp($pricing->sisaPelunasan()) }}</dd></div>
                                 @if ($order->payments->isNotEmpty())
                                     <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">Sisa tagihan sekarang</dt><dd class="font-bold">{{ $rp($order->sisaTagihan()) }}</dd></div>
                                 @endif
                             </dl>
+                            <x-jadwal-termin :order="$order" :owner="auth()->user()->can('revenue.manage')" class="mt-3" />
                             @if ($kode === 'menunggu_dp')
                                 <button type="button" @click="dialog = 'ubah-harga'" class="btn-outline mt-3">Ubah harga</button>
                             @endif
@@ -177,6 +186,9 @@
                                     </ul>
                                 </details>
                             @endif
+                        @elseif ($kode === 'menunggu_konsultasi' && ! $order->deadline_agreed_at)
+                            <p class="mt-2 rounded-xl border-2 border-ink bg-warn-tint px-3 py-2 text-sm">Simpan hasil konsultasi beserta tenggat yang disepakati di langkah 1 dulu. Setelah itu harga dan termin bisa diisi.</p>
+                            @error('final_price') <p class="err">{{ $message }}</p> @enderror
                         @elseif ($kode === 'menunggu_konsultasi')
                             <form method="POST" action="{{ route('harga.simpan', $order) }}" class="mt-3 space-y-3" x-data="{ harga: {{ (int) old('final_price', 0) }}, tipe: '{{ old('dp_type', 'percent') }}', nilai: {{ (float) old('dp_value', 50) }}, get dp() { return this.tipe === 'percent' ? Math.round(this.harga * this.nilai / 100) : Number(this.nilai || 0); }, rp(x) { return 'Rp' + Number(x || 0).toLocaleString('id-ID'); } }">
                                 @csrf
@@ -186,37 +198,25 @@
                                     <input id="final_price" name="final_price" type="number" min="1" x-model.number="harga" class="field mt-1.5 @error('final_price') border-lost @enderror">
                                     @error('final_price') <p class="err">{{ $message }}</p> @enderror
                                 </div>
-                                <div>
-                                    <span class="label">Jenis DP</span>
-                                    <div class="mt-1.5 flex gap-2">
-                                        <label class="chip cursor-pointer has-[input:checked]:bg-ink has-[input:checked]:text-white"><input type="radio" name="dp_type" value="percent" x-model="tipe" class="sr-only"> Persen (%)</label>
-                                        <label class="chip cursor-pointer has-[input:checked]:bg-ink has-[input:checked]:text-white"><input type="radio" name="dp_type" value="nominal" x-model="tipe" class="sr-only"> Nominal (Rp)</label>
-                                    </div>
-                                    @error('dp_type') <p class="err">{{ $message }}</p> @enderror
-                                </div>
-                                <div>
-                                    <label for="dp_value" class="label" x-text="tipe === 'percent' ? 'Besaran DP (%)' : 'Besaran DP (Rp)'">Besaran DP</label>
-                                    <input id="dp_value" name="dp_value" type="number" min="1" step="any" x-model.number="nilai" class="field mt-1.5 @error('dp_value') border-lost @enderror">
-                                    @error('dp_value') <p class="err">{{ $message }}</p> @enderror
-                                </div>
                                 <dl class="divide-y divide-line rounded-xl border-2 border-line bg-canvas text-sm">
-                                    <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">Harga akhir</dt><dd class="font-bold" x-text="rp(harga)">Rp0</dd></div>
-                                    <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">DP</dt><dd class="font-bold" x-text="rp(dp)">Rp0</dd></div>
-                                    <div class="flex justify-between px-3 py-2"><dt class="text-slate-600">Sisa pelunasan</dt><dd class="font-bold" x-text="rp(harga - dp)">Rp0</dd></div>
+                                    @foreach ($skema as $i => [$persen, $progres])
+                                        <div class="flex justify-between gap-2 px-3 py-2"><dt class="text-slate-600">Termin {{ $i + 1 }} · {{ $persen }}% ({{ $progres ? 'progres '.$progres.'%' : 'di awal' }})</dt><dd class="font-bold" x-text="rp(Math.floor(harga * {{ $persen }} / 100))">Rp0</dd></div>
+                                    @endforeach
                                 </dl>
-                                <button type="button" @click="dialog = 'konfirmasi-harga'" :disabled="! harga || ! nilai" class="btn-dark w-full">Tetapkan Harga dan DP</button>
+                                <button type="button" @click="dialog = 'konfirmasi-harga'" :disabled="! harga" class="btn-dark w-full">Tetapkan Harga dan Termin</button>
 
-                                <x-dialog name="konfirmasi-harga" title="Tetapkan harga dan DP?" eyebrow="Harga dan DP" size="max-w-md">
+                                <x-dialog name="konfirmasi-harga" title="Tetapkan harga dan termin?" eyebrow="Harga dan termin" size="max-w-md">
                                     <div class="space-y-4 px-5 py-5 sm:px-6">
                                         <div class="flex items-start gap-3 rounded-xl border-2 border-ink bg-warn-tint px-4 py-3 text-sm">
                                             <x-icon name="exclamation-triangle" class="mt-0.5 size-5 shrink-0" />
-                                            <p><strong>Setelah ditetapkan, catatan terkunci dan customer langsung melihat tagihan.</strong> Tidak ada tombol setuju atau tolak. Customer membayar DP sebagai persetujuan.</p>
+                                            <p><strong>Setelah ditetapkan, catatan terkunci dan customer langsung melihat tagihan.</strong> Tidak ada tombol setuju atau tolak. Customer membayar termin 1 sebagai persetujuan, termasuk aturan bahwa uang yang sudah dibayar tidak dikembalikan.</p>
                                         </div>
                                         <dl class="divide-y divide-line rounded-xl border-2 border-ink text-sm">
                                             <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">Pesanan</dt><dd class="font-semibold">{{ $order->order_code }} · {{ $order->title }}</dd></div>
                                             <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">Harga akhir</dt><dd class="font-bold" x-text="rp(harga)"></dd></div>
-                                            <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">DP</dt><dd class="font-bold" x-text="rp(dp)"></dd></div>
-                                            <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">Sisa pelunasan</dt><dd class="font-bold" x-text="rp(harga - dp)"></dd></div>
+                                            @foreach ($skema as $i => [$persen, $progres])
+                                                <div class="flex justify-between px-4 py-2.5"><dt class="text-slate-500">Termin {{ $i + 1 }} ({{ $persen }}%)</dt><dd class="font-bold" x-text="rp(Math.floor(harga * {{ $persen }} / 100))"></dd></div>
+                                            @endforeach
                                         </dl>
                                     </div>
                                     <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6">
@@ -236,21 +236,22 @@
                         </div>
                     @endcan
                     <div class="mt-3 flex items-center gap-2 text-sm font-semibold">Status pembayaran: @if ($tutup) <span class="badge badge-gray">Tidak ada tagihan</span> @else <x-status-bayar :status="$order->payment_status" /> @endif</div>
+                    @if ($kode === 'dibatalkan' && $adaUang) <p class="mt-2 text-xs font-semibold text-lost">Pembayaran yang sudah masuk hangus dan masuk Rekap Bagi Hasil.</p> @endif
                 </div>
 
                 {{-- 3. pembayaran --}}
                 @can('revenue.manage')
                     <div class="mt-4 border-t border-line pt-4">
-                        <h3 class="flex items-center gap-2 font-bold"><span class="flex size-6 items-center justify-center rounded-full border-2 border-ink bg-lime text-xs">3</span> {{ $order->payment_status === 'unpaid' ? 'Catat DP diterima' : 'Pembayaran' }}</h3>
+                        <h3 class="flex items-center gap-2 font-bold"><span class="flex size-6 items-center justify-center rounded-full border-2 border-ink bg-lime text-xs">3</span> {{ $order->payment_status === 'unpaid' ? 'Catat termin 1' : 'Pembayaran' }}</h3>
 
                         @if ($kode === 'menunggu_dp' && $pricing)
-                            <p class="mt-2 text-sm text-slate-600">Setelah memeriksa dana masuk (transfer atau QRIS), catat DP agar proyek otomatis dibuat.</p>
-                            <button type="button" @click="dialog = 'dp'" class="btn-primary mt-3">Catat DP Diterima</button>
-                        @elseif ($order->payment_status === 'dp_received' && $pricing)
-                            <p class="mt-2 text-sm text-slate-600">Sisa tagihan <strong>{{ $rp($order->sisaTagihan()) }}</strong>. Pelunasan boleh dicatat bertahap.</p>
-                            <button type="button" @click="dialog = 'pelunasan'" class="btn-primary mt-3">Catat pelunasan</button>
+                            <p class="mt-2 text-sm text-slate-600">Setelah memeriksa dana masuk (transfer atau QRIS), catat termin 1 agar proyek otomatis dibuat.</p>
+                            <button type="button" @click="dialog = 'dp'" class="btn-primary mt-3">Catat Termin 1</button>
+                        @elseif ($order->payment_status === 'dp_received' && $pricing && ! $tutup)
+                            <p class="mt-2 text-sm text-slate-600">Sisa tagihan <strong>{{ $rp($order->sisaTagihan()) }}</strong>. Catat tiap termin yang sudah dibayar.</p>
+                            <button type="button" @click="dialog = 'pelunasan'" class="btn-primary mt-3">Catat pembayaran termin</button>
                         @elseif (! $pricing && ! $tutup)
-                            <p class="mt-2 text-sm text-slate-600">Tetapkan harga dan DP lebih dulu.</p>
+                            <p class="mt-2 text-sm text-slate-600">Tetapkan harga lebih dulu.</p>
                         @endif
 
                         @if ($order->payments->isNotEmpty())
@@ -259,7 +260,7 @@
                                     @php $valid = $bayar->status === \App\Models\PaymentTransaction::VALID; @endphp
                                     <li class="rounded-xl border-2 border-ink p-3 text-sm {{ $valid ? '' : 'bg-paper opacity-70' }}">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="badge {{ $bayar->payment_type === 'dp' ? 'badge-tint' : 'badge-green' }}">{{ $bayar->payment_type === 'dp' ? 'DP' : 'Pelunasan' }}</span>
+                                            <span class="badge {{ $bayar->payment_type === 'dp' ? 'badge-tint' : 'badge-green' }}">{{ $bayar->payment_type === 'dp' ? 'Termin 1' : 'Termin lanjutan' }}</span>
                                             <span class="font-bold {{ $valid ? '' : 'line-through' }}">{{ $rp($bayar->amount) }}</span>
                                         </div>
                                         <div class="mt-1 text-xs text-slate-500">{{ $bayar->paid_at->translatedFormat('d M Y') }} · {{ $metode[$bayar->method] ?? $bayar->method }} @unless ($valid) · <strong class="text-lost">Dibatalkan</strong>@if ($bayar->cancel_reason) ({{ $bayar->cancel_reason }})@endif @endunless</div>
@@ -267,7 +268,6 @@
                                             @foreach ($bayar->proofs as $bukti)
                                                 <a href="{{ route('bukti.unduh', $bukti) }}" class="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold hover:bg-lime"><x-icon name="paper-clip" class="size-3.5" /> {{ $bukti->original_name }}</a>
                                             @endforeach
-                                            @if ($valid) <button type="button" @click="dialog = 'koreksi-{{ $bayar->id }}'" class="text-xs font-bold text-violet underline underline-offset-4">Koreksi</button> @endif
                                         </div>
                                     </li>
                                 @endforeach
@@ -277,15 +277,15 @@
                 @endcan
 
                 {{-- batal / tolak --}}
-                @if (! $tutup && ($order->bolehPindahKe('dibatalkan') || $order->bolehPindahKe('ditolak')))
+                @if (! $tutup && (($order->bolehPindahKe('dibatalkan') && $bolehBatal) || $order->bolehPindahKe('ditolak')))
                     <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-                        @can('order.cancel') @if ($order->bolehPindahKe('dibatalkan')) <button type="button" @click="dialog = 'batal'" class="btn bg-white text-lost">Batalkan Pesanan</button> @endif @endcan
+                        @can('order.cancel') @if ($order->bolehPindahKe('dibatalkan') && $bolehBatal) <button type="button" @click="dialog = 'batal'" class="btn bg-white text-lost">Batalkan Pesanan</button> @endif @endcan
                         @role('Owner') @if ($order->bolehPindahKe('ditolak')) <button type="button" @click="dialog = 'tolak'" class="btn bg-white text-lost">Tolak Pesanan</button> @endif @endrole
                     </div>
-                    <p class="mt-2 text-xs text-slate-500">Hanya sebelum DP diterima. Alasan wajib diisi.</p>
-                @elseif (! $tutup)
+                    <p class="mt-2 text-xs text-slate-500">Alasan wajib diisi.@if ($adaUang) Pembayaran yang sudah masuk tidak dikembalikan.@endif</p>
+                @elseif (! $tutup && $kode !== 'selesai')
                     <div class="mt-4 flex items-start gap-3 rounded-xl border-2 border-ink bg-sky-100 px-4 py-3 text-sm">
-                        <x-icon name="info" class="mt-0.5 size-5 shrink-0" /> <p><strong>Pesanan tidak dapat dibatalkan.</strong> DP sudah diterima, jadi pesanan berlanjut sebagai proyek.</p>
+                        <x-icon name="info" class="mt-0.5 size-5 shrink-0" /> <p><strong>Pembatalan hanya oleh Owner.</strong> Sudah ada pembayaran yang masuk.</p>
                     </div>
                 @endif
             </section>
@@ -307,21 +307,19 @@
 
     {{-- ===== dialog ===== --}}
     @if ($pricing && $kode === 'menunggu_dp')
-        <x-dialog name="ubah-harga" title="Ubah harga dan DP" :eyebrow="$order->order_code" size="max-w-md">
+        <x-dialog name="ubah-harga" title="Ubah harga" :eyebrow="$order->order_code" size="max-w-md">
             <form method="POST" action="{{ route('harga.ubah', $order) }}" x-data="{ harga: {{ (int) old('final_price', $pricing->final_price) }}, tipe: '{{ old('dp_type', $pricing->dp_type) }}', nilai: {{ (float) old('dp_value', $pricing->dp_value) }}, get dp() { return this.tipe === 'percent' ? Math.round(this.harga * this.nilai / 100) : Number(this.nilai || 0); }, rp(x) { return 'Rp' + Number(x || 0).toLocaleString('id-ID'); } }">
                 @csrf <input type="hidden" name="_dialog" value="ubah-harga">
                 <div class="space-y-4 px-5 py-5 sm:px-6">
                     <x-galat dialog="ubah-harga" />
+                    <div><label class="label">Tenggat yang disepakati</label><input name="deadline" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('deadline', $order->expected_deadline->toDateString()) }}" class="field mt-1.5"><p class="mt-1 text-xs text-slate-500">Jumlah termin disesuaikan ulang setelah disimpan.</p></div>
                     <div><label class="label">Harga akhir (Rp)</label><input name="final_price" type="number" min="1" x-model.number="harga" class="field mt-1.5"></div>
-                    <div>
-                        <span class="label">Jenis DP</span>
-                        <div class="mt-1.5 flex gap-2">
-                            <label class="chip cursor-pointer has-[input:checked]:bg-ink has-[input:checked]:text-white"><input type="radio" name="dp_type" value="percent" x-model="tipe" class="sr-only"> Persen (%)</label>
-                            <label class="chip cursor-pointer has-[input:checked]:bg-ink has-[input:checked]:text-white"><input type="radio" name="dp_type" value="nominal" x-model="tipe" class="sr-only"> Nominal (Rp)</label>
-                        </div>
-                    </div>
-                    <div><label class="label">Besaran DP</label><input name="dp_value" type="number" min="1" step="any" x-model.number="nilai" class="field mt-1.5"></div>
-                    <p class="rounded-xl border-2 border-line bg-canvas px-3 py-2 text-sm">DP menjadi <strong x-text="rp(dp)"></strong>, sisa pelunasan <strong x-text="rp(harga - dp)"></strong>. Perubahan dicatat di riwayat harga.</p>
+                    <dl class="divide-y divide-line rounded-xl border-2 border-line bg-canvas text-sm">
+                                    @foreach ($skema as $i => [$persen, $progres])
+                                        <div class="flex justify-between gap-2 px-3 py-2"><dt class="text-slate-600">Termin {{ $i + 1 }} · {{ $persen }}% ({{ $progres ? 'progres '.$progres.'%' : 'di awal' }})</dt><dd class="font-bold" x-text="rp(Math.floor(harga * {{ $persen }} / 100))">Rp0</dd></div>
+                                    @endforeach
+                                </dl>
+                    <p class="text-xs text-slate-500">Perubahan dicatat di riwayat harga.</p>
                 </div>
                 <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6"><button type="button" @click="dialog = null" class="btn-outline">Batal</button><button type="submit" class="btn-dark">Simpan perubahan</button></div>
             </form>
@@ -330,64 +328,41 @@
 
     @can('revenue.manage')
         @if ($pricing && $kode === 'menunggu_dp')
-        <x-dialog name="dp" title="Catat DP diterima" eyebrow="Pembayaran" size="max-w-md">
+        <x-dialog name="dp" title="Catat termin 1" eyebrow="Pembayaran" size="max-w-md">
             <form method="POST" action="{{ route('pembayaran.dp', $order) }}" enctype="multipart/form-data">
                 @csrf <input type="hidden" name="_dialog" value="dp">
                 <div class="space-y-4 px-5 py-5 sm:px-6">
                     <div class="flex items-start gap-3 rounded-xl border-2 border-ink bg-sky-100 px-4 py-3 text-sm"><x-icon name="info" class="mt-0.5 size-5 shrink-0" /> Periksa dulu dana masuk di rekening atau QRIS. Setelah dicatat, proyek dibuat otomatis dan status pelanggan diperbarui.</div>
                     <x-galat dialog="dp" />
-                    @include('pesanan-masuk._isian-bayar', ['nominal' => $pricing->dp_amount, 'petunjuk' => 'Besaran DP yang ditetapkan: '.$rp($pricing->dp_amount)])
+                    @include('pesanan-masuk._isian-bayar', ['nominal' => $pricing->dp_amount, 'petunjuk' => 'Nominal termin 1: '.$rp($pricing->dp_amount)])
                 </div>
-                <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6"><button type="button" @click="dialog = null" class="btn-outline">Batal</button><button type="submit" class="btn-dark">Catat DP diterima</button></div>
+                <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6"><button type="button" @click="dialog = null" class="btn-outline">Batal</button><button type="submit" class="btn-dark">Catat termin 1</button></div>
             </form>
         </x-dialog>
         @endif
 
         @if ($pricing && $order->payment_status === 'dp_received')
-        <x-dialog name="pelunasan" title="Catat pelunasan" eyebrow="Pembayaran" size="max-w-md">
+        <x-dialog name="pelunasan" title="Catat pembayaran termin" eyebrow="Pembayaran" size="max-w-md">
             <form method="POST" action="{{ route('pembayaran.pelunasan', $order) }}" enctype="multipart/form-data">
                 @csrf <input type="hidden" name="_dialog" value="pelunasan">
                 <div class="space-y-4 px-5 py-5 sm:px-6">
                     <x-galat dialog="pelunasan" />
-                    @include('pesanan-masuk._isian-bayar', ['nominal' => $order->sisaTagihan(), 'petunjuk' => 'Sisa tagihan: '.$rp($order->sisaTagihan()).''])
+                    @include('pesanan-masuk._isian-bayar', ['nominal' => $order->termins->map(fn ($t) => $t->setRelation('order', $order))->first(fn ($t) => ! $t->lunas())?->sisa() ?? $order->sisaTagihan(), 'petunjuk' => 'Sisa seluruh tagihan: '.$rp($order->sisaTagihan())])
                 </div>
-                <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6"><button type="button" @click="dialog = null" class="btn-outline">Batal</button><button type="submit" class="btn-dark">Catat pelunasan</button></div>
+                <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6"><button type="button" @click="dialog = null" class="btn-outline">Batal</button><button type="submit" class="btn-dark">Catat pembayaran</button></div>
             </form>
         </x-dialog>
         @endif
 
-        @foreach ($order->payments->where('status', \App\Models\PaymentTransaction::VALID) as $bayar)
-            <x-dialog name="koreksi-{{ $bayar->id }}" :title="'Koreksi '.($bayar->payment_type === 'dp' ? 'DP' : 'pelunasan')" :eyebrow="$order->order_code" size="max-w-md">
-                <form method="POST" action="{{ route('pembayaran.koreksi', $bayar) }}" enctype="multipart/form-data" x-data="{ aksi: '{{ $bayar->payment_type === 'dp' ? 'koreksi' : old('aksi', 'koreksi') }}' }">
-                    @csrf <input type="hidden" name="_dialog" value="koreksi-{{ $bayar->id }}">
-                    <div class="space-y-4 px-5 py-5 sm:px-6">
-                        <div class="flex items-start gap-3 rounded-xl border-2 border-ink bg-warn-tint px-4 py-3 text-sm"><x-icon name="exclamation-triangle" class="mt-0.5 size-5 shrink-0" /> Pencatatan lama tidak ditimpa: transaksi lama dibatalkan, koreksinya dicatat sebagai transaksi baru.</div>
-                        <x-galat dialog="koreksi-{{ $bayar->id }}" />
-                        <div>
-                            <span class="label">Tindakan</span>
-                            <div class="mt-1.5 flex gap-2">
-                                <label class="chip cursor-pointer has-[input:checked]:bg-ink has-[input:checked]:text-white"><input type="radio" name="aksi" value="koreksi" x-model="aksi" class="sr-only"> Koreksi nominal</label>
-                                @if ($bayar->payment_type !== 'dp') <label class="chip cursor-pointer has-[input:checked]:bg-ink has-[input:checked]:text-white"><input type="radio" name="aksi" value="batal" x-model="aksi" class="sr-only"> Batalkan saja</label> @endif
-                            </div>
-                        </div>
-                        <div><label class="label">Alasan</label><textarea name="cancel_reason" rows="2" class="field mt-1.5">{{ old('_dialog') === 'koreksi-'.$bayar->id ? old('cancel_reason') : '' }}</textarea></div>
-                        <div x-show="aksi === 'koreksi'" x-cloak class="space-y-4">
-                            @include('pesanan-masuk._isian-bayar', ['nominal' => $bayar->amount, 'petunjuk' => null, 'tanggal' => $bayar->paid_at->toDateString(), 'cara' => $bayar->method])
-                        </div>
-                    </div>
-                    <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6"><button type="button" @click="dialog = null" class="btn-outline">Batal</button><button type="submit" class="btn-dark">Simpan</button></div>
-                </form>
-            </x-dialog>
-        @endforeach
     @endcan
 
     @can('order.cancel')
-        @if (! $tutup && $order->bolehPindahKe('dibatalkan'))
+        @if (! $tutup && $order->bolehPindahKe('dibatalkan') && $bolehBatal)
         <x-dialog name="batal" title="{{ $order->order_code }} · {{ $order->title }}" eyebrow="Batalkan pesanan" size="max-w-md">
             <form method="POST" action="{{ route('pesanan-masuk.batal', $order) }}">
                 @csrf <input type="hidden" name="_dialog" value="batal">
                 <div class="space-y-4 px-5 py-5 sm:px-6">
-                    <div class="flex items-start gap-3 rounded-xl border-2 border-ink bg-warn-tint px-4 py-3 text-sm"><x-icon name="exclamation-triangle" class="mt-0.5 size-5 shrink-0" /> Pesanan yang dibatalkan tidak dapat diaktifkan lagi. Pembatalan hanya atas permintaan customer dan hanya sebelum DP diterima.</div>
+                    <div class="flex items-start gap-3 rounded-xl border-2 border-ink bg-warn-tint px-4 py-3 text-sm"><x-icon name="exclamation-triangle" class="mt-0.5 size-5 shrink-0" /> Pesanan yang dibatalkan tidak dapat diaktifkan lagi. {{ $adaUang ? 'Uang yang sudah dibayar tidak dikembalikan dan masuk bagi hasil.' : 'Belum ada pembayaran pada pesanan ini.' }}</div>
                     <x-galat dialog="batal" />
                     <div><label class="label">Alasan</label>
                         <select name="reason_id" class="field mt-1.5"><option value="">Pilih alasan</option>@foreach ($alasanBatal as $a) <option value="{{ $a->id }}" @selected((string) old('reason_id') === (string) $a->id && old('_dialog') === 'batal')>{{ $a->label }}</option> @endforeach</select></div>

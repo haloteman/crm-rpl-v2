@@ -58,9 +58,7 @@
                                 <x-tenggat :project="$p" :tag="true" />
                             </div>
                             <p class="mt-3">{{ $order->description }}</p>
-                            @if ($order->consultation?->revision_terms)
-                                <p class="mt-3"><strong>Ketentuan revisi:</strong> {{ $order->consultation->revision_terms }}</p>
-                            @endif
+                            <x-kesepakatan :order="$order" class="mt-3 shadow-none!" />
                             @if ($order->references->isNotEmpty())
                                 <div class="mt-3"><x-referensi :order="$order" /></div>
                             @endif

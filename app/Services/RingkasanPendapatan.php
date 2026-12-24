@@ -10,14 +10,14 @@ use Carbon\Carbon;
 
 class RingkasanPendapatan
 {
-    // kotor = pembayaran valid, pesanan dibatalkan/ditolak tidak dihitung
+    // kotor = pembayaran valid, termasuk uang hangus pesanan batal
     // potongan = bagian Desainer, Kepala Staf, dan Admin dari proyek yang bagi hasilnya dihitung pada periode ini
     // bersih = dasar bagi hasil proyek tersebut dikurangi potongan (sama dengan bagian Owner)
     public static function periode($dari, $sampai)
     {
         $kotor = PaymentTransaction::where('status', PaymentTransaction::VALID)
             ->whereBetween('paid_at', [$dari, $sampai])
-            ->whereRelation('order.status', fn ($query) => $query->whereNotIn('code', ['dibatalkan', 'ditolak']))
+            ->whereRelation('order.status', fn ($query) => $query->where('code', '!=', 'ditolak'))
             ->sum('amount');
 
         $awal = Carbon::parse($dari)->startOfDay();

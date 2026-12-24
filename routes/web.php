@@ -97,7 +97,7 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::post('/pesanan-masuk/{order}/harga/ubah', [HargaController::class, 'ubah'])->middleware('permission:price.set')->name('harga.ubah');
         Route::post('/pesanan-masuk/{order}/dp', [PembayaranController::class, 'simpanDp'])->middleware('permission:revenue.manage')->name('pembayaran.dp');
         Route::post('/pesanan-masuk/{order}/pelunasan', [PembayaranController::class, 'simpanPelunasan'])->middleware('permission:revenue.manage')->name('pembayaran.pelunasan');
-        Route::post('/pembayaran/{transaksi}/koreksi', [PembayaranController::class, 'koreksi'])->middleware('permission:revenue.manage')->name('pembayaran.koreksi');
+        Route::post('/termin/{termin}/tunda', [PembayaranController::class, 'tunda'])->middleware('permission:revenue.manage')->name('termin.tunda');
         Route::post('/pesanan-masuk/{order}/batal', [PenutupanController::class, 'batal'])->middleware('permission:order.cancel')->name('pesanan-masuk.batal');
         Route::post('/pesanan-masuk/{order}/tolak', [PenutupanController::class, 'tolak'])->middleware('role:Owner')->name('pesanan-masuk.tolak');
     });
@@ -156,7 +156,6 @@ Route::middleware(['auth', 'wajib-ganti-password'])->group(function () {
         Route::get('/proyek-saya', [ProyekSayaController::class, 'index'])->name('proyek-saya.index');
         Route::get('/proyek-saya/{project}', [ProyekSayaController::class, 'show'])->name('proyek-saya.show');
         Route::post('/proyek-saya/{project}/progres', [ProyekSayaController::class, 'progres'])->middleware('permission:progress.update')->name('proyek-saya.progres');
-        Route::post('/proyek-saya/{project}/revisi', [ProyekSayaController::class, 'revisi'])->middleware('permission:progress.update')->name('proyek-saya.revisi');
         Route::post('/proyek-saya/{project}/selesai', [ProyekSayaController::class, 'selesai'])->middleware('permission:progress.update')->name('proyek-saya.selesai');
     });
 

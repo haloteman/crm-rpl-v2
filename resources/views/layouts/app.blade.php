@@ -7,15 +7,8 @@
     // ---- angka notifikasi di menu ----
     // hanya menghitung hal baru sejak menu itu terakhir dibuka
     $sejak = fn ($menu, $awal = '1970-01-02 00:00:00') => $me->meta['menu_dilihat'][$menu] ?? $awal;
-    $baruRevisi = fn ($query, $menu) => $query->whereRelation('status', 'code', 'revisi')
-        ->whereHas('statusHistories', fn ($q) => $q->where('to_status', 'revisi')->where('changed_at', '>', $sejak($menu)));
-
     $badgePesananMasuk = $me->can('order.view') ? \App\Models\Order::whereRelation('status', 'code', 'menunggu_konsultasi')->where('created_at', '>', $sejak('pesanan-masuk.index'))->count() : 0;
     $badgePenugasan = $me->can('project.assign') ? \App\Models\Project::whereRelation('status', 'code', 'menunggu_penugasan')->where('created_at', '>', $sejak('penugasan.index'))->count() : 0;
-
-    // proyek yang diminta revisi oleh pelanggan: semua (Owner, Kepala Staf) dan milik sendiri (Desainer, Kepala Staf)
-    $badgeRevisiSemua = $me->hasAnyRole(['Owner', 'Kepala Staf Desainer']) ? $baruRevisi(\App\Models\Project::query(), 'pemantauan.index')->count() : 0;
-    $badgeRevisiSaya = $me->can('order.assigned') ? $baruRevisi(\App\Models\Project::dikerjakanOleh($me->id), 'proyek-saya.index')->count() : 0;
 
     // pelanggan baru (kalau menu belum pernah dibuka: 7 hari terakhir)
     $badgePelangganBaru = $me->can('customer.view') ? \App\Models\User::role('Customer')->where('created_at', '>', $sejak('pelanggan.index', now()->subDays(7)->toDateTimeString()))->count() : 0;
@@ -46,8 +39,8 @@
         ['route' => 'pesanan-masuk.index', 'label' => 'Pesanan Masuk', 'icon' => 'penawaran', 'match' => 'pesanan-masuk.*', 'permission' => 'order.view', 'group' => 'Layanan dan Proyek', 'badge' => $badgePesananMasuk],
         ['route' => 'katalog.index', 'label' => 'Katalog Layanan', 'icon' => 'folder', 'match' => 'katalog.*', 'permission' => 'service.manage', 'group' => 'Layanan dan Proyek'],
         ['route' => 'penugasan.index', 'label' => 'Penugasan Proyek', 'icon' => 'clipboard', 'match' => 'penugasan.*', 'permission' => 'project.assign', 'group' => 'Layanan dan Proyek', 'badge' => $badgePenugasan],
-        ['route' => 'pemantauan.index', 'label' => 'Pemantauan Proyek', 'icon' => 'monitor', 'match' => 'pemantauan.*', 'anyrole' => ['Owner', 'Kepala Staf Desainer'], 'group' => 'Layanan dan Proyek', 'badge' => $badgeRevisiSemua],
-        ['route' => 'proyek-saya.index', 'label' => 'Proyek Saya', 'icon' => 'star', 'match' => 'proyek-saya.*', 'permission' => 'order.assigned', 'group' => 'Layanan dan Proyek', 'badge' => $badgeRevisiSaya],
+        ['route' => 'pemantauan.index', 'label' => 'Pemantauan Proyek', 'icon' => 'monitor', 'match' => 'pemantauan.*', 'anyrole' => ['Owner', 'Kepala Staf Desainer'], 'group' => 'Layanan dan Proyek'],
+        ['route' => 'proyek-saya.index', 'label' => 'Proyek Saya', 'icon' => 'star', 'match' => 'proyek-saya.*', 'permission' => 'order.assigned', 'group' => 'Layanan dan Proyek'],
         ['route' => 'chat.index', 'label' => 'Chat Proyek', 'icon' => 'chat', 'match' => 'chat.*', 'anyrole' => ['Desainer', 'Kepala Staf Desainer'], 'group' => 'Layanan dan Proyek', 'badge' => $badgeChat],
         ['route' => 'kapasitas.index', 'label' => 'Kapasitas Mingguan', 'icon' => 'calendar', 'match' => 'kapasitas.*', 'role' => 'Owner', 'group' => 'Layanan dan Proyek'],
 

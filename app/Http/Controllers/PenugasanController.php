@@ -43,7 +43,7 @@ class PenugasanController extends Controller
     // menambah, mengurangi, atau mengganti anggota tim proyek yang sedang berjalan
     public function pindah(Request $request, Project $project)
     {
-        abort_unless(in_array($project->status->code, ['dikerjakan', 'revisi']), 403);
+        abort_unless($project->status->code == 'dikerjakan', 403);
 
         $request->validate(['note' => 'required'], ['note.required' => 'Alasan perubahan tim wajib diisi']);
 

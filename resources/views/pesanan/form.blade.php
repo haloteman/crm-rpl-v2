@@ -74,8 +74,9 @@
 
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
-            <label for="expected_deadline" class="label">Tenggat yang diharapkan</label>
+            <label for="expected_deadline" class="label">Usulan tenggat</label>
             <input id="expected_deadline" name="expected_deadline" type="date" x-model="tenggat" min="{{ now()->addDay()->toDateString() }}" class="field mt-1.5 @error('expected_deadline') border-lost @enderror">
+            <p class="mt-1 text-xs text-slate-500">Tenggat pasti disepakati saat konsultasi.</p>
             @error('expected_deadline') <p class="err">{{ $message }}</p> @enderror
         </div>
         <div>

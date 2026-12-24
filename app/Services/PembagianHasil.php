@@ -13,11 +13,13 @@ use Illuminate\Support\Facades\DB;
 
 class PembagianHasil
 {
-    // proyek Selesai dan lunas yang belum dibagi Owner
+    // yang belum dibagi Owner: proyek Selesai dan lunas, atau batal setelah ada uang masuk
     public static function menunggu()
     {
-        return Project::whereRelation('status', 'code', 'selesai')
-            ->whereRelation('order', 'payment_status', Order::LUNAS)
+        return Project::where(fn ($q) => $q
+            ->where(fn ($selesai) => $selesai->whereRelation('status', 'code', 'selesai')->whereRelation('order', 'payment_status', Order::LUNAS))
+            ->orWhere(fn ($batal) => $batal->whereRelation('status', 'code', 'dibatalkan')
+                ->whereHas('order.payments', fn ($p) => $p->where('status', PaymentTransaction::VALID))))
             ->doesntHave('settlement');
     }
 
@@ -108,7 +110,7 @@ class PembagianHasil
 
         // masuk ke bulan saat proyek selesai dan lunas, bukan bulan saat Owner mengisi
         $lunas = $project->order->payments()->where('status', PaymentTransaction::VALID)->max('paid_at');
-        $tanggal = collect([$project->completed_at, $lunas ? \Carbon\Carbon::parse($lunas) : null])->filter()->max() ?? now();
+        $tanggal = collect([$project->completed_at, $project->order->closure?->closed_at, $lunas ? \Carbon\Carbon::parse($lunas) : null])->filter()->max() ?? now();
 
         DB::transaction(function () use ($project, $skema, $bersih, $selisih, $tanggal, $bagian) {
             $settlement = $project->settlement()->create([

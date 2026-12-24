@@ -69,13 +69,12 @@
 
         <div class="space-y-5">
             <section class="card p-5">
-                <h2 class="font-display text-xl font-extrabold">Harga dan DP</h2>
+                <h2 class="font-display text-xl font-extrabold">Harga dan termin</h2>
                 @if ($order->pricing)
                     <dl class="mt-3 grid grid-cols-[1fr_auto] gap-y-2 text-sm">
                         <dt class="text-slate-500">Harga akhir</dt><dd class="text-right font-bold">{{ $rp($order->pricing->final_price) }}</dd>
-                        <dt class="text-slate-500">DP</dt><dd class="text-right font-bold">{{ $rp($order->pricing->dp_amount) }}</dd>
-                        <dt class="text-slate-500">Sisa pelunasan</dt><dd class="text-right font-bold">{{ $rp($order->pricing->sisaPelunasan()) }}</dd>
                     </dl>
+                    <x-jadwal-termin :order="$order" class="mt-3" />
                 @else
                     <p class="mt-2 text-sm text-slate-600">Harga belum ditetapkan.</p>
                 @endif
@@ -88,7 +87,7 @@
                     @forelse ($order->payments->sortBy('paid_at') as $bayar)
                         <li class="rounded-xl border-2 border-ink p-3 {{ $bayar->status === \App\Models\PaymentTransaction::VALID ? '' : 'bg-paper opacity-70' }}">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="badge {{ $bayar->payment_type === 'dp' ? 'badge-tint' : 'badge-green' }}">{{ $bayar->payment_type === 'dp' ? 'DP' : 'Pelunasan' }}</span>
+                                <span class="badge {{ $bayar->payment_type === 'dp' ? 'badge-tint' : 'badge-green' }}">{{ $bayar->payment_type === 'dp' ? 'Termin 1' : 'Termin lanjutan' }}</span>
                                 <span class="font-bold {{ $bayar->status === \App\Models\PaymentTransaction::VALID ? '' : 'line-through' }}">{{ $rp($bayar->amount) }}</span>
                             </div>
                             <div class="mt-1 text-xs text-slate-500">{{ $bayar->paid_at->translatedFormat('d M Y') }} · {{ $bayar->method === 'qris' ? 'QRIS' : 'Transfer bank' }} @if ($bayar->status !== \App\Models\PaymentTransaction::VALID) · <span class="font-bold text-lost">Dibatalkan</span> @endif</div>

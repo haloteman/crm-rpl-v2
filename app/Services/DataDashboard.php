@@ -14,7 +14,7 @@ use App\Models\User;
 // data ringkasan tiap Dashboard; satu fungsi per role supaya tiap kueri mudah dicari
 class DataDashboard
 {
-    const AKTIF = ['dikerjakan', 'revisi'];
+    const AKTIF = ['dikerjakan'];
 
     public static function owner()
     {
@@ -27,9 +27,9 @@ class DataDashboard
             return ['bulan' => $bulan, 'bersih' => RingkasanPendapatan::bulan($bulan->year, $bulan->month)['bersih']];
         });
 
-        // top customer berdasarkan total pembayaran valid, pesanan batal dan tolak tidak dihitung
+        // top customer berdasarkan total pembayaran valid, termasuk uang hangus pesanan batal
         $total = PaymentTransaction::where('status', PaymentTransaction::VALID)
-            ->whereRelation('order.status', fn ($q) => $q->whereNotIn('code', ['dibatalkan', 'ditolak']))
+            ->whereRelation('order.status', fn ($q) => $q->where('code', '!=', 'ditolak'))
             ->selectRaw('customer_id, SUM(amount) as total, COUNT(DISTINCT order_id) as pesanan')
             ->groupBy('customer_id')->orderByDesc('total')->take(5)->get();
 
@@ -122,7 +122,6 @@ class DataDashboard
         return [
             'ringkasan' => self::ringkasanProyek($query),
             'mendekati' => (clone $aktif)->where('deadline', '<=', now()->addDays(3)->toDateString())->with('order.service', 'members', 'status')->orderBy('deadline')->take(6)->get(),
-            'revisi' => (clone $query)->whereRelation('status', 'code', 'revisi')->with('order.service', 'members', 'status')->orderBy('deadline')->take(6)->get(),
             'daftarAktif' => (clone $aktif)->with('order.service', 'members', 'status')->orderBy('deadline')->take(6)->get(),
         ];
     }
@@ -133,7 +132,6 @@ class DataDashboard
 
         return [
             'aktif' => $status(self::AKTIF)->count(),
-            'revisi' => $status('revisi')->count(),
             'selesaiBulanIni' => $status('selesai')->whereBetween('completed_at', [now()->startOfMonth(), now()->endOfMonth()])->count(),
             'selesaiTotal' => $status('selesai')->count(),
             'terlambat' => $status(self::AKTIF)->where('deadline', '<', now()->toDateString())->count(),

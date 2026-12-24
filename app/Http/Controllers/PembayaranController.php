@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CustomerProfile;
 use App\Models\Order;
+use App\Models\OrderTermin;
 use App\Models\PaymentProof;
 use App\Models\PaymentTransaction;
 use App\Models\StatusDefinition;
@@ -21,13 +22,13 @@ class PembayaranController extends Controller
         }
 
         $request->validate([
-            'amount' => 'required|numeric|min:1|max:'.$order->pricing->final_price,
+            'amount' => 'required|numeric|min:'.($order->termins()->first()?->amount ?? 1).'|max:'.$order->pricing->final_price,
             'paid_at' => 'required|date|before_or_equal:today',
             'method' => 'required|in:transfer,qris',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ], [
             'amount.required' => 'Nominal diterima wajib diisi',
-            'amount.min' => 'Nominal diterima harus lebih dari 0',
+            'amount.min' => 'Nominal tidak boleh kurang dari termin 1',
             'amount.max' => 'Nominal melebihi sisa tagihan',
             'paid_at.required' => 'Tanggal diterima wajib diisi',
             'paid_at.before_or_equal' => 'Tanggal diterima tidak boleh lebih dari hari ini',
@@ -48,7 +49,7 @@ class PembayaranController extends Controller
 
         $this->simpanBukti($request, $transaksiBaru);
 
-        $order->payment_status = Order::DP_DITERIMA;
+        $order->payment_status = $request->amount >= $order->pricing->final_price ? Order::LUNAS : Order::DP_DITERIMA;
         $order->ubahStatus('dp_diterima');
 
         // proyek otomatis muncul untuk Kepala Staf Desainer
@@ -79,7 +80,7 @@ class PembayaranController extends Controller
 
     public function simpanPelunasan(Request $request, Order $order)
     {
-        if ($order->payment_status != Order::DP_DITERIMA) {
+        if ($order->payment_status != Order::DP_DITERIMA || $order->status->code == 'dibatalkan') {
             abort(403);
         }
 
@@ -123,86 +124,20 @@ class PembayaranController extends Controller
         return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Pelunasan berhasil dicatat');
     }
 
-    // pencatatan yang salah tidak ditimpa: transaksi lama dibatalkan, koreksinya dicatat sebagai transaksi baru
-    public function koreksi(Request $request, PaymentTransaction $transaksi)
+    // memberi waktu tambahan, misalnya customer sudah transfer tapi belum dicek
+    public function tunda(Request $request, OrderTermin $termin)
     {
-        $order = $transaksi->order;
+        abort_unless($termin->due_date && ! $termin->order->status->is_final, 403);
 
-        if ($transaksi->status != PaymentTransaction::VALID) {
-            abort(403);
-        }
+        $request->validate(['hari' => 'required|integer|min:1|max:14']);
 
-        // DP hanya bisa dikoreksi selama proyek belum ditugaskan
-        if ($transaksi->payment_type == PaymentTransaction::DP && $order->project->status->code != 'menunggu_penugasan') {
-            return back()->withErrors(['koreksi' => 'DP tidak bisa dikoreksi karena proyek sudah ditugaskan']);
-        }
-
-        if ($transaksi->payment_type == PaymentTransaction::DP && $request->aksi == 'batal') {
-            return back()->withErrors(['koreksi' => 'DP hanya bisa dikoreksi, tidak bisa dibatalkan']);
-        }
-
-        $request->validate([
-            'aksi' => 'required|in:batal,koreksi',
-            'cancel_reason' => 'required',
-        ], [
-            'aksi.required' => 'Pilih batalkan atau koreksi',
-            'cancel_reason.required' => 'Alasan wajib diisi',
+        $termin->update([
+            'due_date' => $termin->due_date->max(today())->addDays((int) $request->hari),
+            'h1_sent_at' => null,
+            'h0_sent_at' => null,
         ]);
 
-        if ($request->aksi == 'koreksi') {
-            $sisa = $order->sisaTagihan() + $transaksi->amount;
-
-            $request->validate([
-                'amount' => 'required|numeric|min:1|max:'.$sisa,
-                'paid_at' => 'required|date|before_or_equal:today',
-                'method' => 'required|in:transfer,qris',
-                'bukti' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
-            ], [
-                'amount.required' => 'Nominal wajib diisi',
-                'amount.min' => 'Nominal harus lebih dari 0',
-                'amount.max' => 'Nominal melebihi sisa tagihan',
-                'paid_at.required' => 'Tanggal pembayaran wajib diisi',
-                'paid_at.before_or_equal' => 'Tanggal pembayaran tidak boleh lebih dari hari ini',
-                'method.required' => 'Metode pembayaran wajib dipilih',
-                'bukti.mimes' => 'Bukti pembayaran harus JPG, PNG, atau PDF',
-                'bukti.max' => 'Bukti pembayaran maksimal 10 MB',
-            ]);
-        }
-
-        $transaksi->update([
-            'status' => PaymentTransaction::DIBATALKAN,
-            'cancel_reason' => $request->cancel_reason,
-            'cancelled_at' => now(),
-            'cancelled_by' => auth()->id(),
-        ]);
-
-        if ($request->aksi == 'koreksi') {
-            $transaksiBaru = $order->payments()->create([
-                'customer_id' => $order->customer_id,
-                'payment_type' => $transaksi->payment_type,
-                'amount' => $request->amount,
-                'paid_at' => $request->paid_at,
-                'method' => $request->method,
-                'recorded_by' => auth()->id(),
-                'status' => PaymentTransaction::VALID,
-                'replaces_id' => $transaksi->id,
-            ]);
-
-            $this->simpanBukti($request, $transaksiBaru);
-        }
-
-        // status pembayaran dihitung ulang dari transaksi yang masih valid
-        $order->load('payments');
-
-        if ($order->sisaTagihan() <= 0) {
-            $order->update(['payment_status' => Order::LUNAS]);
-        } else {
-            $order->update(['payment_status' => Order::DP_DITERIMA]);
-        }
-
-        SegmentasiRfm::hitungPelanggan($order->customer_id);
-
-        return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Pencatatan pembayaran berhasil diperbaiki');
+        return back()->with('status', 'Jatuh tempo termin '.$termin->urutan.' ditunda');
     }
 
     public function unduhBukti(PaymentProof $bukti)

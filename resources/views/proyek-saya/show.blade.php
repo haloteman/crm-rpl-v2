@@ -6,7 +6,7 @@
 @php
     $order = $project->order;
     $final = $project->status->is_final;
-    $terlambat = $project->status->code !== 'selesai' && $project->sisaHari() < 0;
+    $terlambat = ! $project->status->is_final && $project->sisaHari() < 0;
     $adaErrorProgres = $errors->hasAny(['tahap', 'tahap.*', 'note', 'lampiran_file', 'lampiran_link']);
     $dialogAwal = $errors->has('status') ? 'galat-status' : ($adaErrorProgres ? 'progres' : '');
     $pembaruanTerakhir = $project->progressUpdates->first();
@@ -34,7 +34,6 @@
             @unless ($final)
                 <button type="button" @click="dialog = 'progres'" class="btn-primary"><x-icon name="arrow-up-tray" class="size-4" /> Perbarui Progres</button>
                 @if ($pj)
-                <button type="button" @click="dialog = 'revisi'" class="btn-outline">Tandai Revisi</button>
                 <button type="button" @click="dialog = 'selesai'" class="btn-dark">Tandai Selesai</button>
                 @endif
             @endunless
@@ -43,7 +42,7 @@
 
     @if ($final)
         <div class="mt-5 flex items-start gap-3 rounded-xl border-2 border-ink bg-lime-tint px-4 py-3 text-sm font-medium">
-            <x-icon name="lock" class="mt-0.5 size-5 shrink-0" /> Proyek sudah Selesai. Hasil akhir terbuka bagi customer dan proyek tidak dapat diubah lagi.
+            <x-icon name="lock" class="mt-0.5 size-5 shrink-0" /> {{ $project->status->code === 'dibatalkan' ? 'Pesanan dibatalkan. Pengerjaan dihentikan.' : 'Proyek sudah Selesai. Hasil akhir terbuka bagi customer dan proyek tidak dapat diubah lagi.' }}
         </div>
     @endif
 
@@ -70,7 +69,7 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2 font-bold">
                                     {{ $u->stage }}
-                                    @if ($u->stage === 'Ditandai Revisi') <x-status code="revisi" label="Revisi" /> @endif
+                                    @if (str_starts_with($u->stage, 'Revisi') || $u->stage === 'Ditandai Revisi') <span class="badge badge-sun">Revisi</span> @endif
                                 </div>
                                 <div class="mt-1.5"><x-pengisi :update="$u" /></div>
                                 @if ($u->note) <p class="mt-1 whitespace-pre-line text-sm">{{ $u->note }}</p> @endif
@@ -87,11 +86,7 @@
         </div>
 
         <div class="space-y-5">
-            <section class="card bg-warn-tint p-5">
-                <h2 class="flex items-center gap-2 font-display text-xl font-extrabold"><x-icon name="lock" class="size-5" /> Ketentuan revisi yang disepakati</h2>
-                <p class="mt-2 whitespace-pre-line text-sm font-semibold">{{ $order->consultation?->revision_terms ?: 'Belum ada ketentuan revisi yang dicatat.' }}</p>
-                <p class="mt-3 text-xs text-slate-600">Dicatat Owner saat konsultasi. Hanya-baca.</p>
-            </section>
+            <x-kesepakatan :order="$order" />
 
             <section class="card p-5">
                 <h2 class="font-display text-xl font-extrabold">Ringkasan</h2>
@@ -162,6 +157,11 @@
                     @error('tahap.*') <p class="err">{{ $message }}</p> @enderror
                 </div>
 
+                <label class="flex items-start gap-2 text-sm">
+                    <input type="checkbox" name="revisi" value="1" @checked(old('revisi')) class="mt-0.5 size-4 accent-violet">
+                    <span><strong>Ini pengerjaan revisi.</strong> Masuk riwayat pengerjaan dengan label Revisi; catatan wajib diisi.</span>
+                </label>
+
                 <div>
                     <label for="note" class="label">Catatan <span class="tag ml-1">Opsional</span></label>
                     <textarea id="note" name="note" rows="3" class="field mt-1.5 @error('note') border-lost @enderror">{{ old('note') }}</textarea>
@@ -193,23 +193,6 @@
         </form>
     </x-dialog>
 
-    {{-- dialog: tandai revisi --}}
-    <x-dialog name="revisi" :title="$order->order_code.' · '.$order->title" eyebrow="Tandai Revisi" size="max-w-md">
-        <form method="POST" action="{{ route('proyek-saya.revisi', $project) }}">
-            @csrf
-            <div class="space-y-4 px-5 py-5 sm:px-6">
-                <p class="text-sm">Tandai Revisi dipakai saat customer meminta perubahan. Statusnya akan terlihat di tracking customer.</p>
-                <div>
-                    <label for="note-revisi" class="label">Catatan <span class="tag ml-1">Opsional</span></label>
-                    <textarea id="note-revisi" name="note" rows="3" placeholder="Contoh: Customer meminta ukuran judul diperbesar." class="field mt-1.5"></textarea>
-                </div>
-            </div>
-            <div class="flex justify-end gap-2 border-t border-line bg-paper px-5 py-4 sm:px-6">
-                <button type="button" @click="dialog = null" class="btn-outline">Batal</button>
-                <button type="submit" class="btn-dark">Tandai Revisi</button>
-            </div>
-        </form>
-    </x-dialog>
 
     {{-- dialog: tandai selesai --}}
     <x-dialog name="selesai" :title="$order->order_code.' · '.$order->title" eyebrow="Tandai Selesai" size="max-w-md">

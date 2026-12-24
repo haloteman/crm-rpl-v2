@@ -8,7 +8,6 @@
     $order = $proyek->order;
     $saya = auth()->user();
     $customer = $saya->hasRole('Customer');
-    $jumlahRevisi = $proyek->statusHistories->where('to_status', 'revisi')->count();
     $jenis = [
         'question' => ['Pertanyaan', 'badge-sky'],
         'revision_request' => ['Permintaan revisi', 'badge-pink'],
@@ -46,10 +45,7 @@
                 @if ($customer) Tim desain: <span class="font-semibold text-ink">{{ $proyek->namaTim() ?: '—' }}</span>
                 @else Customer: <span class="font-semibold text-ink">{{ $order->contact_name }}</span> · Tim: <span class="font-semibold text-ink">{{ $proyek->namaTim() }}</span> @endif
             </p>
-            <div class="mt-3 rounded-xl border-2 border-ink bg-warn-tint px-4 py-3 text-sm">
-                <div class="font-bold">Ketentuan revisi{{ $jumlahRevisi ? ' · sudah '.$jumlahRevisi.' kali masuk revisi' : '' }}</div>
-                <p class="mt-0.5 whitespace-pre-line">{{ $order->consultation?->revision_terms ?: 'Belum ada ketentuan revisi yang dicatat.' }}</p>
-            </div>
+            <x-kesepakatan :order="$order" class="mt-3 shadow-none!" />
         </header>
 
         <div data-scroll-bottom class="max-h-[55vh] min-h-64 space-y-4 overflow-y-auto bg-canvas/60 p-5">

@@ -8,7 +8,6 @@
     $tab = [
         ['semua', 'Semua', $proyek->count()],
         ['dikerjakan', 'Dikerjakan', $hitung('dikerjakan')],
-        ['revisi', 'Revisi', $hitung('revisi')],
         ['selesai', 'Selesai', $hitung('selesai')],
     ];
 @endphp
@@ -27,7 +26,7 @@
 
     <div class="mt-5 grid gap-5 lg:grid-cols-2">
         @foreach ($proyek as $p)
-            @php $order = $p->order; $terlambat = $p->status->code !== 'selesai' && $p->sisaHari() < 0; @endphp
+            @php $order = $p->order; $terlambat = ! $p->status->is_final && $p->sisaHari() < 0; @endphp
             <article x-show="filter === 'semua' || filter === '{{ $p->status->code }}'" class="card p-5">
                 <div class="flex items-start gap-4">
                     <x-ikon-layanan :layanan="$order->service" />

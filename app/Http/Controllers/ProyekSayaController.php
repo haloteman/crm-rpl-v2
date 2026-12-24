@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\ProgressAttachment;
 use App\Models\Project;
+use App\Services\PengingatTermin;
+use App\Services\Termin;
 use Illuminate\Http\Request;
 
 class ProyekSayaController extends Controller
@@ -44,10 +47,11 @@ class ProyekSayaController extends Controller
         $request->validate([
             'tahap' => 'required|array',
             'tahap.*' => 'required|integer|min:0|max:100',
-            'note' => 'nullable',
+            'note' => 'nullable|required_if:revisi,1',
             'lampiran_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'lampiran_link' => 'nullable|url|max:2048',
         ], [
+            'note.required_if' => 'Tulis apa yang direvisi di catatan',
             'tahap.*.required' => 'Persentase setiap tahap wajib diisi',
             'tahap.*.integer' => 'Persentase harus berupa angka bulat',
             'tahap.*.min' => 'Persentase minimal 0',
@@ -93,7 +97,7 @@ class ProyekSayaController extends Controller
 
         $pembaruan = $project->progressUpdates()->create([
             'updated_by' => auth()->id(),
-            'stage' => mb_substr($ringkas ?: 'Catatan progres', 0, 100),
+            'stage' => mb_substr($request->boolean('revisi') ? 'Revisi'.($ringkas ? ': '.$ringkas : '') : ($ringkas ?: 'Catatan progres'), 0, 100),
             'percentage' => $total,
             'note' => $request->note,
             'points' => $poin,
@@ -122,30 +126,11 @@ class ProyekSayaController extends Controller
 
         $project->update(['progress_percentage' => $total]);
 
+        // progres gabungan tim menentukan kapan termin berikutnya ditagih
+        Termin::tagihkan($project->order, $total);
+        PengingatTermin::kirimTagihan($project->order);
+
         return redirect()->route('proyek-saya.show', $project)->with('status', 'Progres berhasil diperbarui');
-    }
-
-    public function revisi(Request $request, Project $project)
-    {
-        $this->pastikanMilikSendiri($project);
-        abort_unless($project->designer_id == auth()->id(), 403, 'Hanya penanggung jawab proyek');
-
-        if (! $project->bolehPindahKe('revisi')) {
-            return back()->withErrors(['status' => 'Status tidak sesuai urutan']);
-        }
-
-        // tanda revisi ikut masuk riwayat pembaruan
-        $project->progressUpdates()->create([
-            'updated_by' => auth()->id(),
-            'stage' => 'Ditandai Revisi',
-            'percentage' => $project->progress_percentage,
-            'note' => $request->note,
-        ]);
-
-        $project->ubahStatus('revisi');
-        $project->order->ubahStatus('revisi');
-
-        return redirect()->route('proyek-saya.show', $project)->with('status', 'Proyek ditandai Revisi');
     }
 
     public function selesai(Project $project)
@@ -161,6 +146,13 @@ class ProyekSayaController extends Controller
 
         if ($project->stages()->where('percentage', '<', 100)->exists()) {
             return back()->withErrors(['status' => 'Semua tahap harus 100% sebelum proyek ditandai Selesai']);
+        }
+
+        Termin::tagihkan($project->order, 100);
+        PengingatTermin::kirimTagihan($project->order);
+
+        if ($project->order->termins()->exists() && $project->order->payment_status != Order::LUNAS) {
+            return back()->withErrors(['status' => 'Termin terakhir belum dibayar, proyek belum bisa ditandai Selesai']);
         }
 
         // lampiran pada pembaruan terakhir yang punya lampiran menjadi hasil akhir

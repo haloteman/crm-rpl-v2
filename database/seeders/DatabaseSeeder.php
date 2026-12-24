@@ -123,10 +123,9 @@ class DatabaseSeeder extends Seeder
         // kode, label internal, label untuk customer, status berikutnya yang boleh
         $statusPesanan = [
             ['menunggu_konsultasi', 'Menunggu Konsultasi', 'Menunggu Konsultasi', ['menunggu_dp', 'dibatalkan', 'ditolak']],
-            ['menunggu_dp', 'Menunggu DP', 'Menunggu Pembayaran DP', ['dp_diterima', 'dibatalkan', 'ditolak']],
-            ['dp_diterima', 'DP Diterima', 'DP Diterima', ['dikerjakan']],
-            ['dikerjakan', 'Dikerjakan', 'Sedang Dikerjakan', ['revisi', 'selesai']],
-            ['revisi', 'Revisi', 'Revisi', ['dikerjakan', 'selesai']],
+            ['menunggu_dp', 'Menunggu Termin 1', 'Menunggu Pembayaran Termin 1', ['dp_diterima', 'dibatalkan', 'ditolak']],
+            ['dp_diterima', 'Termin 1 Diterima', 'Termin 1 Diterima', ['dikerjakan', 'dibatalkan']],
+            ['dikerjakan', 'Dikerjakan', 'Sedang Dikerjakan', ['selesai', 'dibatalkan']],
             ['selesai', 'Selesai', 'Selesai', []],
             ['dibatalkan', 'Dibatalkan', 'Dibatalkan', []],
             ['ditolak', 'Ditolak', 'Ditolak', []],
@@ -145,10 +144,10 @@ class DatabaseSeeder extends Seeder
         }
 
         $statusProyek = [
-            ['menunggu_penugasan', 'Menunggu Penugasan', 'Menunggu Penugasan', ['dikerjakan']],
-            ['dikerjakan', 'Dikerjakan', 'Sedang Dikerjakan', ['revisi', 'selesai']],
-            ['revisi', 'Revisi', 'Revisi', ['dikerjakan', 'selesai']],
+            ['menunggu_penugasan', 'Menunggu Penugasan', 'Menunggu Penugasan', ['dikerjakan', 'dibatalkan']],
+            ['dikerjakan', 'Dikerjakan', 'Sedang Dikerjakan', ['selesai', 'dibatalkan']],
             ['selesai', 'Selesai', 'Selesai', []],
+            ['dibatalkan', 'Dibatalkan', 'Dibatalkan', []],
         ];
 
         foreach ($statusProyek as $urutan => [$kode, $label, $labelCustomer, $berikutnya]) {
@@ -169,6 +168,7 @@ class DatabaseSeeder extends Seeder
             ['rejected', 'kapasitas_penuh', 'Kapasitas penuh'],
             ['rejected', 'tenggat_terlalu_singkat', 'Tenggat terlalu singkat'],
             ['rejected', 'lainnya', 'Lainnya'],
+            ['cancelled', 'tidak_bayar_termin', 'Termin tidak dibayar'],
         ];
 
         foreach ($alasanTutup as $urutan => [$jenis, $kode, $label]) {

@@ -2,7 +2,7 @@
 @php
     $peta = [
         'unpaid' => ['Belum dibayar', 'badge-red'],
-        'dp_received' => ['DP diterima', 'badge-tint'],
+        'dp_received' => ['Termin berjalan', 'badge-tint'],
         'paid' => ['Lunas', 'badge-green'],
     ][$status] ?? ['—', 'badge-gray'];
 @endphp

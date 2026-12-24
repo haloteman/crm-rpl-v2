@@ -23,6 +23,8 @@ class Order extends Model
         'title',
         'description',
         'expected_deadline',
+        'requested_deadline',
+        'deadline_agreed_at',
         'budget_estimate',
         'extra_fields',
         'contact_name',
@@ -33,6 +35,8 @@ class Order extends Model
     {
         return [
             'expected_deadline' => 'date',
+            'requested_deadline' => 'date',
+            'deadline_agreed_at' => 'datetime',
             'budget_estimate' => 'decimal:2',
             'extra_fields' => 'array',
         ];
@@ -76,6 +80,21 @@ class Order extends Model
     public function payments()
     {
         return $this->hasMany(PaymentTransaction::class);
+    }
+
+    // mencatat tenggat hasil kesepakatan, usulan awal customer tetap disimpan sebagai pembanding
+    public function sepakatiTenggat($tanggal): void
+    {
+        $this->update([
+            'requested_deadline' => $this->requested_deadline ?? $this->expected_deadline,
+            'expected_deadline' => $tanggal,
+            'deadline_agreed_at' => now(),
+        ]);
+    }
+
+    public function termins()
+    {
+        return $this->hasMany(OrderTermin::class)->orderBy('urutan');
     }
 
     public function totalDibayar()

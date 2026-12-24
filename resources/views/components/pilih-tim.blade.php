@@ -20,7 +20,7 @@
         </label>
     @endforeach
     <div x-show="tim.length" x-cloak>
-        <label class="label">Penanggung jawab (bisa menandai Revisi dan Selesai)</label>
+        <label class="label">Penanggung jawab (bisa menandai Selesai)</label>
         <select name="pic" x-model="pic" class="field mt-1.5">
             <option value="">Pilih penanggung jawab</option>
             @foreach ($urut as $d)

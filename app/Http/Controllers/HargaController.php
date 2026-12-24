@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderPricing;
+use App\Services\PengingatTermin;
+use App\Services\Termin;
 use Illuminate\Http\Request;
 
 class HargaController extends Controller
@@ -14,17 +16,18 @@ class HargaController extends Controller
             abort(403);
         }
 
-        $dp = $this->hitungDp($request);
-
-        if ($dp > $request->final_price) {
-            return back()->withErrors(['dp_value' => 'DP tidak boleh melebihi harga akhir'])->withInput();
+        if (! $order->deadline_agreed_at) {
+            return back()->withErrors(['final_price' => 'Catat dulu tenggat yang disepakati di langkah 1'])->withInput();
         }
+
+        $this->validasi($request);
+
+        // jumlah dan besar termin mengikuti jarak ke tenggat
+        $pertama = Termin::buat($order, $request->final_price)[0];
 
         $order->pricing()->create([
             'final_price' => $request->final_price,
-            'dp_type' => $request->dp_type,
-            'dp_value' => $request->dp_value,
-            'dp_amount' => $dp,
+            ...$this->kolomDp($pertama),
             'set_by' => auth()->id(),
             'set_at' => now(),
         ]);
@@ -34,62 +37,65 @@ class HargaController extends Controller
 
         $order->ubahStatus('menunggu_dp');
 
-        return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Harga akhir dan DP berhasil ditetapkan');
+        PengingatTermin::kirimTagihan($order);
+
+        return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Harga akhir dan jadwal termin berhasil ditetapkan');
     }
 
-    // harga dan DP masih bisa dikoreksi selama DP belum diterima
+    // harga masih bisa dikoreksi selama termin 1 belum diterima
     public function ubah(Request $request, Order $order)
     {
-        if ($order->status->code != 'menunggu_dp') {
+        if ($order->status->code != 'menunggu_dp' || $order->totalDibayar() > 0) {
             abort(403);
         }
 
-        $dp = $this->hitungDp($request);
+        $this->validasi($request);
+        $request->validate(['deadline' => 'nullable|date|after:today'], ['deadline.after' => 'Tenggat harus setelah hari ini']);
 
-        if ($dp > $request->final_price) {
-            return back()->withErrors(['dp_value' => 'DP tidak boleh melebihi harga akhir'])->withInput();
+        // tenggat masih bisa disepakati ulang selama termin 1 belum dibayar
+        if ($request->filled('deadline') && $request->deadline != $order->expected_deadline->toDateString()) {
+            $order->sepakatiTenggat($request->deadline);
         }
+
+        $pertama = Termin::buat($order, $request->final_price)[0];
+        $baru = $this->kolomDp($pertama);
 
         $order->pricingHistories()->create([
             'old_final_price' => $order->pricing->final_price,
             'old_dp_type' => $order->pricing->dp_type,
             'old_dp_value' => $order->pricing->dp_value,
             'new_final_price' => $request->final_price,
-            'new_dp_type' => $request->dp_type,
-            'new_dp_value' => $request->dp_value,
+            'new_dp_type' => $baru['dp_type'],
+            'new_dp_value' => $baru['dp_value'],
             'changed_by' => auth()->id(),
             'changed_at' => now(),
         ]);
 
         $order->pricing->update([
             'final_price' => $request->final_price,
-            'dp_type' => $request->dp_type,
-            'dp_value' => $request->dp_value,
-            'dp_amount' => $dp,
+            ...$baru,
             'set_by' => auth()->id(),
             'set_at' => now(),
         ]);
 
-        return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Harga akhir dan DP berhasil diubah');
+        PengingatTermin::kirimTagihan($order->unsetRelation('pricing'));
+
+        return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Harga akhir dan jadwal termin berhasil diubah');
     }
 
-    private function hitungDp(Request $request)
+    // kolom DP lama sekarang menyimpan termin 1
+    private function kolomDp($termin): array
+    {
+        return ['dp_type' => OrderPricing::PERSEN, 'dp_value' => $termin->percent, 'dp_amount' => $termin->amount];
+    }
+
+    private function validasi(Request $request): void
     {
         $request->validate([
-            'final_price' => 'required|numeric|min:1',
-            'dp_type' => 'required|in:'.OrderPricing::PERSEN.','.OrderPricing::NOMINAL,
-            'dp_value' => 'required|numeric|min:1',
+            'final_price' => 'required|numeric|min:100',
         ], [
             'final_price.required' => 'Harga akhir wajib diisi',
-            'final_price.min' => 'Harga akhir harus lebih dari 0',
-            'dp_value.required' => 'Besaran DP wajib diisi',
-            'dp_value.min' => 'Besaran DP harus lebih dari 0',
+            'final_price.min' => 'Harga akhir minimal Rp100',
         ]);
-
-        if ($request->dp_type == OrderPricing::PERSEN) {
-            return $request->final_price * $request->dp_value / 100;
-        }
-
-        return $request->dp_value;
     }
 }

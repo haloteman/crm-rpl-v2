@@ -11,7 +11,7 @@
         'dp_received' => ['pembayaran', 'bg-lime'],
         'assigned' => ['customer', 'bg-violet text-white'],
         'progress' => ['arrow-up-tray', 'bg-white'],
-        'revision' => ['arrow-path', 'bg-pink-200'],
+        'revision' => ['arrow-path', 'bg-sun'],
         'completed' => ['check-circle', 'bg-lime'],
         'deadline' => ['calendar', 'bg-sun'],
     ];
@@ -48,7 +48,7 @@
     <div class="card mt-5 p-8 text-center">
         <x-icon name="clock" class="mx-auto size-10" />
         <p class="mt-3 font-display text-xl font-extrabold">Proyek belum dimulai.</p>
-        <p class="mt-1 text-sm text-slate-600">Pengerjaan dimulai setelah DP diterima. Progres dan hasil akhir akan muncul di halaman ini.</p>
+        <p class="mt-1 text-sm text-slate-600">Pengerjaan dimulai setelah termin 1 diterima. Progres dan hasil akhir akan muncul di halaman ini.</p>
         <a href="{{ route('pesanan.show', $order) }}" class="btn-outline mt-5">Lihat detail pesanan</a>
     </div>
 @else
@@ -109,12 +109,7 @@
                 @endif
             </section>
 
-            @if ($order->consultation?->revision_terms ?? false)
-            <section class="card bg-warn-tint p-5">
-                <h2 class="font-display text-lg font-extrabold">Ketentuan revisi</h2>
-                <p class="mt-2 whitespace-pre-line text-sm">{{ $order->consultation->revision_terms }}</p>
-            </section>
-            @endif
+            @if ($order->consultation) <x-kesepakatan :order="$order" /> @endif
         </div>
     </div>
 @endif

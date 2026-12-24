@@ -16,7 +16,11 @@ class KonsultasiController extends Controller
         $request->validate([
             'notes' => 'required',
             'revision_terms' => 'nullable',
+            'deadline' => 'required|date|after:today',
         ], [
+            'deadline.required' => 'Tenggat yang disepakati wajib diisi',
+            'deadline.date' => 'Format tenggat tidak valid',
+            'deadline.after' => 'Tenggat harus setelah hari ini',
             'notes.required' => 'Hasil konsultasi wajib diisi',
         ]);
 
@@ -26,6 +30,8 @@ class KonsultasiController extends Controller
             'revision_terms' => $request->revision_terms,
             'noted_by' => auth()->id(),
         ]);
+
+        $order->sepakatiTenggat($request->deadline);
 
         return redirect()->route('pesanan-masuk.show', $order)->with('status', 'Catatan konsultasi berhasil disimpan');
     }

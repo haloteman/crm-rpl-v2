@@ -72,7 +72,7 @@ class User extends Authenticatable
         return static::role([Role::DESAINER, Role::KEPALA_STAF_DESAINER])
             ->with('designerSkills.service')
             ->withCount(['projects as proyek_aktif' => function ($query) {
-                $query->whereRelation('status', 'code', '!=', 'selesai');
+                $query->whereRelation('status', 'is_final', false);
             }])
             ->orderBy('name')
             ->get();

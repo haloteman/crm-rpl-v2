@@ -4,7 +4,10 @@
     $sisa = $project->sisaHari();
     $badge = null;
 
-    if ($selesai) {
+    if ($project->status->code === 'dibatalkan') {
+        $selesai = true;
+        $rel = 'Dibatalkan';
+    } elseif ($selesai) {
         $tepat = ! $project->completed_at || $project->completed_at->startOfDay()->lte($project->deadline);
         $rel = $tepat ? 'Selesai tepat waktu' : 'Selesai terlambat';
     } elseif ($sisa < 0) {

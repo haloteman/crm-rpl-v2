@@ -2,11 +2,10 @@
 
 <x-dash.header eyebrow="Dashboard Operasional" peran="Kepala Staf Desainer" />
 
-<div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+<div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
     <x-dash.stat label="Pesanan masuk" :value="$d['pesananMasuk']['jumlah']" sub="menunggu konsultasi" warna="sun" ikon="penawaran" :href="route('pesanan-masuk.index', ['status' => 'menunggu_konsultasi'])" />
     <x-dash.stat label="Penugasan masuk" :value="$d['penugasan']['jumlah']" sub="belum ditugaskan" warna="lime" ikon="clipboard" :href="route('penugasan.index')" />
     <x-dash.stat label="Proyek aktif" :value="$r['aktif']" :sub="$d['milikSaya'].' saya kerjakan'" warna="violet" ikon="monitor" :href="route('pemantauan.index')" />
-    <x-dash.stat label="Proyek revisi" :value="$r['revisi']" sub="diminta customer" warna="coral" ikon="arrows-right-left" :href="route('pemantauan.index', ['status' => 'revisi'])" />
     <x-dash.stat label="Selesai bulan ini" :value="$r['selesaiBulanIni']" :sub="$r['selesaiTotal'].' selesai total'" warna="ink" ikon="check-circle" :href="route('pemantauan.index', ['status' => 'selesai'])" />
 </div>
 
@@ -41,16 +40,6 @@
                 @include('dashboard._proyek', ['rute' => 'pemantauan.show', 'tim' => true])
             @empty
                 <x-dash.kosong teks="Tidak ada proyek yang mendekati tenggat." />
-            @endforelse
-        </div>
-    </x-dash.panel>
-
-    <x-dash.panel judul="Proyek revisi" ikon="arrows-right-left" :href="route('pemantauan.index', ['status' => 'revisi'])" :jumlah="$r['revisi']">
-        <div class="space-y-2.5">
-            @forelse ($d['revisi'] as $proyek)
-                @include('dashboard._proyek', ['rute' => 'pemantauan.show', 'tim' => true])
-            @empty
-                <x-dash.kosong teks="Tidak ada proyek yang sedang direvisi." />
             @endforelse
         </div>
     </x-dash.panel>

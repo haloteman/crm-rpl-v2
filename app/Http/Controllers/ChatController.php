@@ -28,7 +28,7 @@ class ChatController extends Controller
         return view('chat.show', [
             'chat' => $chat,
             'daftarChat' => $this->daftarChat(),
-            'hanyaBaca' => $chat->project->status->code == 'selesai',
+            'hanyaBaca' => $chat->project->status->is_final,
         ]);
     }
 
@@ -37,7 +37,7 @@ class ChatController extends Controller
         $peserta = $this->pastikanPeserta($chat);
 
         // chat proyek yang sudah selesai hanya bisa dibaca
-        if ($chat->project->status->code == 'selesai') {
+        if ($chat->project->status->is_final) {
             abort(403);
         }
 
