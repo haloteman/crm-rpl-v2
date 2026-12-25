@@ -65,7 +65,7 @@
                     $profil = $r->customer?->customerProfile;
                 @endphp
                 <article role="button" tabindex="0" @click="dialog = 'ulasan-{{ $r->id }}'" @keydown.enter="dialog = 'ulasan-{{ $r->id }}'"
-                         class="card flex cursor-pointer flex-col p-5 transition hover:-translate-y-1 {{ $loop->iteration % 3 === 2 ? 'lg:bg-lime' : 'bg-white' }}">
+                         class="card flex cursor-pointer flex-col p-5 transition hover:-translate-y-1 {{ $r->rating >= 4 ? 'bg-lime' : 'bg-white' }}">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex gap-0.5" aria-label="Rating {{ $r->rating }} dari 5">
                             @for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-5 {{ $i <= $r->rating ? 'fill-ink' : 'text-ink/25' }}" /> @endfor

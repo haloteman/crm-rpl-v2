@@ -36,9 +36,7 @@
 
     <button type="submit" class="btn-dark mt-6 w-full py-3.5">Masuk</button>
 
-    <p class="mt-4 flex items-start gap-2 rounded-xl border-2 border-ink bg-sky-100 px-4 py-3 text-[13px]">
-        <x-icon name="info" class="mt-0.5 size-5 shrink-0" /><span><strong>Lupa password?</strong> Hubungi Super Admin untuk meminta reset.</span>
-    </p>
+    
     <p class="mt-4 text-center text-[13px] text-slate-600">Pelanggan? <a href="{{ route('customer.login') }}" class="font-bold text-violet underline underline-offset-4">Masuk dengan email</a></p>
 </form>
 @endsection

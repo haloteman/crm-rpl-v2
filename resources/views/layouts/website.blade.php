@@ -88,8 +88,8 @@
                 <div class="text-xs font-bold uppercase tracking-[0.12em] text-lime">Kontak</div>
                 <ul class="mt-2 space-y-1 text-white/70">
                     <li>WhatsApp: +{{ \App\Models\SystemSetting::get('wa_admin') }}</li>
-                    <li>Email: [EMAIL PERUSAHAAN]</li>
-                    <li>[ALAMAT PERUSAHAAN]</li>
+                    <li>Email: crm@media-creative.com</li>
+                    <li>JL. Raden Saleh No. 169, Jakarta</li>
                 </ul>
             </div>
         </div>

@@ -87,10 +87,10 @@
             <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 xl:gap-5">
                 <a href="{{ route('website.beranda') }}" class="shrink-0"><x-logo /></a>
 
-                <nav class="hidden items-center gap-0.5 text-[13px] lg:flex xl:gap-1 xl:text-sm">
+                <nav class="hidden items-center gap-2 text-[13px] lg:flex xl:gap-2.5 xl:text-sm">
                     {{-- kembali ke website company profile --}}
-                    <a href="{{ route('website.beranda') }}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-ink bg-white px-2 py-1.5 font-semibold shadow-hard-sm hover:bg-lime-tint xl:px-3"
-                        <x-icon name="home" class="size-4" /> Beranda
+                    <a href="{{ route('website.beranda') }}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border-2 border-transparent px-2 py-1.5 font-semibold hover:border-ink xl:px-3">
+                        Beranda
                     </a>
                     @foreach ($menu as $item)
                         @php $active = request()->routeIs($item['match'] ?? $item['route']); @endphp

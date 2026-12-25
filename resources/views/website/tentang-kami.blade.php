@@ -35,8 +35,8 @@
 
 <section class="mx-auto max-w-6xl px-4 py-16">
     <div class="grid gap-5 sm:grid-cols-2">
-        <div class="card p-5"><p class="eyebrow">Visi</p><p class="mt-2 font-semibold">Maju lebih baik dan melangkah lebih depan.</p></div>
-        <div class="card bg-lime p-5"><p class="eyebrow text-ink">Misi</p><p class="mt-2 font-semibold">Kuat dan bersinergi.</p></div>
+        <div class="card p-5"><p class="eyebrow">Visi</p><p class="mt-2 font-semibold">Menjadi perusahaan media kreatif yang inovatif, profesional, dan terpercaya dalam menghasilkan karya kreatif serta solusi digital berkualitas untuk membantu mengembangkan identitas dan potensi bisnis di era digital.</p></div>
+        <div class="card bg-lime p-5"><p class="eyebrow text-ink">Misi</p><p class="mt-2 font-semibold">Berkomitmen untuk menghadirkan layanan kreatif yang berkualitas, mengembangkan ide-ide inovatif, memanfaatkan teknologi digital, serta memberikan pelayanan profesional sesuai kebutuhan klien. Membangun hubungan kerja sama yang baik, menjaga kepercayaan, dan terus meningkatkan kualitas karya agar mampu bersaing serta memberikan dampak positif di industri kreatif.</p></div>
     </div>
 
     <p class="eyebrow mt-16">Cara Kami Bekerja</p>
