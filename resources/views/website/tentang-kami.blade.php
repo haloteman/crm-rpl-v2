@@ -9,11 +9,22 @@
     ];
 
     $tim = [
-        ['nama' => 'Afif', 'peran' => 'Frontend Developer', 'warna' => 'bg-ink', 'foto' => 'afif.jpg'],
-        ['nama' => 'Ibrahim', 'peran' => 'Team Leader', 'warna' => 'bg-lime', 'foto' => 'ibrahim.jpg'],
-        ['nama' => 'Rendi', 'peran' => 'System Analyst', 'warna' => 'bg-violet', 'foto' => 'rendi.jpg'],
-        ['nama' => 'Kiki', 'peran' => 'Backend Developer', 'warna' => 'bg-sun', 'foto' => 'kiki.jpg'],
+        ['nama' => 'Afif', 'peran' => 'Frontend Developer', 'warna' => 'bg-ink'],
+        ['nama' => 'Ibrahim', 'peran' => 'Team Leader', 'warna' => 'bg-lime'],
+        ['nama' => 'Rendi', 'peran' => 'System Analyst', 'warna' => 'bg-violet'],
+        ['nama' => 'Kiki', 'peran' => 'Backend Developer', 'warna' => 'bg-sun'],
     ];
+
+    // cari foto tim tanpa peduli huruf besar/kecil dan ekstensi file
+    $cariFoto = function (string $nama) {
+        foreach (glob(public_path('images/*/*')) as $path) {
+            $file = ltrim(str_replace('\\', '/', substr($path, strlen(public_path()))), '/');
+            if (preg_match('#^images/tim/'.preg_quote($nama, '#').'\.(jpe?g|png|webp)$#i', $file)) {
+                return $file;
+            }
+        }
+        return null;
+    };
 @endphp
 
 @section('content')
@@ -60,10 +71,10 @@
             @foreach ($tim as $anggota)
                 <div class="card p-3">
                     {{-- foto di public/images/tim/; kalau belum ada tampil kotak warna --}}
-                    @if (file_exists(public_path('images/tim/'.$anggota['foto'])))
-                        <img src="{{ asset('images/tim/'.$anggota['foto']) }}" alt="{{ $anggota['nama'] }}" class="aspect-[4/3] w-full rounded-xl border-2 border-ink object-cover {{ $anggota['warna'] }}">
+                    @if ($foto = $cariFoto($anggota['nama']))
+                        <img src="{{ asset($foto) }}" alt="{{ $anggota['nama'] }}" class="aspect-[3/4] w-full rounded-xl border-2 border-ink object-cover object-top {{ $anggota['warna'] }}">
                     @else
-                        <div class="aspect-[4/3] rounded-xl border-2 border-ink {{ $anggota['warna'] }}"></div>
+                        <div class="aspect-[3/4] rounded-xl border-2 border-ink {{ $anggota['warna'] }}"></div>
                     @endif
                     <div class="mt-3 px-1 font-bold">{{ $anggota['nama'] }}</div>
                     <div class="px-1 pb-1 text-sm text-slate-600">{{ $anggota['peran'] }}</div>
