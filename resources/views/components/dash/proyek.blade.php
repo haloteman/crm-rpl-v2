@@ -6,10 +6,10 @@
     [$kotak, $teks] = match (true) {
         $selesai => ['bg-lime', 'selesai'],
         $sisa < 0 => ['bg-coral', 'terlambat '.abs($sisa).' hari'],
-        $sisa === 0 => ['bg-sun', 'hari ini'],
+        $sisa === 0 => ['bg-[#ff9f43]', 'hari ini'],
         $sisa <= 3 => ['bg-sun', $sisa.' hari lagi'],
         default => ['bg-white', $sisa.' hari lagi'],
-    };
+  };
 @endphp
 <a href="{{ $href }}" {{ $attributes->merge(['class' => 'flex items-start gap-3 px-5 py-3.5 hover:bg-thead']) }}>
     <span class="flex w-14 shrink-0 flex-col items-center rounded-xl border-2 border-ink py-1.5 {{ $kotak }}">

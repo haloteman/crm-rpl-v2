@@ -1,70 +1,117 @@
 @php
     $segmen = \App\Models\CustomerRfmScore::SEGMEN;
     $simbol = \App\Models\CustomerRfmScore::SIMBOL;
-    $warnaSegmen = [
-        'champions' => 'bg-lime', 'cant_lose_them' => 'bg-coral', 'at_risk' => 'bg-sun',
-        'loyal_customers' => 'bg-violet text-white', 'potential_loyalists' => 'bg-lime-tint', 'hibernating' => 'bg-white',
-    ];
+    $panduan = \App\Models\CustomerRfmScore::PANDUAN;
     $total = max(1, $d['totalSegmen']);
 @endphp
 
-<x-dash.header eyebrow="Dashboard Operasional" peran="Admin" />
+<x-dash.header eyebrow="Dashboard Operasional" peran="Admin">
+    @can('order.create-for') <a href="{{ route('pesanan-masuk.create') }}" class="btn-primary"><x-icon name="plus" class="size-4" /> Buat pesanan</a> @endcan
+    <a href="{{ route('template-promo.create') }}" class="btn-outline">Buat template</a>
+    <a href="{{ route('kirim-promo.index') }}" class="btn-dark"><x-icon name="paper-airplane" class="size-4" /> Kirim promo</a>
+</x-dash.header>
 
-@if ($d['terlewat'] || $d['gagal'] || $d['antre'])
-    <div class="mt-6 space-y-3">
-        @if ($d['terlewat'])
-            <a href="{{ route('template-promo.index') }}" class="flex items-center gap-3 rounded-xl border-2 border-ink bg-coral px-4 py-3 text-sm font-bold shadow-hard-sm"><x-icon name="exclamation-triangle" class="size-5 shrink-0" /> {{ $d['terlewat'] }} promo sudah lewat jadwal tapi belum dikirim. Pastikan penjadwal (schedule:work) berjalan. →</a>
-        @endif
-        @if ($d['gagal'])
-            <a href="{{ route('template-promo.index') }}" class="flex items-center gap-3 rounded-xl border-2 border-ink bg-sun px-4 py-3 text-sm font-bold shadow-hard-sm"><x-icon name="exclamation-circle" class="size-5 shrink-0" /> {{ $d['gagal'] }} pesan promo gagal terkirim. Periksa lalu kirim ulang. →</a>
-        @endif
-        @if ($d['antre'])
-            <div class="flex items-center gap-3 rounded-xl border-2 border-ink bg-white px-4 py-3 text-sm font-bold shadow-hard-sm"><x-icon name="clock" class="size-5 shrink-0" /> {{ $d['antre'] }} pesan promo sedang antre dan dikirim bertahap.</div>
-        @endif
-    </div>
-@endif
+<x-angka class="mt-6" :items="[
+    ['label' => 'Jumlah pelanggan', 'nilai' => $d['pelanggan'], 'sub' => '+'.$d['pelangganBaru'].' baru bulan ini', 'warna' => 'lime', 'href' => route('pelanggan.index')],
+    ['label' => 'Sudah tersegmentasi', 'nilai' => $d['totalSegmen'], 'sub' => 'punya skor RFM', 'href' => route('segmentasi.index')],
+    ['label' => 'Promo terkirim', 'warna' => 'ink', 'nilai' => $d['terkirimBulanIni'], 'sub' => 'bulan ini', 'href' => route('template-promo.index')],
+    ['label' => 'Antre / gagal', 'nilai' => $d['antre'].' / '.$d['gagal'], 'sub' => 'pesan WhatsApp otomatis', 'warna' => $d['gagal'] ? 'sun' : 'white', 'href' => route('template-promo.index')],
+]" />
 
-<div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-    <x-dash.stat label="Jumlah pelanggan" :value="$d['pelanggan']" :sub="'+'.$d['pelangganBaru'].' baru bulan ini'" warna="lime" ikon="customer" :href="route('pelanggan.index')" />
-    <x-dash.stat label="Tersegmentasi RFM" :value="$d['totalSegmen']" sub="sudah punya skor belanja" warna="violet" ikon="chart-bar" :href="route('segmentasi.index')" />
-    <x-dash.stat label="Promo terjadwal" :value="$d['akanKirim']->count()" sub="menunggu waktu kirim" warna="sun" ikon="gift" :href="route('template-promo.index')" />
-    <x-dash.stat label="Pesan antre / gagal" :value="$d['antre'].' / '.$d['gagal']" sub="kirim otomatis WhatsApp" :warna="$d['gagal'] ? 'coral' : 'white'" ikon="paper-airplane" />
-</div>
+<x-dash.panel judul="Alur pesanan" sub="Klik tahap untuk menindaklanjuti." class="mt-5">
+    <x-dash.alur :tahap="$d['alur']" />
+</x-dash.panel>
 
-<div class="mt-5 grid gap-5 lg:grid-cols-5">
-    <x-dash.panel judul="Segmentasi RFM" ikon="chart-pie" :href="route('segmentasi.index')" link="Detail" class="lg:col-span-3">
-        <div class="grid gap-3 sm:grid-cols-2">
-            @foreach ($segmen as $kode => $nama)
-                @php $n = $d['perSegmen'][$kode] ?? 0; @endphp
-                <a href="{{ route('segmentasi.index', ['segmen' => $kode]) }}" class="rounded-xl border-2 border-ink p-3.5 shadow-hard-sm transition hover:-translate-y-0.5 {{ $warnaSegmen[$kode] }}">
-                    <div class="flex items-center justify-between gap-2"><span class="text-sm font-bold">{{ $simbol[$kode] }} {{ $nama }}</span><span class="font-display text-3xl font-extrabold">{{ $n }}</span></div>
-                    <div class="mt-2 h-2 overflow-hidden rounded-full border-2 border-ink bg-white"><div class="h-full bg-ink" style="width: {{ $n / $total * 100 }}%"></div></div>
-                    <div class="mt-1 text-[11px] font-semibold opacity-80">{{ round($n / $total * 100) }}% dari pelanggan</div>
-                </a>
-            @endforeach
-        </div>
-        <p class="mt-4 text-xs text-slate-500">Dihitung terakhir: {{ $d['dihitungPada'] ? \Carbon\Carbon::parse($d['dihitungPada'])->translatedFormat('d M Y, H:i') : 'belum pernah' }}</p>
-    </x-dash.panel>
+<div class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="min-w-0 space-y-5">
+        <x-dash.panel judul="Segmentasi RFM" :sub="'Dihitung terakhir: '.($d['dihitungPada'] ? \Carbon\Carbon::parse($d['dihitungPada'])->translatedFormat('d M Y, H:i') : 'belum pernah')" :href="route('segmentasi.index')" link="Detail" isi="">
+            <div class="divide-y divide-line">
+                @foreach ($segmen as $kode => $nama)
+                    @php $n = $d['perSegmen'][$kode] ?? 0; @endphp
+                    <a href="{{ route('kirim-promo.index', ['segmen' => $kode]) }}" class="grid items-center gap-x-4 gap-y-1 px-5 py-3 hover:bg-thead sm:grid-cols-[190px_1fr_auto]">
+                        <span class="text-sm font-bold">{{ $simbol[$kode] }} {{ $nama }}</span>
+                        <span class="min-w-0">
+                            <span class="block h-3 overflow-hidden rounded-full border-2 border-ink bg-white"><span class="block h-full bg-violet" style="width: {{ $n / $total * 100 }}%"></span></span>
+                            <span class="mt-1 block truncate text-xs text-slate-500">{{ $panduan[$kode]['saran'] }}</span>
+                        </span>
+                        <span class="text-right"><span class="font-display text-2xl font-extrabold">{{ $n }}</span> <span class="text-xs text-slate-500">orang</span></span>
+                    </a>
+                @endforeach
+            </div>
+        </x-dash.panel>
 
-    <x-dash.panel judul="Jadwal kirim otomatis" ikon="calendar" :href="route('template-promo.index')" link="Kelola" class="lg:col-span-2">
-        <div class="space-y-3">
-            @forelse ($d['akanKirim'] as $t)
-                @php
-                    $hari = (int) now()->startOfDay()->diffInDays($t->scheduled_at->copy()->startOfDay(), false);
-                    $label = $hari === 0 ? 'Hari ini' : 'H-'.$hari;
-                    $kelas = $hari <= 1 ? 'bg-coral' : ($hari <= 7 ? 'bg-sun' : 'bg-lime-tint');
-                @endphp
-                <a href="{{ route('template-promo.edit', $t) }}" class="flex items-stretch overflow-hidden rounded-xl border-2 border-ink bg-white transition hover:-translate-y-0.5 hover:shadow-hard-sm">
-                    <div class="flex w-20 shrink-0 flex-col items-center justify-center border-r-2 border-ink px-2 py-2 {{ $kelas }}"><span class="font-display text-xl font-extrabold leading-none">{{ $label }}</span><span class="mt-1 text-[10px] font-bold">{{ $t->scheduled_at->format('H:i') }}</span></div>
-                    <div class="min-w-0 flex-1 px-3 py-2.5">
-                        <div class="truncate text-sm font-bold">{{ $t->event_name ?: $t->title }}</div>
-                        <div class="text-xs text-slate-600">{{ $t->scheduled_at->translatedFormat('d M Y') }} · {{ $t->namaSegmen() }}</div>
-                        <div class="text-xs font-semibold text-violet">± {{ $t->penerima }} penerima</div>
+        <x-dash.panel judul="Jadwal kirim otomatis" :href="route('template-promo.index')" link="Kelola" isi="">
+            <div class="divide-y divide-line">
+                @forelse ($d['akanKirim'] as $t)
+                    @php
+                        $hari = (int) now()->startOfDay()->diffInDays($t->scheduled_at->copy()->startOfDay(), false);
+                        $kelas = $hari <= 1 ? 'bg-coral' : ($hari <= 7 ? 'bg-sun' : 'bg-lime-tint');
+                    @endphp
+                    <a href="{{ route('template-promo.edit', $t) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-thead">
+                        <span class="flex w-16 shrink-0 justify-center rounded-xl border-2 border-ink py-2 font-display text-lg font-extrabold leading-none {{ $kelas }}">{{ $hari === 0 ? 'Hari ini' : 'H-'.$hari }}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-bold">{{ $t->event_name ?: $t->title }}</span>
+                            <span class="block truncate text-xs text-slate-500">{{ $t->scheduled_at->translatedFormat('d M Y, H:i') }} · {{ $t->namaSegmen() }}</span>
+                        </span>
+                        <span class="shrink-0 text-xs font-bold text-violet">± {{ $t->penerima }} penerima</span>
+                    </a>
+                @empty
+                    <x-dash.kosong teks="Belum ada promo terjadwal. Buat template dan atur tanggal kirimnya." />
+                @endforelse
+            </div>
+        </x-dash.panel>
+
+        <x-dash.panel judul="Promo terakhir dikirim" isi="">
+            <div class="divide-y divide-line">
+                @forelse ($d['riwayatKirim'] as $k)
+                    <div class="flex items-center gap-3 px-5 py-3">
+                        <x-avatar :nama="$k->customer->name" />
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-bold">{{ $k->customer->name }}</span>
+                            <span class="block truncate text-xs text-slate-500">{{ $k->template->title }} · {{ $k->sender?->name ?? 'Otomatis' }}</span>
+                        </span>
+                        <span class="badge {{ $k->status === 'gagal' ? 'badge-red' : ($k->status === 'antre' ? 'badge-amber' : 'badge-tint') }}">{{ $k->status === 'gagal' ? 'Gagal' : ($k->status === 'antre' ? 'Antre' : 'Terkirim') }}</span>
                     </div>
-                </a>
-            @empty
-                <x-dash.kosong teks="Belum ada promo terjadwal. Buat template dan atur tanggal kirimnya." />
-            @endforelse
-        </div>
-    </x-dash.panel>
+                @empty
+                    <x-dash.kosong teks="Belum ada promo yang dikirim." />
+                @endforelse
+            </div>
+        </x-dash.panel>
+    </div>
+
+    <div class="min-w-0 space-y-5">
+        <x-dash.tindakan :items="[
+            ['jumlah' => $d['pesananBaru']['jumlah'], 'judul' => 'Tindak lanjuti pesanan', 'keterangan' => 'Menunggu konsultasi', 'href' => route('pesanan-masuk.index', ['status' => 'menunggu_konsultasi']), 'warna' => 'sun'],
+            ['jumlah' => $d['gagal'], 'judul' => 'Kirim ulang promo gagal', 'keterangan' => 'Periksa nomor lalu kirim ulang', 'href' => route('template-promo.index'), 'warna' => 'coral'],
+            ['jumlah' => $d['terlewat'], 'judul' => 'Promo lewat jadwal', 'keterangan' => 'Pastikan schedule:work berjalan', 'href' => route('template-promo.index'), 'warna' => 'coral'],
+            ['jumlah' => $d['antre'], 'judul' => 'Pesan masih antre', 'keterangan' => 'Dikirim bertahap', 'href' => route('template-promo.index'), 'warna' => 'white'],
+        ]" />
+
+        <x-dash.panel judul="Pesanan masuk" :jumlah="$d['pesananBaru']['jumlah']" :href="route('pesanan-masuk.index')" isi="">
+            <div class="divide-y divide-line">
+                @forelse ($d['pesananBaru']['daftar'] as $o)
+                    <x-dash.pesanan :order="$o" />
+                @empty
+                    <x-dash.kosong teks="Tidak ada pesanan baru." />
+                @endforelse
+            </div>
+        </x-dash.panel>
+
+        <x-dash.panel judul="Pelanggan terbaru" :href="route('pelanggan.index')" isi="">
+            <div class="divide-y divide-line">
+                @forelse ($d['pelangganTerbaru'] as $c)
+                    <a href="{{ route('pelanggan.show', $c) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-thead">
+                        <x-avatar :nama="$c->name" />
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-bold">{{ $c->name }}</span>
+                            <span class="block truncate text-xs text-slate-500">{{ $c->customerProfile?->institution ?? 'Perorangan' }} · {{ $c->created_at->diffForHumans() }}</span>
+                        </span>
+                        @if ($c->customerProfile) <x-status-pelanggan :status="$c->customerProfile->status" /> @endif
+                    </a>
+                @empty
+                    <x-dash.kosong teks="Belum ada pelanggan." />
+                @endforelse
+            </div>
+        </x-dash.panel>
+    </div>
 </div>

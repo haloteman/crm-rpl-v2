@@ -10,7 +10,7 @@
 @endphp
 <a href="{{ route('template-promo.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-violet underline underline-offset-4 hover:text-ink"><x-icon name="arrow-left" class="size-3.5" /> Kembali ke template</a>
 <p class="eyebrow mt-3">Marketing</p>
-<h1 class="page-title mt-1">{{ isset($template) ? 'Ubah' : 'Buat' }} template <span class="mark">promo</span>.</h1>
+<h1 class="page-title mt-1">{{ isset($template) ? 'Ubah' : 'Buat' }} template promo.</h1>
 
 <form method="POST" action="{{ isset($template) ? route('template-promo.update', $template) : route('template-promo.store') }}" enctype="multipart/form-data"
       class="mt-5 grid max-w-5xl items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]"
@@ -79,8 +79,8 @@
         <button class="btn-primary">{{ isset($template) ? 'Simpan Perubahan' : 'Simpan Template' }}</button>
     </div>
 
-    <section class="overflow-hidden rounded-[28px] border-2 border-ink bg-ink p-2 shadow-hard lg:sticky lg:top-6">
-        <div class="overflow-hidden rounded-[20px] bg-lime-tint">
+    <section class="card overflow-hidden lg:sticky lg:top-6">
+        <div class="bg-lime-tint">
             <p class="border-b-2 border-ink bg-white px-4 py-2.5 text-xs font-bold">Pratinjau pesan WhatsApp</p>
             <div class="max-h-[520px] overflow-y-auto p-3">
                 <div class="rounded-2xl rounded-tl-none border-2 border-ink bg-white p-2">

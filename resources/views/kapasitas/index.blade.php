@@ -28,7 +28,7 @@
             </div>
 
             <div class="mt-5 grid grid-cols-3 gap-3 text-center">
-                <div class="rounded-xl border-2 border-ink bg-white p-3"><div class="text-xs text-slate-500">Kapasitas</div><div class="font-display text-3xl font-extrabold">{{ $mingguIni['kapasitas'] }}</div></div>
+                <div class="rounded-xl border-2 border-ink bg-ink p-3 text-white"><div class="text-xs text-slate-300">Kapasitas</div><div class="font-display text-3xl font-extrabold">{{ $mingguIni['kapasitas'] }}</div></div>
                 <div class="rounded-xl border-2 border-ink bg-white p-3"><div class="text-xs text-slate-500">Terisi</div><div class="font-display text-3xl font-extrabold">{{ $mingguIni['terisi'] }}</div></div>
                 <div class="rounded-xl border-2 border-ink {{ $statusMinggu[2] }} p-3"><div class="text-xs">Sisa</div><div class="font-display text-3xl font-extrabold">{{ $mingguIni['sisa'] }}</div></div>
             </div>

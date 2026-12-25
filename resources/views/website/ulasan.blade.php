@@ -58,13 +58,14 @@
             <a href="{{ route('website.layanan') }}" class="btn-dark mt-5">Lihat Layanan →</a>
         </div>
     @else
-        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" x-data="{ dialog: null }">
             @foreach ($ulasan as $r)
                 @php
                     $order = $r->project?->order;
                     $profil = $r->customer?->customerProfile;
                 @endphp
-                <article class="card flex flex-col p-5 {{ $loop->iteration % 3 === 2 ? 'lg:bg-lime' : 'bg-white' }}">
+                <article role="button" tabindex="0" @click="dialog = 'ulasan-{{ $r->id }}'" @keydown.enter="dialog = 'ulasan-{{ $r->id }}'"
+                         class="card flex cursor-pointer flex-col p-5 transition hover:-translate-y-1 {{ $loop->iteration % 3 === 2 ? 'lg:bg-lime' : 'bg-white' }}">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex gap-0.5" aria-label="Rating {{ $r->rating }} dari 5">
                             @for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-5 {{ $i <= $r->rating ? 'fill-ink' : 'text-ink/25' }}" /> @endfor
@@ -86,7 +87,32 @@
                             </div>
                         @endif
                     </div>
+                    <span class="mt-4 text-xs font-bold underline underline-offset-4">Lihat detail →</span>
                 </article>
+
+                <x-dialog name="ulasan-{{ $r->id }}" title="Detail ulasan" eyebrow="Ulasan pelanggan" size="max-w-md">
+                    <div class="space-y-4 px-5 py-5 sm:px-6">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-1" aria-label="Rating {{ $r->rating }} dari 5">
+                                @for ($i = 1; $i <= 5; $i++) <x-icon name="star" class="size-6 {{ $i <= $r->rating ? 'fill-ink' : 'text-ink/25' }}" /> @endfor
+                                <strong class="ml-2 text-sm">{{ $r->rating }} dari 5</strong>
+                            </div>
+                            <span class="text-xs text-slate-600">{{ $r->created_at->translatedFormat('d M Y') }}</span>
+                        </div>
+                        <p class="max-h-60 overflow-y-auto whitespace-pre-line break-words rounded-xl border-2 border-ink bg-canvas p-4">{{ $r->review ?: 'Pelanggan memberi rating tanpa menulis ulasan.' }}</p>
+                        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                            <dt class="text-slate-500">Pelanggan</dt><dd class="font-bold">{{ $r->customer?->name ?? 'Pelanggan' }}</dd>
+                            <dt class="text-slate-500">Instansi</dt><dd>{{ $profil?->institution ?: 'Perorangan' }}</dd>
+                            @if ($order)
+                                <dt class="text-slate-500">Layanan</dt><dd>{{ $order->service?->name }}</dd>
+                                <dt class="text-slate-500">Proyek</dt><dd>{{ $order->title }}</dd>
+                            @endif
+                        </dl>
+                        @if ($order?->service)
+                            <a href="{{ route('website.ulasan', ['layanan' => $order->service->slug]) }}" class="btn-outline w-full">Ulasan lain untuk layanan ini →</a>
+                        @endif
+                    </div>
+                </x-dialog>
             @endforeach
         </div>
 

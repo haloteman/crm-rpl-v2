@@ -5,21 +5,22 @@
 @section('content')
 @php $segmen = \App\Models\CustomerRfmScore::SEGMEN; @endphp
 <div x-data="{ dialog: null, tab: 'daftar', saring: '' }">
-    <x-tab-marketing />
-    <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
             <p class="eyebrow">Marketing</p>
-            <h1 class="page-title mt-1">Template <span class="mark">promo</span>.</h1>
+            <h1 class="page-title mt-1">Template promo.</h1>
             <p class="page-sub max-w-xl">Satu template untuk satu segmen, bisa dijadwalkan terkirim otomatis lewat WhatsApp. Tulis {nama} untuk diganti nama pelanggan.</p>
         </div>
         <a href="{{ route('template-promo.create') }}" class="btn-primary self-start"><x-icon name="plus" class="size-4" /> Buat Template</a>
     </div>
 
+    <x-tab-marketing class="mt-5" />
+
     <x-angka class="mt-5" :items="[
-        ['label' => 'Semua template', 'nilai' => $templates->count()],
-        ['label' => 'Menunggu jadwal', 'nilai' => $templates->filter(fn ($t) => $t->scheduled_at && ! $t->dispatched_at)->count(), 'warna' => 'lime'],
-        ['label' => 'Sudah diantrekan', 'nilai' => $templates->whereNotNull('dispatched_at')->count()],
-        ['label' => 'Pesan gagal', 'nilai' => $templates->sum('gagal_count'), 'warna' => $templates->sum('gagal_count') ? 'sun' : 'white'],
+        ['label' => 'Semua template', 'nilai' => $templates->count(), 'warna' => 'lime'],
+        ['label' => 'Menunggu jadwal', 'nilai' => $templates->filter(fn ($t) => $t->scheduled_at && ! $t->dispatched_at)->count()],
+        ['label' => 'Sudah diantrekan', 'nilai' => $templates->whereNotNull('dispatched_at')->count(), 'warna' => 'ink'],
+        ['label' => 'Pesan gagal', 'nilai' => $templates->sum('gagal_count'), 'warna' => 'white'],
     ]" />
 
     <div class="mt-5 flex gap-2" role="tablist">

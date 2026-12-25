@@ -6,19 +6,19 @@
 @php
     $segmen = \App\Models\CustomerRfmScore::SEGMEN;
     $simbol = \App\Models\CustomerRfmScore::SIMBOL;
-    $warnaSegmen = ['champions' => 'bg-lime', 'cant_lose_them' => 'bg-coral', 'at_risk' => 'bg-sun', 'loyal_customers' => 'bg-violet', 'potential_loyalists' => 'bg-lime-tint', 'hibernating' => 'bg-sand'];
     $totalSegmen = max(1, $ringkasan['total_pelanggan']);
     $th = 'sticky top-0 bg-paper px-5 py-3 font-medium';
 @endphp
-<x-tab-marketing />
-<div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
     <div>
         <p class="eyebrow">Marketing</p>
-        <h1 class="page-title mt-1">Pantau <span class="mark">marketing</span>.</h1>
+        <h1 class="page-title mt-1">Pantau marketing.</h1>
         <p class="page-sub max-w-xl">Ringkasan segmentasi, template, dan promo yang dikirim Admin.</p>
     </div>
     <span class="badge badge-sky px-3 py-1.5" title="Template dan pengiriman promo dikelola Admin"><x-icon name="info" class="size-4" /> Mode lihat</span>
 </div>
+
+<x-tab-marketing class="mt-5" />
 
 <x-angka class="mt-5" :items="[
     ['label' => 'Pelanggan tersegmentasi', 'nilai' => $ringkasan['total_pelanggan'], 'warna' => 'ink', 'href' => route('segmentasi.index')],
@@ -27,19 +27,20 @@
 ]" />
 
 <section class="card mt-5 p-5">
-    <h2 class="font-display text-xl font-extrabold">Sebaran segmen</h2>
-    <div class="mt-3 flex h-5 overflow-hidden rounded-full border-2 border-ink bg-white">
-        @foreach ($segmen as $kode => $nama)
-            @php $n = $ringkasan['jumlah_per_segmen'][$kode] ?? 0; @endphp
-            @if ($n) <span class="{{ $warnaSegmen[$kode] }} border-r-2 border-ink last:border-r-0" style="width: {{ $n / $totalSegmen * 100 }}%" title="{{ $nama }}: {{ $n }}"></span> @endif
-        @endforeach
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-display text-xl font-extrabold">Sebaran segmen</h2>
+        <a href="{{ route('segmentasi.index') }}" class="text-xs font-bold text-violet underline underline-offset-4">Lihat semua →</a>
     </div>
-    <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-3">
+    <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
         @foreach ($segmen as $kode => $nama)
-            <a href="{{ route('segmentasi.index', ['segmen' => $kode]) }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-lime-tint">
-                <span class="size-3.5 shrink-0 rounded border-2 border-ink {{ $warnaSegmen[$kode] }}"></span>
-                <span class="min-w-0 flex-1 truncate">{{ $simbol[$kode] }} {{ $nama }}</span>
-                <span class="font-bold">{{ $ringkasan['jumlah_per_segmen'][$kode] ?? 0 }}</span>
+            @php $n = $ringkasan['jumlah_per_segmen'][$kode] ?? 0; $persen = round($n / $totalSegmen * 100); @endphp
+            <a href="{{ route('segmentasi.index', ['segmen' => $kode]) }}" class="flex flex-col rounded-xl border-2 border-ink p-4 hover:bg-lime-tint">
+                <span class="text-xs font-bold">{{ $simbol[$kode] }} {{ $nama }}</span>
+                <span class="mt-auto flex items-end justify-between gap-2 pt-3">
+                    <span class="font-display text-3xl font-extrabold leading-none">{{ $n }}</span>
+                    <span class="text-xs text-slate-500">{{ $persen }}%</span>
+                </span>
+                <span class="mt-2 block h-2 overflow-hidden rounded-full bg-sand"><span class="block h-full rounded-full bg-violet" style="width: {{ $persen }}%"></span></span>
             </a>
         @endforeach
     </div>
@@ -105,7 +106,7 @@
         </table>
     </div>
 
-    <div x-show="tab === 'tinggi'" x-cloak class="max-h-[480px] divide-y divide-line overflow-auto">
+    <div x-show="tab === 'tinggi'" x-cloak class="max-h-[420px] divide-y divide-line overflow-auto">
         @forelse ($bernilaiTinggi as $baris)
             <a href="{{ route('segmentasi.show', $baris->customer_id) }}" class="flex items-center gap-3 px-5 py-3 text-sm hover:bg-thead">
                 <span class="w-6 shrink-0 font-display text-lg font-extrabold text-violet">{{ $loop->iteration }}</span>

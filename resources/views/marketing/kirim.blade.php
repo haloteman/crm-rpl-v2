@@ -12,10 +12,11 @@
     $langkah = 'flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-base font-extrabold';
 @endphp
 <div x-data="{ dialog: null }">
-    <x-tab-marketing />
-    <p class="eyebrow mt-5">Marketing</p>
-    <h1 class="page-title mt-1">Kirim <span class="mark">promo</span>.</h1>
+    <p class="eyebrow">Marketing</p>
+    <h1 class="page-title mt-1">Kirim promo.</h1>
     <p class="page-sub max-w-2xl">Untuk kirim manual satu per satu. Kirim massal berjalan otomatis sesuai jadwal di Template Promo. WhatsApp terbuka di tab baru dengan pesan yang sudah terisi.</p>
+
+    <x-tab-marketing class="mt-5" />
 
     @error('kirim')
         <div class="mt-4 flex items-start gap-3 rounded-xl border-2 border-ink bg-lost-tint px-4 py-3 text-sm font-semibold text-lost">
@@ -101,8 +102,8 @@
             </section>
 
             {{-- pratinjau seperti layar ponsel --}}
-            <section class="overflow-hidden rounded-[28px] border-2 border-ink bg-ink p-2 shadow-hard lg:sticky lg:top-6">
-                <div class="overflow-hidden rounded-[20px] bg-lime-tint">
+            <section class="card overflow-hidden lg:sticky lg:top-6">
+                <div class="bg-lime-tint">
                     <p class="border-b-2 border-ink bg-white px-4 py-2.5 text-xs font-bold">Pratinjau pesan</p>
                     <div class="max-h-[460px] overflow-y-auto p-3">
                         <div class="rounded-2xl rounded-tl-none border-2 border-ink bg-white p-2">
